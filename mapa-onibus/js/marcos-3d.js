@@ -116,7 +116,7 @@
   async function loadBin(url) {
     const r = await fetch(url); if (!r.ok) throw Error(url + " " + r.status);
     let ab;
-    if (url.endsWith(".gz") && typeof DecompressionStream !== "undefined") {
+    if (url.split("?")[0].endsWith(".gz") && typeof DecompressionStream !== "undefined") {
       ab = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     } else ab = await r.arrayBuffer();
     return new Float32Array(ab);
@@ -281,11 +281,11 @@
   function install(m) {
     map = m;
     Promise.all([
-      fetch(BASE + "marcos.json?v=marcos-v1").then(function (r) { return r.json(); }),
-      loadBin(BASE + "marcos-op.bin.gz?v=marcos-v1".replace("?v=marcos-v1", "")),
-      loadBin(BASE + "marcos-al.bin.gz"),
-      loadBin(BASE + "aviao.bin.gz"),
-      loadBin(BASE + "marcos-oc.bin.gz")
+      fetch(BASE + "marcos.json?v=marcos-v2").then(function (r) { return r.json(); }),
+      loadBin(BASE + "marcos-op.bin.gz?v=marcos-v2"),
+      loadBin(BASE + "marcos-al.bin.gz?v=marcos-v2"),
+      loadBin(BASE + "aviao.bin.gz?v=marcos-v2"),
+      loadBin(BASE + "marcos-oc.bin.gz?v=marcos-v2")
     ]).then(function (res) {
       meta = res[0];
       const ml = window.maplibregl;
@@ -298,6 +298,11 @@
         tag.type = "button";
         tag.addEventListener("click", function (e) { e.stopPropagation(); openCard(k); });
         G._marker = new ml.Marker({ element: tag, anchor: "bottom", offset: [0, -6] }).setLngLat(G.labelAt).addTo(map);
+        // nomes menores (quedas, construções) só bem de perto
+        G._names = (G.names || []).map(function (n) {
+          const e = el("div", "marco-nome" + (n.k ? " marco-nome-" + n.k : ""), n.t);
+          return new ml.Marker({ element: e, anchor: "bottom" }).setLngLat(n.ll).addTo(map);
+        });
       });
       meta.planeCount = res[3].length / 12;
       gl.useProgram(prog);
@@ -329,6 +334,7 @@
     Object.keys(meta.groups).forEach(function (k) {
       const e = meta.groups[k]._marker && meta.groups[k]._marker.getElement();
       if (e) e.classList.toggle("hide", z < 11.0);
+      (meta.groups[k]._names || []).forEach(function (mk) { mk.getElement().classList.toggle("hide", z < 16.3); });
     });
   }
 

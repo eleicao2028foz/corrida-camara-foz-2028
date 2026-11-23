@@ -26,3 +26,9 @@ body.night .marco-tag::after{border-top-color:#1b2438}
 body.night .marco-card{background:rgba(22,30,48,.96);color:#eef2f8}
 body.night .marco-stat{background:#25324c}body.night .marco-stat b{color:#ffd98a}body.night .marco-stat span,body.night .marco-sub{color:#b9c4d6}
 @media (max-width:600px){.marco-card{top:auto;bottom:150px;right:12px;left:12px;width:auto}}
+.marco-nome{padding:2px 7px;border-radius:8px;background:rgba(255,255,255,.86);color:#16424f;font:700 10.5px/1.2 "Noto Sans",system-ui,sans-serif;
+  white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:opacity .3s}
+.marco-nome-ar{color:#4a5a66;font-style:italic}
+.marco-nome-ed{background:rgba(255,246,232,.9);color:#7a3d1f}
+.marco-nome.hide{opacity:0}
+body.night .marco-nome{background:rgba(22,30,48,.85);color:#ffe6a8}
