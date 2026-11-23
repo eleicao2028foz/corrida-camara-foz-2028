@@ -225,9 +225,9 @@
       if (ph < 0.45) { const k = ph / 0.45; s = lerp(60, 1700, k * k); zz = 0; pitch = 0; }
       else { const k = (ph - 0.45) / 0.55; s = lerp(1700, 6200, k); zz = Math.pow(k, 1.15) * 420; pitch = 0.16; vis = k > 0.9 ? (1 - k) / 0.1 : 1; }
     }
-    const x = P.t15[0] + ux * s, y = P.t15[1] + uy * s, z = zz + 1.6;
+    const x = P.t15[0] + ux * s, y = P.t15[1] + uy * s, z = zz * 1.0 + 0.4;
     // matriz modelo: eixo local +X = direção da pista
-    const c = Math.cos(pitch), sn = Math.sin(pitch), sc = Math.max(0.001, vis);
+    const c = Math.cos(pitch), sn = Math.sin(pitch), sc = Math.max(0.001, vis) * 2.2; // exagero de escala, como os veículos do mapa
     const M = G._planeMatrix || (G._planeMatrix = new Float32Array(16));
     // colunas: X'=(ux,uy,0)*cosP + z*sinP ; Y'=(-uy,ux,0) ; Z'=-(ux,uy)*sinP + z*cosP
     M[0] = ux * c * sc; M[1] = uy * c * sc; M[2] = sn * sc; M[3] = 0;
