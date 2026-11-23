@@ -78,6 +78,11 @@
     "  a=smoothstep(0.55,1.25,g)*0.42*(1.0-0.5*u_night); c=c*a;",
     "  gl_FragColor=vec4(c,a); return;",
     " }",
+    " else if(m==10.0){",                       // face da barragem: iluminação cênica à noite
+    "  vec3 day=c*v_light*dim;",
+    "  vec3 lit=c*mix(vec3(1.0,0.86,0.62),vec3(0.75,0.85,1.0),v_uv.y)*(0.55+0.45*v_uv.y);",
+    "  c=mix(day,lit,u_night*0.9);",
+    " }",
     " else if(m==11.0){",                       // rio de cima correndo para a borda (some suave)
     "  float w=sin(v_uv.y*0.10-u_time*2.4+sin(v_uv.x*0.04)*2.0);",
     "  float g=smoothstep(0.90,1.0,w)*0.30;",
@@ -251,9 +256,9 @@
     card.classList.remove("on"); void card.offsetWidth; card.classList.add("on");
     const wide = window.innerWidth > 700;
     map.flyTo(Object.assign({ duration: 2600, essential: true, curve: 1.6,
-      padding: wide ? { top: 0, bottom: 120, left: 0, right: 360 } : { top: 0, bottom: 260, left: 0, right: 0 } }, G.camera));
+      offset: wide ? [-170, 30] : [0, -110] }, G.camera));
   }
-  function closeCard() { if (card) card.classList.remove("on"); current = null; if (map) map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 600 }); }
+  function closeCard() { if (card) card.classList.remove("on"); current = null; }
 
   function pointInPoly(pt, poly) {
     let c = false;
