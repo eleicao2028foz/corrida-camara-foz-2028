@@ -51,7 +51,9 @@
     "  float lane=floor(v_uv.x/7.0);",
     "  float s=fract(v_uv.y*0.028 - u_time*(0.8+0.6*h(lane)) + h(lane*7.1));",
     "  float st=smoothstep(0.0,0.12,s)*smoothstep(0.7,0.25,s);",
-    "  c=mix(vec3(0.68,0.83,0.93), vec3(1.0), 0.35+0.65*st)*mix(1.0,0.6,u_night);",
+    "  float sp=step(0.985,h(floor(v_uv.x*0.5)+floor(v_uv.y*0.3-u_time*6.0)*17.0));",
+    "  c=mix(vec3(0.70,0.85,0.95), vec3(1.0), 0.45+0.55*st)+vec3(0.25)*sp;",
+    "  c=min(c,vec3(1.0))*mix(1.0,0.6,u_night);",
     " }",
     " else if(m==3.0){",                        // névoa
     "  float r=dot(v_uv,v_uv); if(r>1.0) discard;",
@@ -89,6 +91,13 @@
     "  a=clamp(1.0+v_uv.y/(2.6*170.0),0.0,1.0); a=a*a*0.9;",
     "  c=(c*(0.94+0.06*w)+vec3(g))*dim;",
     "  gl_FragColor=vec4(c*a,a); return;",
+    " }",
+    " else if(m==12.0){",                       // rio turbulento: espuma branca
+    "  vec2 q=v_uv; float r=length(q)/260.0;",
+    "  float n=sin(q.x*0.11+u_time*3.1)*sin(q.y*0.13-u_time*2.7)+0.6*sin((q.x-q.y)*0.07+u_time*1.9)+0.4*sin((q.x+q.y)*0.21-u_time*4.0);",
+    "  float f=smoothstep(-0.4,1.3,n)*(1.0-smoothstep(0.35,1.0,r));",
+    "  a=f*0.85; c=vec3(1.0)*mix(1.0,0.55,u_night)*a;",
+    "  gl_FragColor=vec4(c,a); return;",
     " }",
     " else if(m==9.0){",                        // farol vermelho piscando
     "  float on=step(0.5,fract(u_time*0.5+v_uv.x));",
