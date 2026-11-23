@@ -10,6 +10,7 @@
   let t0 = performance.now(), lastFrame = 0, rafOn = false, anyVisible = false;
   const mtx = new Float32Array(16), model = new Float32Array(16);
 
+  function clock() { return window.__MARCOS_T__ != null ? window.__MARCOS_T__ : (performance.now() - t0) / 1000; }
   function night() {
     const n = window.__FOZ_NIGHT__;
     if (!n || typeof n.phase !== "number" || n.phase < 0) return 0;
@@ -47,7 +48,7 @@
     " if(m==0.0||m==7.0){ c=c*v_light*dim; }",
     " else if(m==1.0){ c=mix(c*v_light*0.92, c*1.35+vec3(0.15,0.1,0.0), u_night); }",
     " else if(m==2.0){",                       // água caindo/escorrendo
-    "  float lane=floor(v_uv.x/3.0);",
+    "  float lane=floor(v_uv.x/7.0);",
     "  float s=fract(v_uv.y*0.028 - u_time*(0.8+0.6*h(lane)) + h(lane*7.1));",
     "  float st=smoothstep(0.0,0.12,s)*smoothstep(0.7,0.25,s);",
     "  c=mix(vec3(0.68,0.83,0.93), vec3(1.0), 0.35+0.65*st)*mix(1.0,0.6,u_night);",
@@ -76,6 +77,13 @@
     "  float g=sin(v_uv.x*0.045+u_time*0.8)*sin(v_uv.y*0.052-u_time*0.6)+0.4*sin((v_uv.x+v_uv.y)*0.11+u_time*1.7);",
     "  a=smoothstep(0.55,1.25,g)*0.42*(1.0-0.5*u_night); c=c*a;",
     "  gl_FragColor=vec4(c,a); return;",
+    " }",
+    " else if(m==11.0){",                       // rio de cima correndo para a borda (some suave)
+    "  float w=sin(v_uv.y*0.10-u_time*2.4+sin(v_uv.x*0.04)*2.0);",
+    "  float g=smoothstep(0.90,1.0,w)*0.30;",
+    "  a=clamp(1.0+v_uv.y/(2.6*170.0),0.0,1.0); a=a*a*0.9;",
+    "  c=(c*(0.94+0.06*w)+vec3(g))*dim;",
+    "  gl_FragColor=vec4(c*a,a); return;",
     " }",
     " else if(m==9.0){",                        // farol vermelho piscando
     "  float on=step(0.5,fract(u_time*0.5+v_uv.x));",
@@ -118,7 +126,7 @@
       anyVisible = false;
       if (z < MIN_ZOOM) return;
       const b = map.getBounds();
-      const tm = (performance.now() - t0) / 1000;
+      const tm = clock();
       const nt = night();
       const br = map.getBearing() * Math.PI / 180, pt = map.getPitch() * Math.PI / 180;
       const right = [Math.cos(br), Math.sin(br), 0];
@@ -165,7 +173,7 @@
         if (!window.__MARCOS_NOALPHA__) draw(bufAl, G.al[0], G.al[1]);
         gl.depthMask(true); gl.disable(gl.BLEND);
       });
-      if (anyVisible) kick();
+      if (anyVisible) { if (window.__MARCOS_PAUSE__) updatePlane(); else kick(); }
     }
   };
 
@@ -186,7 +194,7 @@
     if (rafOn) return; rafOn = true;
     requestAnimationFrame(function step(ts) {
       rafOn = false;
-      if (!anyVisible || document.hidden) return;
+      if (!anyVisible || document.hidden || window.__MARCOS_PAUSE__) return;
       if (ts - lastFrame >= FPS_MS) { lastFrame = ts; updatePlane(); map.triggerRepaint(); }
       else kick();
     });
@@ -197,7 +205,7 @@
   function updatePlane() {
     const G = meta.groups.aeroporto; if (!G || !G.plane) return;
     const P = G.plane; // {t15:[x,y], t33:[x,y], cycle}
-    const tm = (performance.now() - t0) / 1000;
+    const tm = clock();
     const cyc = P.cycle, ph = (tm % cyc) / cyc;
     const ax = P.t33[0] - P.t15[0], ay = P.t33[1] - P.t15[1];
     const Lr = Math.hypot(ax, ay), ux = ax / Lr, uy = ay / Lr;
@@ -241,9 +249,11 @@
       C.stats.map(function (s) { return '<div class="marco-stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join("") +
       '</div><p class="marco-fonte">' + C.fonte + '</p>';
     card.classList.remove("on"); void card.offsetWidth; card.classList.add("on");
-    map.flyTo(Object.assign({ duration: 2600, essential: true, curve: 1.6 }, G.camera));
+    const wide = window.innerWidth > 700;
+    map.flyTo(Object.assign({ duration: 2600, essential: true, curve: 1.6,
+      padding: wide ? { top: 0, bottom: 120, left: 0, right: 360 } : { top: 0, bottom: 260, left: 0, right: 0 } }, G.camera));
   }
-  function closeCard() { if (card) card.classList.remove("on"); current = null; }
+  function closeCard() { if (card) card.classList.remove("on"); current = null; if (map) map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 600 }); }
 
   function pointInPoly(pt, poly) {
     let c = false;
