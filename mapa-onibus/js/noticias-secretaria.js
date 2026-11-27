@@ -1,6 +1,6 @@
 /* News strip for secretaria buttons. Local preview only. */
 (function () {
-  const ASSET_V = "noticias-barra-v13";
+  const ASSET_V = "noticias-barra-v14";
   const DATA_URL = "data/noticias-secretarias.json?t=" + Date.now();
   const RINGS = {
     prefeitura: "#4f8fd0",
@@ -255,6 +255,7 @@
     const nome = rec.nome || id;
     const ring = RINGS[id] || "#c9a24a";
     el.style.setProperty("--news-ring", ring);
+    const panel = el.querySelector(".news-panel");
     const char = el.querySelector(".news-char");
     const kicker = el.querySelector(".news-kicker");
     const title = el.querySelector(".news-title");
@@ -269,6 +270,7 @@
     kicker.querySelector(".news-sec").textContent = nome;
 
     if (!item) {
+      if (panel) panel.dataset.tipo = "vazio";
       tag.dataset.tipo = "vazio";
       tag.textContent = "Sem notícias";
       title.hidden = true;
@@ -278,6 +280,7 @@
       more.hidden = true;
     } else {
       const tipo = item.tipo || "nota";
+      if (panel) panel.dataset.tipo = tipo;
       tag.dataset.tipo = tipo;
       tag.textContent = TIPOS[tipo] || "Nota";
       title.hidden = false;
