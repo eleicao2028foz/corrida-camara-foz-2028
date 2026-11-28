@@ -1,31 +1,81 @@
 {
-  "atualizado": "2026-11-28T15:16:59-03:00",
+  "atualizado": "2026-11-28T19:18:30-03:00",
   "fonte": "Google Maps (trânsito)",
   "modo": "navegador-google-maps",
   "obs": "Camada de trânsito do Google Maps lida em navegador headless; amarelo=medio, vermelho/vinho=pesado; sem velocidade (o mapa não exibe km/h).",
   "trechos": [
     {
-      "id": "g-pesado-ponte-da-amizade",
-      "rua": "Ponte da Amizade",
+      "id": "g-pesado-acesso-avenida-paran",
+      "rua": "Acesso – Avenida Paraná",
       "nivel": "pesado",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 267,
+      "comprimento_m": 139,
       "linha": [
         [
-          -54.598166,
-          -25.509494
+          -54.576244,
+          -25.533435
         ],
         [
-          -54.600827,
-          -25.509474
+          -54.576302,
+          -25.534173
         ]
       ],
       "centro": [
-        -54.599497,
-        -25.509484
+        -54.575881,
+        -25.533831
       ],
-      "bairro": "PORTES"
+      "partes": [
+        [
+          [
+            -54.576244,
+            -25.533435
+          ],
+          [
+            -54.576302,
+            -25.534173
+          ]
+        ],
+        [
+          [
+            -54.575574,
+            -25.533941
+          ],
+          [
+            -54.575582,
+            -25.533943
+          ],
+          [
+            -54.575642,
+            -25.533946
+          ],
+          [
+            -54.575713,
+            -25.533932
+          ],
+          [
+            -54.575811,
+            -25.533892
+          ],
+          [
+            -54.575904,
+            -25.533814
+          ],
+          [
+            -54.575954,
+            -25.53373
+          ],
+          [
+            -54.575975,
+            -25.533686
+          ],
+          [
+            -54.575991,
+            -25.533654
+          ]
+        ]
+      ],
+      "bairro": "POLO CENTRO"
     },
     {
       "id": "g-pesado-avenida-paran",
@@ -33,34 +83,192 @@
       "nivel": "pesado",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 107,
+      "comprimento_m": 109,
       "linha": [
         [
-          -54.574971,
-          -25.516978
+          -54.577383,
+          -25.54697
         ],
         [
-          -54.574948,
-          -25.516652
+          -54.577521,
+          -25.546985
         ],
         [
-          -54.574914,
-          -25.516233
+          -54.578319,
+          -25.547002
         ],
         [
-          -54.574906,
-          -25.51615
-        ],
-        [
-          -54.574895,
-          -25.516009
+          -54.578344,
+          -25.547
         ]
       ],
       "centro": [
-        -54.574927,
-        -25.516404
+        -54.578062,
+        -25.547043
       ],
-      "bairro": "MONJOLO"
+      "partes": [
+        [
+          [
+            -54.577383,
+            -25.54697
+          ],
+          [
+            -54.577521,
+            -25.546985
+          ],
+          [
+            -54.578319,
+            -25.547002
+          ],
+          [
+            -54.578344,
+            -25.547
+          ]
+        ],
+        [
+          [
+            -54.578341,
+            -25.547115
+          ],
+          [
+            -54.578309,
+            -25.547119
+          ],
+          [
+            -54.578214,
+            -25.547112
+          ]
+        ]
+      ],
+      "bairro": "CENTRO"
+    },
+    {
+      "id": "g-pesado-avenida-das-cataratas",
+      "rua": "Avenida das Cataratas",
+      "nivel": "pesado",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 95,
+      "linha": [
+        [
+          -54.578167,
+          -25.547494
+        ],
+        [
+          -54.578247,
+          -25.547399
+        ],
+        [
+          -54.578314,
+          -25.547298
+        ],
+        [
+          -54.578371,
+          -25.5472
+        ]
+      ],
+      "centro": [
+        -54.578388,
+        -25.547276
+      ],
+      "partes": [
+        [
+          [
+            -54.578167,
+            -25.547494
+          ],
+          [
+            -54.578247,
+            -25.547399
+          ],
+          [
+            -54.578314,
+            -25.547298
+          ],
+          [
+            -54.578371,
+            -25.5472
+          ]
+        ],
+        [
+          [
+            -54.578762,
+            -25.547111
+          ],
+          [
+            -54.578653,
+            -25.547172
+          ],
+          [
+            -54.57858,
+            -25.547226
+          ],
+          [
+            -54.578568,
+            -25.547236
+          ]
+        ],
+        [
+          [
+            -54.57816,
+            -25.547459
+          ],
+          [
+            -54.578166,
+            -25.547416
+          ],
+          [
+            -54.578151,
+            -25.547323
+          ],
+          [
+            -54.578121,
+            -25.547259
+          ]
+        ],
+        [
+          [
+            -54.578513,
+            -25.547145
+          ],
+          [
+            -54.578536,
+            -25.547179
+          ],
+          [
+            -54.578511,
+            -25.547223
+          ]
+        ]
+      ],
+      "bairro": "CENTRO"
+    },
+    {
+      "id": "g-pesado-avenida-juscelino-kubitschek",
+      "rua": "Avenida Juscelino Kubitschek",
+      "nivel": "pesado",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 86,
+      "linha": [
+        [
+          -54.586638,
+          -25.531425
+        ],
+        [
+          -54.586641,
+          -25.531802
+        ],
+        [
+          -54.586663,
+          -25.532203
+        ]
+      ],
+      "centro": [
+        -54.586647,
+        -25.53181
+      ],
+      "bairro": "AMÉRICA"
     },
     {
       "id": "g-pesado-acesso-br-277",
@@ -68,11 +276,11 @@
       "nivel": "pesado",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 88,
+      "comprimento_m": 82,
       "linha": [
         [
-          -54.597996,
-          -25.509578
+          -54.597953,
+          -25.509616
         ],
         [
           -54.597925,
@@ -100,102 +308,13 @@
         ]
       ],
       "centro": [
-        -54.597695,
-        -25.509888
+        -54.597689,
+        -25.509893
       ],
       "bairro": "PORTES"
     },
     {
-      "id": "g-pesado-acesso-travessa-augusto-dos-anjos",
-      "rua": "Acesso – Travessa Augusto dos Anjos",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 84,
-      "linha": [
-        [
-          -54.596408,
-          -25.510191
-        ],
-        [
-          -54.596269,
-          -25.51019
-        ],
-        [
-          -54.596137,
-          -25.510168
-        ],
-        [
-          -54.596032,
-          -25.510088
-        ],
-        [
-          -54.595888,
-          -25.509928
-        ],
-        [
-          -54.595816,
-          -25.509816
-        ],
-        [
-          -54.595778,
-          -25.509773
-        ]
-      ],
-      "centro": [
-        -54.596047,
-        -25.510022
-      ],
-      "bairro": "PORTES"
-    },
-    {
-      "id": "g-pesado-acesso-avenida-paran",
-      "rua": "Acesso – Avenida Paraná",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 82,
-      "linha": [
-        [
-          -54.576244,
-          -25.533435
-        ],
-        [
-          -54.576302,
-          -25.534173
-        ]
-      ],
-      "centro": [
-        -54.576273,
-        -25.533804
-      ],
-      "bairro": "MONJOLO"
-    },
-    {
-      "id": "g-pesado-avenida-general-meira",
-      "rua": "Avenida General Meira",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 69,
-      "linha": [
-        [
-          -54.58225,
-          -25.575448
-        ],
-        [
-          -54.58226,
-          -25.576067
-        ]
-      ],
-      "centro": [
-        -54.582255,
-        -25.575758
-      ],
-      "bairro": "TRÊS FRONTEIRAS"
-    },
-    {
-      "id": "g-pesado-avenida-das-cataratas",
+      "id": "g-pesado-avenida-das-cataratas-2",
       "rua": "Avenida das Cataratas",
       "nivel": "pesado",
       "velocidade_kmh": null,
@@ -222,6 +341,29 @@
       "bairro": "YOLANDA"
     },
     {
+      "id": "g-medio-avenida-morenitas",
+      "rua": "Avenida Morenitas",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 233,
+      "linha": [
+        [
+          -54.579671,
+          -25.576889
+        ],
+        [
+          -54.581989,
+          -25.576878
+        ]
+      ],
+      "centro": [
+        -54.58083,
+        -25.576884
+      ],
+      "bairro": "PORTO MEIRA"
+    },
+    {
       "id": "g-medio-avenida-por-do-sol",
       "rua": "Avenida Por do Sol",
       "nivel": "medio",
@@ -243,29 +385,6 @@
         -25.547804
       ],
       "bairro": "PANORAMA"
-    },
-    {
-      "id": "g-medio-avenida-paran",
-      "rua": "Avenida Paraná",
-      "nivel": "medio",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 193,
-      "linha": [
-        [
-          -54.574733,
-          -25.488933
-        ],
-        [
-          -54.574685,
-          -25.490677
-        ]
-      ],
-      "centro": [
-        -54.574709,
-        -25.489805
-      ],
-      "bairro": "KLP"
     },
     {
       "id": "g-medio-br-277",
@@ -373,29 +492,6 @@
       "bairro": "PORTES"
     },
     {
-      "id": "g-medio-ponte-da-amizade",
-      "rua": "Ponte da Amizade",
-      "nivel": "medio",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 168,
-      "linha": [
-        [
-          -54.598167,
-          -25.509494
-        ],
-        [
-          -54.59984,
-          -25.509481
-        ]
-      ],
-      "centro": [
-        -54.599003,
-        -25.509487
-      ],
-      "bairro": "PORTES"
-    },
-    {
       "id": "g-medio-avenida-costa-e-silva",
       "rua": "Avenida Costa e Silva",
       "nivel": "medio",
@@ -470,7 +566,7 @@
       "nivel": "medio",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 150,
+      "comprimento_m": 154,
       "linha": [
         [
           -54.582072,
@@ -486,8 +582,8 @@
         ]
       ],
       "centro": [
-        -54.582096,
-        -25.569483
+        -54.582105,
+        -25.569402
       ],
       "partes": [
         [
@@ -507,7 +603,11 @@
         [
           [
             -54.58215,
-            -25.569059
+            -25.569022
+          ],
+          [
+            -54.58215,
+            -25.569039
           ],
           [
             -54.58215,
@@ -515,112 +615,7 @@
           ]
         ]
       ],
-      "bairro": "PORTO MEIRA"
-    },
-    {
-      "id": "g-medio-avenida-das-cataratas",
-      "rua": "Avenida das Cataratas",
-      "nivel": "medio",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 143,
-      "linha": [
-        [
-          -54.578357,
-          -25.547512
-        ],
-        [
-          -54.578166,
-          -25.547709
-        ],
-        [
-          -54.57804,
-          -25.547861
-        ],
-        [
-          -54.577943,
-          -25.547952
-        ]
-      ],
-      "centro": [
-        -54.578277,
-        -25.547431
-      ],
-      "partes": [
-        [
-          [
-            -54.578357,
-            -25.547512
-          ],
-          [
-            -54.578166,
-            -25.547709
-          ],
-          [
-            -54.57804,
-            -25.547861
-          ],
-          [
-            -54.577943,
-            -25.547952
-          ]
-        ],
-        [
-          [
-            -54.578167,
-            -25.547494
-          ],
-          [
-            -54.578247,
-            -25.547399
-          ],
-          [
-            -54.578314,
-            -25.547298
-          ],
-          [
-            -54.578371,
-            -25.5472
-          ]
-        ],
-        [
-          [
-            -54.57816,
-            -25.547459
-          ],
-          [
-            -54.578166,
-            -25.547416
-          ],
-          [
-            -54.578151,
-            -25.547323
-          ],
-          [
-            -54.578121,
-            -25.547259
-          ]
-        ],
-        [
-          [
-            -54.578602,
-            -25.54721
-          ],
-          [
-            -54.57858,
-            -25.547226
-          ],
-          [
-            -54.578549,
-            -25.547252
-          ],
-          [
-            -54.578503,
-            -25.547334
-          ]
-        ]
-      ],
-      "bairro": "CENTRO"
+      "bairro": "TRÊS FRONTEIRAS"
     },
     {
       "id": "g-medio-avenida-gramado",
@@ -644,6 +639,41 @@
         -25.484145
       ],
       "bairro": "TRÊS LAGOAS"
+    },
+    {
+      "id": "g-medio-avenida-m-rio-filho",
+      "rua": "Avenida Mário Filho",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 139,
+      "linha": [
+        [
+          -54.534379,
+          -25.523156
+        ],
+        [
+          -54.534254,
+          -25.523453
+        ],
+        [
+          -54.534187,
+          -25.5237
+        ],
+        [
+          -54.534103,
+          -25.523981
+        ],
+        [
+          -54.534078,
+          -25.524371
+        ]
+      ],
+      "centro": [
+        -54.5342,
+        -25.523732
+      ],
+      "bairro": "MORUMBI"
     },
     {
       "id": "g-medio-rua-mato-grosso",
