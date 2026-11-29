@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Foz — Cidade em movimento</title>
 <meta name="description" content="Mapa de Foz do Iguaçu com ônibus animados pelos horários cadastrados e pelo relógio local do dispositivo. Posições simuladas, sem GPS ao vivo.">
 <link rel="stylesheet" href="css/maplibre-gl.css">
@@ -9,6 +10,7 @@
 <link rel="stylesheet" href="css/noite.css?v=noite-auto-v11">
 <link rel="stylesheet" href="css/noticias-secretaria.css?v=noticias-barra-v14">
 <link rel="stylesheet" href="css/termometro-secretarias.css?v=termometro-sec-v2">
+<link rel="stylesheet" href="css/historico-predios.css?v=hist-predios-v1">
 <link rel="stylesheet" href="css/clima.css?v=clima-auto-v14">
 <link rel="stylesheet" href="css/clima-barra.css?v=clima-barra-v15">
 <link rel="stylesheet" href="css/transito.css?v=transito-v12">
@@ -298,6 +300,22 @@
     <button type="button" class="news-close" aria-label="Fechar notícia">×</button>
   </div>
 </aside>
+<aside id="hist-panel" hidden role="dialog" aria-labelledby="hist-title" aria-modal="false" aria-hidden="true">
+  <div class="hist-sheet">
+    <header class="hist-head">
+      <span class="hist-dot" aria-hidden="true"></span>
+      <h2 id="hist-title">Histórico</h2>
+      <button type="button" class="hist-close" aria-label="Fechar histórico">×</button>
+    </header>
+    <div class="hist-years" role="tablist" aria-label="Anos de 2011 a 2026"></div>
+    <div class="hist-body">
+      <p class="hist-count"></p>
+      <p class="hist-resumo"></p>
+      <p class="hist-status" hidden></p>
+      <ul class="hist-list"></ul>
+    </div>
+  </div>
+</aside>
 <script src="js/maplibre-gl.js"></script>
 <script src="js/pmtiles.js"></script>
 <script src="js/civic-usuario.js?v=janelas-civico-v16"></script>
@@ -306,6 +324,7 @@
 <script src="js/noite.js?v=noite-auto-v11"></script>
 <script src="js/noticias-secretaria.js?v=noticias-barra-v14"></script>
 <script src="js/termometro-secretarias.js?v=termometro-sec-v2"></script>
+<script src="js/historico-predios.js?v=hist-predios-v1"></script>
 <script src="js/clima.js?v=clima-barra-v15"></script>
 <script src="js/aviao-faixa.js?v=aviao-faixa-v17"></script>
 <script src="js/veiculos-3d.js?v=transito-v12"></script>

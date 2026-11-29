@@ -1,0 +1,104 @@
+{
+  "atualizado": "2026-11-28",
+  "anos": [
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "secretarias": {
+    "prefeitura": {
+      "id": "prefeitura",
+      "nome": "Prefeitura (Gabinete)",
+      "arquivo": "prefeitura.json"
+    },
+    "administracao": {
+      "id": "administracao",
+      "nome": "Secretaria de Administração",
+      "arquivo": "administracao.json"
+    },
+    "fundacao": {
+      "id": "fundacao",
+      "nome": "Fundação Cultural",
+      "arquivo": "fundacao.json"
+    },
+    "meio_ambiente": {
+      "id": "meio_ambiente",
+      "nome": "Secretaria de Meio Ambiente",
+      "arquivo": "meio_ambiente.json"
+    },
+    "obras": {
+      "id": "obras",
+      "nome": "Secretaria de Obras",
+      "arquivo": "obras.json"
+    },
+    "educacao": {
+      "id": "educacao",
+      "nome": "Secretaria de Educação",
+      "arquivo": "educacao.json"
+    },
+    "planejamento": {
+      "id": "planejamento",
+      "nome": "Secretaria de Planejamento",
+      "arquivo": "planejamento.json"
+    },
+    "hospital": {
+      "id": "hospital",
+      "nome": "Hospital Municipal",
+      "arquivo": "hospital.json"
+    },
+    "fozhabita": {
+      "id": "fozhabita",
+      "nome": "Fozhabita",
+      "arquivo": "fozhabita.json"
+    },
+    "foztrans": {
+      "id": "foztrans",
+      "nome": "Foztrans",
+      "arquivo": "foztrans.json"
+    },
+    "turismo": {
+      "id": "turismo",
+      "nome": "Secretaria de Turismo",
+      "arquivo": "turismo.json"
+    },
+    "guarda": {
+      "id": "guarda",
+      "nome": "Guarda Municipal",
+      "arquivo": "guarda.json"
+    },
+    "financas": {
+      "id": "financas",
+      "nome": "Secretaria de Finanças",
+      "arquivo": "financas.json"
+    },
+    "esporte": {
+      "id": "esporte",
+      "nome": "Secretaria de Esportes",
+      "arquivo": "esporte.json"
+    },
+    "saude": {
+      "id": "saude",
+      "nome": "Secretaria de Saúde",
+      "arquivo": "saude.json"
+    }
+  },
+  "fora_do_mapa": {
+    "assistencia": "Assistência Social",
+    "sanepar": "Sanepar",
+    "copel": "Copel"
+  },
+  "sem_secretaria": 350
+}
