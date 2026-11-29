@@ -240,9 +240,46 @@ def first_url(text: str) -> str | None:
     return m.group(0).rstrip(".,;:")
 
 
+def strip_internal_notes(text: str) -> str:
+    """Remove anotações internas da triagem que não devem ir para o card.
+
+    Exemplos: "(já no CSV)", "(já no CSV de 26/11)", "(número já no CSV)",
+    "(CSV de 19/11, que citava...)", e frases só de remissão ao CSV/pautas.
+    """
+    s = " ".join((text or "").split())
+    if not s:
+        return s
+    s = re.sub(
+        r"\s*\(\s*(?:"
+        r"(?:n[uú]mero\s+)?j[aá]\s+no\s+csv(?:\s+de\s+[^)]*)?"
+        r"|csv\s+de\s+[^)]+"
+        r"|j[aá]\s+no\s+pautas[^)]*"
+        r"|j[aá]\s+no\s+banco[^)]*"
+        r"|[eé]\s+autoavalia[cç][aã]o[^)]*"
+        r"|sem\s+informa[cç][aã]o\s+de\s+[^)]*"
+        r"|baseados?\s+em\s+release[^)]*"
+        r")\s*\)",
+        "",
+        s,
+        flags=re.I,
+    )
+    parts = re.split(r"(?<=[.!?])\s+", s)
+    kept = []
+    for part in parts:
+        n = strip_acc(part)
+        if re.search(r"\bja no csv\b|\bja no pautas\b|\bja no banco\b|\bcsv de \d", n, re.I):
+            continue
+        kept.append(part)
+    s = " ".join(kept)
+    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"\s+([,.:;])", r"\1", s)
+    s = re.sub(r"\(\s+", "(", s)
+    s = re.sub(r"\s+\)", ")", s)
+    return s.strip()
+
 def clip_readable(s: str, min_len: int = 24, soft: int = 220, hard: int = 320) -> str:
     """Corta em frase ou no limite de palavra, nunca no meio de uma palavra."""
-    s = " ".join((s or "").split())
+    s = strip_internal_notes(s)
     if not s:
         return s
     # remove links e cauda de 'Link:' que a triagem cola no resumo
@@ -291,8 +328,9 @@ def clip_readable(s: str, min_len: int = 24, soft: int = 220, hard: int = 320) -
     return chunk + "…"
 
 
+
 def clean_title(titulo: str) -> str:
-    s = " ".join((titulo or "").split())
+    s = strip_internal_notes(titulo)
     s = re.sub(r"\s*\((sem detalhe[^)]*|divulga[cç][aã]o[^)]*|an[uú]ncio do vereador[^)]*|tamb[eé]m [^)]*|segue [^)]*)\)\s*$", "", s, flags=re.I)
     s = re.sub(r"\s*\([^)]*$", "", s)
     return clip_readable(s.strip())
@@ -560,7 +598,7 @@ def load_items() -> tuple[list[dict], dict]:
         items.append({
             "secretaria": btn,
             "titulo": clean_title(titulo),
-            "fato": (fato or "").strip(),
+            "fato": strip_internal_notes(fato or ""),
             "data": data[:10],
             "fonte": display_source(fonte, (extra or {}).get("perfil") or ""),
             "fonte_raw": fonte,
@@ -684,8 +722,8 @@ def select(items: list[dict], today: str) -> dict:
             "id": btn,
             "nome": NOMES[btn],
             "item": {
-                "titulo": rep["titulo"],
-                "fato": rep["fato"],
+                "titulo": strip_internal_notes(rep["titulo"]),
+                "fato": strip_internal_notes(rep["fato"]),
                 "data": rep["data"],
                 "fonte": rep["fonte"],
                 "url": rep.get("url"),
