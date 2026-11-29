@@ -373,6 +373,39 @@ def strip_acc(s: str) -> str:
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
+
+def strip_internal_notes(text: str) -> str:
+    """Remove anotações internas da triagem, como '(já no CSV)'."""
+    s = " ".join((text or "").split())
+    if not s:
+        return s
+    s = re.sub(
+        r"\s*\(\s*(?:"
+        r"(?:n[uú]mero\s+)?j[aá]\s+no\s+csv(?:\s+de\s+[^)]*)?"
+        r"|csv\s+de\s+[^)]+"
+        r"|j[aá]\s+no\s+pautas[^)]*"
+        r"|j[aá]\s+no\s+banco[^)]*"
+        r"|[eé]\s+autoavalia[cç][aã]o[^)]*"
+        r"|sem\s+informa[cç][aã]o\s+de\s+[^)]*"
+        r"|baseados?\s+em\s+release[^)]*"
+        r")\s*\)",
+        "",
+        s,
+        flags=re.I,
+    )
+    parts = re.split(r"(?<=[.!?])\s+", s)
+    kept = []
+    for part in parts:
+        n = strip_acc(part)
+        if re.search(r"\bja no csv\b|\bja no pautas\b|\bja no banco\b|\bcsv de \d", n, re.I):
+            continue
+        kept.append(part)
+    s = " ".join(kept)
+    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"\s+([,.:;])", r"\1", s)
+    return s.strip()
+
+
 def canonical_src(key: str) -> str:
     k = strip_acc(key or "").strip()
     k = re.sub(r"^stories:\s*", "", k)
@@ -614,6 +647,8 @@ def top3_for(rows: list[dict]) -> list[dict]:
         if rep.get("titulo_semana") and "defesa civil" in strip_acc(rep.get("titulo") or ""):
             rep = dict(rep)
             rep["titulo"] = rep["titulo_semana"]
+        rep = dict(rep)
+        rep["titulo"] = strip_internal_notes(rep.get("titulo") or "")
         scored.append((n_fontes, n_politicos, str(rep["data"]), rep, g))
     scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
     out = []
