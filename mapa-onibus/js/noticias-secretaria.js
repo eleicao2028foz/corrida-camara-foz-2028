@@ -266,6 +266,7 @@
     const srcEl = el.querySelector(".news-src");
     const more = el.querySelector(".news-more");
     const mentions = el.querySelector(".news-mentions");
+    const sep = el.querySelector(".news-sep");
 
     kicker.querySelector(".news-sec").textContent = nome;
 
@@ -276,8 +277,12 @@
       title.hidden = true;
       empty.hidden = false;
       empty.textContent = "Sem notícias recentes sobre " + nome + ".";
-      meta.hidden = true;
+      meta.hidden = false;
       more.hidden = true;
+      dateEl.textContent = "";
+      srcEl.textContent = "";
+      mentions.hidden = true;
+      if (sep) sep.hidden = true;
     } else {
       const tipo = item.tipo || "nota";
       if (panel) panel.dataset.tipo = tipo;
@@ -287,6 +292,7 @@
       empty.hidden = true;
       title.textContent = item.titulo || item.fato || "";
       meta.hidden = false;
+      if (sep) sep.hidden = false;
       dateEl.textContent = fmtDate(item.data);
       if (item.quando === "hoje") dateEl.textContent = "Hoje · " + fmtDate(item.data);
       srcEl.textContent = item.fonte || "";
@@ -303,6 +309,11 @@
         more.hidden = true;
         more.removeAttribute("href");
       }
+    }
+    const histBtn = el.querySelector(".news-hist");
+    if (histBtn) {
+      histBtn.hidden = false;
+      histBtn.setAttribute("aria-label", "Abrir histórico de " + nome);
     }
     const humor = humorFromItem(item);
     setCharacter(char, id, humor);
@@ -330,6 +341,17 @@
     );
     const close = document.querySelector("#news-strip .news-close");
     if (close) close.addEventListener("click", closeStrip);
+    const histBtn = document.querySelector("#news-strip .news-hist");
+    if (histBtn) {
+      histBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!openId) return;
+        if (window.__FOZ_HISTORICO__ && typeof window.__FOZ_HISTORICO__.open === "function") {
+          window.__FOZ_HISTORICO__.open(openId);
+        }
+      });
+    }
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeStrip();
     });
@@ -367,6 +389,7 @@
   window.__fozNews = {
     show: show,
     close: closeStrip,
+    id: function () { return openId; },
     humorFromItem: humorFromItem,
     forcedHumor: forcedHumor,
   };

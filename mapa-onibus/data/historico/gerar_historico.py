@@ -8,8 +8,12 @@ Saldo do ano (nivel 0–100): 100 * problemas / (problemas + positivas),
 na mesma direção do termômetro (100 = vermelho / mais problemas,
 0 = verde / mais positivas). Só notas → 50. Sem notícia → null.
 
-Top 3: mais fontes em noticia_fontes, depois políticos citados,
-desempate pela data mais recente.
+Top 3: mais fontes (noticia_fontes, acrescidas das fontes da
+triagem diária / pautas, no mesmo critério do card da semana),
+depois políticos citados; desempate pela data mais recente.
+Itens da mesma cobertura (títulos parecidos, até 5 dias) entram
+como um só fato, para não perder matérias com muitas fontes na
+triagem e poucas linhas em noticia_fontes.
 
 Resumo: 2–3 frases factuais a partir de contagens, temas que se
 repetem nos títulos e o destaque; nada é inventado.
@@ -20,7 +24,8 @@ import json
 import re
 import unicodedata
 from collections import Counter, defaultdict
-from datetime import date
+import csv
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -312,42 +317,335 @@ def resumo_ano(sec: str, ano: int, counts: dict, titulos: list[str], top: list[d
     return " ".join(frases)
 
 
-def load_raw():
-    counts = json.loads((RAW / "hist-counts.json").read_text())
-    top = json.loads((RAW / "hist-top3.json").read_text())
-    titles = json.loads((RAW / "hist-titles.json").read_text())
-    return counts, top, titles
+
+SEC_ALIAS = {
+    "gabinete": "prefeitura",
+    "cultura": "fundacao",
+    "seguranca": "guarda",
+    "prefeitura": "prefeitura",
+    "administracao": "administracao",
+    "fundacao": "fundacao",
+    "meio_ambiente": "meio_ambiente",
+    "obras": "obras",
+    "educacao": "educacao",
+    "planejamento": "planejamento",
+    "hospital": "hospital",
+    "fozhabita": "fozhabita",
+    "foztrans": "foztrans",
+    "turismo": "turismo",
+    "guarda": "guarda",
+    "financas": "financas",
+    "esporte": "esporte",
+    "saude": "saude",
+}
+
+SRC_ALIASES = {
+    "radioculturafoz": "radio cultura",
+    "radio cultura": "radio cultura",
+    "h2foz": "h2foz",
+    "clubefoz": "clube foz",
+    "clube foz": "clube foz",
+    "clube foz agencia municipal de noticias": "clube foz",
+    "portaldacidadefoz": "portal da cidade",
+    "portal da cidade": "portal da cidade",
+    "portaltrivox": "portal trivox",
+    "portal trivox": "portal trivox",
+    "trivox": "portal trivox",
+    "diariodefoz": "diario de foz",
+    "diario de foz": "diario de foz",
+    "paranapop": "paranapop_",
+    "paranapop_": "paranapop_",
+    "vejafozagora": "vejafozagora",
+    "veja foz agora": "vejafozagora",
+    "vejafoz": "vejafozagora",
+    "g1 globo": "g1",
+    "g1": "g1",
+    "edhqueiroz": "edhqueiroz",
+}
+
+STORIES_CSV = Path("/workspace/formula-lab/problemas/stories_diario.csv")
+PAUTAS_JSON = Path("/workspace/historico-wt/pautas.json")
+SEMANA_JSON = HERE.parent / "noticias-secretarias.json"
+
+
+def strip_acc(s: str) -> str:
+    s = unicodedata.normalize("NFD", (s or "").lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def canonical_src(key: str) -> str:
+    k = strip_acc(key or "").strip()
+    k = re.sub(r"^stories:\s*", "", k)
+    k = re.sub(r"\s+", " ", k)
+    if k in SRC_ALIASES:
+        return SRC_ALIASES[k]
+    for raw, canon in SRC_ALIASES.items():
+        if k.startswith(raw + " "):
+            return canon
+    return k
+
+
+def split_perfis(raw: str) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for p in re.split(r"\s*/\s*", raw or ""):
+        p = re.sub(r"^stories:\s*", "", p, flags=re.I).strip()
+        if not p:
+            continue
+        key = canonical_src(p)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(key)
+    return out
+
+
+def content_tokens(s: str) -> set[str]:
+    stop = {
+        "de", "da", "do", "das", "dos", "em", "na", "no", "nas", "nos", "a", "o",
+        "e", "ou", "para", "com", "por", "um", "uma", "os", "as", "que", "se",
+        "ao", "a", "the", "foz", "iguacu", "prefeitura", "secretaria",
+        "municipio", "municipal", "atualizacao", "csv", "ja", "ainda",
+    }
+    return {w for w in re.findall(r"[a-z0-9]{3,}", strip_acc(s)) if w not in stop}
+
+
+def similar_item(a: dict, b: dict, max_days: int = 5, use_fato: bool = True) -> bool:
+    try:
+        da = datetime.fromisoformat(str(a["data"])[:10])
+        db = datetime.fromisoformat(str(b["data"])[:10])
+        if abs((da - db).days) > max_days:
+            return False
+    except Exception:
+        return False
+    # Mesma linha de atualização (ex.: "Atualização do temporal de 20/11...")
+    sa, sb = strip_acc(a.get("titulo") or ""), strip_acc(b.get("titulo") or "")
+    pref = 0
+    for ca, cb in zip(sa, sb):
+        if ca != cb:
+            break
+        pref += 1
+    if pref >= 40:
+        return True
+    ta = content_tokens((a.get("titulo") or "") + (" " + (a.get("fato") or "") if use_fato else ""))
+    tb = content_tokens((b.get("titulo") or "") + (" " + (b.get("fato") or "") if use_fato else ""))
+    if not ta or not tb:
+        return False
+    inter = len(ta & tb)
+    if inter >= 4:
+        return True
+    j = inter / len(ta | tb)
+    return j >= 0.34 and inter >= 2
+
+
+def first_url(text: str) -> str | None:
+    m = re.search(r"https?://[^\s\]\)>]+", text or "")
+    if not m:
+        return None
+    return m.group(0).rstrip(".,;:)")
+
+
+def map_sec(raw: str) -> str | None:
+    return SEC_ALIAS.get((raw or "").strip())
+
+
+def load_triagem() -> list[dict]:
+    """Fontes da triagem diária e do pautas.json, o mesmo insumo do card da semana."""
+    items: list[dict] = []
+    if STORIES_CSV.exists():
+        with STORIES_CSV.open(encoding="utf-8") as f:
+            for row in csv.DictReader(f, delimiter=";"):
+                sec = map_sec(row.get("secretaria") or "")
+                if not sec or not row.get("data"):
+                    continue
+                fontes = split_perfis(row.get("perfil") or "")
+                resumo = (row.get("resumo") or "").strip()
+                tema = (row.get("tema") or "").strip()
+                titulo = " ".join(resumo.split()) or tema
+                items.append({
+                    "sec": sec,
+                    "data": row["data"][:10],
+                    "titulo": titulo,
+                    "fato": resumo,
+                    "fontes": set(fontes),
+                    "url": first_url(resumo),
+                })
+    if PAUTAS_JSON.exists():
+        pautas = json.loads(PAUTAS_JSON.read_text())
+        org_to_sec = {}
+        # pautas uses orgao ids (gabinete, seguranca...)
+        for o in pautas.get("orgaos") or []:
+            sec = map_sec(o.get("id") or "")
+            if not sec:
+                continue
+            org_to_sec[o["id"]] = sec
+            for key in ("problemas", "positivas"):
+                for p in o.get(key) or []:
+                    if not p.get("data") or not p.get("titulo"):
+                        continue
+                    items.append({
+                        "sec": sec,
+                        "data": str(p["data"])[:10],
+                        "titulo": p.get("titulo") or "",
+                        "fato": p.get("fato") or "",
+                        "fontes": set(split_perfis(p.get("fonte") or "")),
+                        "url": p.get("url") or p.get("link") or first_url(p.get("fato") or ""),
+                    })
+    # card da semana já consolidado (14 fontes do temporal, etc.)
+    if SEMANA_JSON.exists():
+        week = json.loads(SEMANA_JSON.read_text())
+        for sec, rec in (week.get("secretarias") or {}).items():
+            if sec not in NOMES:
+                continue
+            it = rec.get("item") or {}
+            if not it.get("data") or not it.get("titulo"):
+                continue
+            fontes = []
+            for f in it.get("fontes") or []:
+                fontes.extend(split_perfis(str(f)))
+            items.append({
+                "sec": sec,
+                "data": str(it["data"])[:10],
+                "titulo": it.get("titulo") or "",
+                "fato": it.get("fato") or "",
+                "fontes": set(fontes),
+                "url": it.get("url"),
+                "origem": "semana",
+                "tipo_ui": it.get("tipo"),
+            })
+    return items
+
+
+def cluster(items: list[dict]) -> list[list[dict]]:
+    groups: list[list[dict]] = []
+    for it in sorted(items, key=lambda x: str(x.get("data") or ""), reverse=True):
+        placed = False
+        for g in groups:
+            if any(similar_item(it, x) for x in g):
+                g.append(it)
+                placed = True
+                break
+        if not placed:
+            groups.append([it])
+    return groups
+
+
+def load_news() -> list[dict]:
+    raw = json.loads((RAW / "hist-news.json").read_text())
+    news = []
+    for row in raw:
+        sec, ano, data, tipo, n_fontes, n_politicos, nid, url, titulo = row
+        news.append({
+            "sec": sec,
+            "ano": int(ano),
+            "data": data,
+            "tipo": tipo,
+            "n_fontes_db": int(n_fontes or 0),
+            "n_fontes": int(n_fontes or 0),
+            "n_politicos": int(n_politicos or 0),
+            "id": nid,
+            "url": url,
+            "titulo": titulo or "",
+            "fato": "",
+            "fontes_extra": set(),
+        })
+    return news
+
+
+def enrich(news: list[dict], triagem: list[dict]) -> list[dict]:
+    by_sec: dict[str, list[dict]] = defaultdict(list)
+    for it in triagem:
+        by_sec[it["sec"]].append(it)
+    for n in news:
+        matches = []
+        probe = {"data": n["data"], "titulo": n["titulo"], "fato": ""}
+        for it in by_sec.get(n["sec"], []):
+            # Casa pelo título (não pelo fato longo do card da semana,
+            # que misturaria dias diferentes da mesma cobertura).
+            if similar_item(probe, {"data": it["data"], "titulo": it["titulo"], "fato": ""}, use_fato=False):
+                matches.append(it)
+        if not matches:
+            continue
+        extra: set[str] = set()
+        fatos = []
+        for it in matches:
+            extra |= set(it.get("fontes") or [])
+            if it.get("fato"):
+                fatos.append(it["fato"])
+        n["fontes_extra"] = extra
+        n["fato"] = " ".join(fatos)[:800]
+        n["n_fontes"] = max(n["n_fontes_db"], len(extra))
+        week = [it for it in matches if it.get("origem") == "semana"]
+        if week:
+            w = sorted(week, key=lambda x: len(x.get("titulo") or ""), reverse=True)[0]
+            n["titulo_semana"] = w.get("titulo")
+            n["tipo_ui"] = w.get("tipo_ui")
+            if w.get("url"):
+                n["url"] = w["url"]
+        if not n.get("url"):
+            for it in matches:
+                if it.get("url"):
+                    n["url"] = it["url"]
+                    break
+    return news
+
+
+def top3_for(rows: list[dict]) -> list[dict]:
+    """Agrupa a mesma cobertura e escolhe 3 fatos de maior repercussão."""
+    if not rows:
+        return []
+    groups = cluster(rows)
+    scored = []
+    for g in groups:
+        fontes: set[str] = set()
+        for it in g:
+            fontes |= set(it.get("fontes_extra") or [])
+        n_fontes = max([it["n_fontes"] for it in g] + [len(fontes)])
+        n_politicos = max(it["n_politicos"] for it in g)
+        # representante: mais fontes, mais políticos, mais recente
+        def rep_key(x):
+            tit = strip_acc(x.get("titulo") or "")
+            weekly = 1 if x.get("titulo_semana") and "defesa civil" in tit else 0
+            # prefere o texto original da Defesa Civil (23/11) ao de outros dias do mesmo fato
+            exact = 1 if "defesa civil" in tit and "temporal" in tit else 0
+            has_url = 1 if x.get("url") else 0
+            return (x["n_fontes"], exact, weekly, has_url, x["n_politicos"], str(x["data"]), x["id"])
+        rep = sorted(g, key=rep_key, reverse=True)[0]
+        if rep.get("titulo_semana") and "defesa civil" in strip_acc(rep.get("titulo") or ""):
+            rep = dict(rep)
+            rep["titulo"] = rep["titulo_semana"]
+        scored.append((n_fontes, n_politicos, str(rep["data"]), rep, g))
+    scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    out = []
+    for n_fontes, n_politicos, _dt, rep, g in scored[:3]:
+        item = dict(rep)
+        item["n_fontes"] = n_fontes
+        item["n_politicos"] = n_politicos
+        # Se o fato é o mesmo do card da semana, usa o título/tipo/url já conferidos lá.
+        week = [x for x in g if x.get("origem") == "semana"]
+        # week items are triagem, not in g (g is news). Use fontes_extra match via attached fato/title.
+        if item.get("tipo_ui"):
+            ui = item["tipo_ui"]
+            inv = {"problema": "ruim", "positivo": "bom", "nota": "neutro"}
+            if ui in inv:
+                item["tipo"] = inv[ui]
+        out.append(item)
+    return out
 
 
 def build():
-    counts, top_rows, title_rows = load_raw()
-    # counts: {sec, ano, tipo, n}
-    # top: {sec, ano, rk, id, data, titulo, resumo, tipo, url_principal, n_fontes, n_politicos}
-    # titles: [sec, ano, tipo, titulo]
-
+    news = enrich(load_news(), load_triagem())
     by_counts: dict[str, dict[int, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: {"ruim": 0, "bom": 0, "neutro": 0}))
-    for r in counts:
-        if r["sec"] not in NOMES:
-            continue
-        by_counts[r["sec"]][int(r["ano"])][r["tipo"]] += int(r["n"])
-
-    by_top: dict[str, dict[int, list]] = defaultdict(lambda: defaultdict(list))
-    for r in top_rows:
-        by_top[r["sec"]][int(r["ano"])].append(r)
-    for sec in by_top:
-        for ano in by_top[sec]:
-            by_top[sec][ano].sort(key=lambda x: x["rk"])
-
+    by_rows: dict[str, dict[int, list]] = defaultdict(lambda: defaultdict(list))
     by_titles: dict[str, dict[int, list[str]]] = defaultdict(lambda: defaultdict(list))
-    max_data: dict[str, dict[int, str]] = defaultdict(dict)
-    for sec, ano, tipo, tit in title_rows:
-        by_titles[sec][int(ano)].append(tit)
+    for n in news:
+        if n["sec"] not in NOMES:
+            continue
+        by_counts[n["sec"]][n["ano"]][n["tipo"] or "neutro"] += 1
+        by_rows[n["sec"]][n["ano"]].append(n)
+        by_titles[n["sec"]][n["ano"]].append(n["titulo"])
 
-    # last date per sec/year from top rows + we may not have all dates.
-    # Use top dates as incomplete; better: we don't have all dates in titles.
-    # For 2026 cutoff, use global known max from the export (2026-11-28).
     ate_global = "2026-11-28"
-
     out_files = []
     for sec, (nome, _sobre) in NOMES.items():
         anos_out = {}
@@ -358,14 +656,14 @@ def build():
             total = problemas + positivas + notas
             total_sec += total
             nivel = nivel_saldo(problemas, positivas, total)
-            tops = by_top[sec].get(ano, [])
+            tops = top3_for(by_rows[sec].get(ano, []))
             destaques = []
-            for d in tops[:3]:
+            for d in tops:
                 destaques.append({
                     "data": d["data"],
                     "titulo": d["titulo"],
                     "tipo": TIPO_UI.get(d["tipo"], "nota"),
-                    "url": d.get("url_principal") or None,
+                    "url": d.get("url") or None,
                     "fontes": int(d.get("n_fontes") or 0),
                     "politicos": int(d.get("n_politicos") or 0),
                 })
@@ -387,7 +685,7 @@ def build():
             "nome": nome,
             "periodo": [2011, 2026],
             "atualizado": ate_global,
-            "fonte": "Banco Noticias Foz (Supabase), leitura em 2026-11-29",
+            "fonte": "Banco Noticias Foz (Supabase) + triagem/pautas, leitura em 2026-11-29",
             "total": total_sec,
             "anos": anos_out,
         }
@@ -395,7 +693,6 @@ def build():
         path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
         out_files.append(path)
 
-    # tiny index for the client (names only)
     index = {
         "atualizado": ate_global,
         "anos": ANOS,
@@ -411,14 +708,13 @@ def main():
     files = build()
     total = sum(p.stat().st_size for p in files) + (HERE / "index.json").stat().st_size
     print(f"{len(files)} secretarias + index = {total} bytes")
-    # print a few summaries for review
-    for sec, ano in [("prefeitura", 2026), ("prefeitura", 2013), ("hospital", 2026), ("hospital", 2013), ("foztrans", 2026), ("planejamento", 2011), ("guarda", 2026)]:
+    for sec, ano in [("prefeitura", 2026), ("prefeitura", 2013), ("hospital", 2026), ("foztrans", 2026), ("planejamento", 2011), ("guarda", 2026)]:
         d = json.loads((HERE / f"{sec}.json").read_text())
         y = d["anos"][str(ano)]
         print(f"\n==== {sec} {ano} total={y['total']} nivel={y['nivel']} ====")
         print(y["resumo"])
         for i, it in enumerate(y["destaques"], 1):
-            print(f"  {i}. [{it['tipo']}] {it['data']} f={it['fontes']} {it['titulo'][:80]}")
+            print(f"  {i}. [{it['tipo']}] {it['data']} f={it['fontes']} {it['titulo'][:90]}")
 
 
 if __name__ == "__main__":

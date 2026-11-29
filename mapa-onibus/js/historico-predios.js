@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const ASSET_V = "hist-predios-v1";
+  const ASSET_V = "hist-predios-v2";
   const YEAR_MIN = 2011;
   const YEAR_MAX = 2026;
   const CURRENT_YEAR = 2026;
