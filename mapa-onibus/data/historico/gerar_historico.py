@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera JSON estático de histórico por secretaria (2011–2026).
+"""Gera JSON estático de histórico por secretaria (anos presentes no banco, a partir de 2008).
 
 Fonte: exportações somente-leitura do Supabase 'Noticias Foz'
 (tabelas noticias, noticia_fontes, noticia_politicos).
@@ -30,7 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RAW = Path("/tmp/hist-src")
-ANOS = list(range(2011, 2027))
+ANOS = list(range(2008, 2027))  # ajustado em build() pelos anos existentes no banco
 HOJE = date(2026, 11, 29)
 
 NOMES = {
@@ -669,10 +669,14 @@ def top3_for(rows: list[dict]) -> list[dict]:
 
 
 def build():
+    global ANOS
     news = enrich(load_news(), load_triagem())
     by_counts: dict[str, dict[int, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: {"ruim": 0, "bom": 0, "neutro": 0}))
     by_rows: dict[str, dict[int, list]] = defaultdict(lambda: defaultdict(list))
     by_titles: dict[str, dict[int, list[str]]] = defaultdict(lambda: defaultdict(list))
+    anos_existentes = sorted({int(n["ano"]) for n in news if n.get("ano")})
+    if anos_existentes:
+        ANOS = list(range(anos_existentes[0], anos_existentes[-1] + 1))
     for n in news:
         if n["sec"] not in NOMES:
             continue
@@ -729,7 +733,7 @@ def build():
         payload = {
             "id": sec,
             "nome": nome,
-            "periodo": [2011, 2026],
+            "periodo": [ANOS[0], ANOS[-1]],
             "atualizado": ate_global,
             "fonte": "Banco Noticias Foz (Supabase) + triagem/pautas, leitura em 2026-11-30",
             "total": total_sec,
@@ -754,7 +758,7 @@ def main():
     files = build()
     total = sum(p.stat().st_size for p in files) + (HERE / "index.json").stat().st_size
     print(f"{len(files)} secretarias + index = {total} bytes")
-    for sec, ano in [("prefeitura", 2026), ("prefeitura", 2013), ("hospital", 2013), ("hospital", 2026), ("foztrans", 2026), ("planejamento", 2011), ("guarda", 2026)]:
+    for sec, ano in [("prefeitura", 2026), ("hospital", 2008), ("hospital", 2009), ("hospital", 2010), ("hospital", 2013), ("hospital", 2026), ("planejamento", 2008), ("guarda", 2026)]:
         d = json.loads((HERE / f"{sec}.json").read_text())
         y = d["anos"][str(ano)]
         print(f"\n==== {sec} {ano} total={y['total']} nivel={y['nivel']} ====")

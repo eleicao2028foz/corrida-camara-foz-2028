@@ -38,13 +38,14 @@
 }
 #hist-panel .hist-close:hover{background:rgba(0,0,0,.12)}
 #hist-panel .hist-years{
-  flex:none;display:flex;gap:5px;align-items:center;
+  flex:none;display:flex;gap:4px;align-items:center;
   padding:10px 12px 8px;overflow-x:auto;overflow-y:hidden;
   scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+  scroll-padding-inline:12px;scroll-snap-type:x proximity;
 }
 #hist-panel .hist-year{
   flex:none;appearance:none;border:0;cursor:pointer;
-  width:28px;height:28px;border-radius:50%;
+  width:28px;height:28px;border-radius:50%;scroll-snap-align:center;
   font:700 10px/1 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   color:#1c2128;background:#e4e7ec;
   box-shadow:0 0 0 1px rgba(42,49,56,.18),inset 0 1px 0 rgba(255,255,255,.45);
@@ -143,6 +144,7 @@ body.night #hist-panel .hist-tag[data-tipo="nota"]{background:#4a3a18;color:#ffe
   }
   body.night #hist-panel .hist-sheet:before{background:rgba(238,243,248,.28)}
   #hist-panel .hist-head{padding:8px 10px 8px 12px}
+  #hist-panel .hist-years{padding:8px 10px 6px;gap:4px}
   #hist-panel .hist-head h2{font-size:14.5px}
   #hist-panel .hist-resumo{font-size:13px}
   #hist-panel .hist-item-title{font-size:13px}

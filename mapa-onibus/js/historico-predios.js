@@ -2,8 +2,8 @@
 (function () {
   "use strict";
 
-  const ASSET_V = "hist-predios-v3";
-  const YEAR_MIN = 2011;
+  const ASSET_V = "hist-predios-v4";
+  const YEAR_MIN = 2008;
   const YEAR_MAX = 2026;
   const CURRENT_YEAR = 2026;
   const HIT_M = 85;
@@ -174,11 +174,22 @@
     }
   }
 
+  function yearBounds(data) {
+    if (data && Array.isArray(data.periodo) && data.periodo.length === 2) {
+      const a = Number(data.periodo[0]), b = Number(data.periodo[1]);
+      if (a && b && a <= b) return [a, b];
+    }
+    const keys = Object.keys((data && data.anos) || {}).map(Number).filter(function (y) { return y >= 1900 && y <= 2100; }).sort(function (x, y) { return x - y; });
+    if (keys.length) return [keys[0], keys[keys.length - 1]];
+    return [YEAR_MIN, YEAR_MAX];
+  }
+
   function renderYears(data) {
     if (!yearsEl) return;
     yearsEl.innerHTML = "";
     const anos = (data && data.anos) || {};
-    for (let y = YEAR_MIN; y <= YEAR_MAX; y++) {
+    const bounds = yearBounds(data);
+    for (let y = bounds[0]; y <= bounds[1]; y++) {
       const rec = anos[String(y)] || { total: 0, nivel: null };
       const btn = document.createElement("button");
       btn.type = "button";
@@ -199,7 +210,9 @@
       yearsEl.appendChild(btn);
     }
     const on = yearsEl.querySelector(".hist-year.is-on");
-    if (on && on.scrollIntoView) on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    if (on) {
+      try { on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) { on.scrollIntoView(); }
+    }
   }
 
 
