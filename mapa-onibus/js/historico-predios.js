@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const ASSET_V = "hist-predios-v2";
+  const ASSET_V = "hist-predios-v3";
   const YEAR_MIN = 2011;
   const YEAR_MAX = 2026;
   const CURRENT_YEAR = 2026;
@@ -41,12 +41,17 @@
   const countEl = el.querySelector(".hist-count");
   const resumoEl = el.querySelector(".hist-resumo");
   const listEl = el.querySelector(".hist-list");
+  const allWrap = el.querySelector(".hist-all");
+  const allToggle = el.querySelector(".hist-all-toggle");
+  const allList = el.querySelector(".hist-all-list");
+  const allRecolher = el.querySelector(".hist-all-recolher");
   const statusEl = el.querySelector(".hist-status");
   const closeBtn = el.querySelector(".hist-close");
 
   const cache = {};
   let openId = null;
   let yearSel = CURRENT_YEAR;
+  let allOpen = false;
   let padHooked = false;
   let prevPad = null;
 
@@ -197,6 +202,61 @@
     if (on && on.scrollIntoView) on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   }
 
+
+  function setAllOpen(open) {
+    allOpen = !!open;
+    el.classList.toggle("is-all-open", allOpen);
+    if (allToggle) allToggle.setAttribute("aria-expanded", allOpen ? "true" : "false");
+    if (allList) allList.hidden = !allOpen;
+    if (allRecolher) allRecolher.hidden = !allOpen;
+    if (allToggle) allToggle.textContent = allOpen ? "Recolher" : allToggle.dataset.label || "";
+  }
+
+  function renderAll(rec) {
+    if (!allWrap || !allToggle || !allList) return;
+    const todas = (rec && rec.todas) || [];
+    const n = (rec && rec.total) || todas.length;
+    const destaques = (rec && rec.destaques) || [];
+    if (!n || n <= destaques.length) {
+      allWrap.hidden = true;
+      allList.innerHTML = "";
+      setAllOpen(false);
+      return;
+    }
+    allWrap.hidden = false;
+    allToggle.dataset.label = "Ver todas as " + n + " notícia" + (n === 1 ? "" : "s");
+    allList.innerHTML = "";
+    todas.forEach(function (item) {
+      const li = document.createElement("li");
+      li.className = "hist-all-item";
+      const time = document.createElement("time");
+      time.dateTime = item.data || "";
+      time.textContent = fmtDate(item.data);
+      const tipo = item.tipo || "nota";
+      const tag = document.createElement("span");
+      tag.className = "hist-tag hist-tag-sm";
+      tag.setAttribute("data-tipo", tipo);
+      tag.textContent = TIPO_LABEL[tipo] || "Nota";
+      const h = document.createElement("span");
+      h.className = "hist-all-title";
+      h.textContent = item.titulo || "";
+      li.appendChild(time);
+      li.appendChild(tag);
+      li.appendChild(h);
+      if (item.url) {
+        const a = document.createElement("a");
+        a.className = "hist-ler hist-all-ler";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Ler";
+        li.appendChild(a);
+      }
+      allList.appendChild(li);
+    });
+    setAllOpen(allOpen);
+  }
+
   function renderYear(data) {
     const rec = data && data.anos && data.anos[String(yearSel)];
     if (!rec || rec.total <= 0) {
@@ -206,6 +266,7 @@
         resumoEl.classList.add("is-empty");
       }
       if (listEl) listEl.innerHTML = "";
+      renderAll(rec);
       return;
     }
     if (countEl) countEl.textContent = pl(rec.total, "notícia no ano", "notícias no ano");
@@ -251,6 +312,7 @@
       }
       listEl.appendChild(li);
     });
+    renderAll(rec);
   }
 
   function paint(data) {
@@ -263,6 +325,7 @@
 
   function selectYear(y) {
     yearSel = y;
+    allOpen = false;
     const data = cache[openId];
     if (data) paint(data);
   }
@@ -300,6 +363,10 @@
     if (resumoEl) { resumoEl.textContent = ""; }
     if (listEl) listEl.innerHTML = "";
     if (countEl) countEl.textContent = "";
+    allOpen = false;
+    if (allWrap) allWrap.hidden = true;
+    if (allList) allList.innerHTML = "";
+    setAllOpen(false);
     applyPad();
     load(id)
       .then(function (data) {
@@ -356,6 +423,12 @@
 
   function hookUi() {
     if (closeBtn) closeBtn.addEventListener("click", closePanel);
+    if (allToggle) allToggle.addEventListener("click", function () {
+      setAllOpen(!allOpen);
+    });
+    if (allRecolher) allRecolher.addEventListener("click", function () {
+      setAllOpen(false);
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && openId) {
         e.stopPropagation();

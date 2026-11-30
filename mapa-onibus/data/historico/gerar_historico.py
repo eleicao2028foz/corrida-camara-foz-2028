@@ -680,7 +680,7 @@ def build():
         by_rows[n["sec"]][n["ano"]].append(n)
         by_titles[n["sec"]][n["ano"]].append(n["titulo"])
 
-    ate_global = "2026-11-28"
+    ate_global = "2026-11-29"
     out_files = []
     for sec, (nome, _sobre) in NOMES.items():
         anos_out = {}
@@ -706,6 +706,16 @@ def build():
             resumo = resumo_ano(sec, ano, {
                 "total": total, "problemas": problemas, "positivas": positivas, "notas": notas,
             }, by_titles[sec].get(ano, []), tops, ate)
+            todas = []
+            for n in sorted(by_rows[sec].get(ano, []), key=lambda x: (str(x.get("data") or ""), x.get("id") or ""), reverse=True):
+                item = {
+                    "data": n["data"],
+                    "tipo": TIPO_UI.get(n["tipo"], "nota"),
+                    "titulo": strip_internal_notes(n.get("titulo") or ""),
+                }
+                if n.get("url"):
+                    item["url"] = n["url"]
+                todas.append(item)
             anos_out[str(ano)] = {
                 "total": total,
                 "problemas": problemas,
@@ -714,13 +724,14 @@ def build():
                 "nivel": nivel,
                 "resumo": resumo,
                 "destaques": destaques,
+                "todas": todas,
             }
         payload = {
             "id": sec,
             "nome": nome,
             "periodo": [2011, 2026],
             "atualizado": ate_global,
-            "fonte": "Banco Noticias Foz (Supabase) + triagem/pautas, leitura em 2026-11-29",
+            "fonte": "Banco Noticias Foz (Supabase) + triagem/pautas, leitura em 2026-11-30",
             "total": total_sec,
             "anos": anos_out,
         }
@@ -743,13 +754,15 @@ def main():
     files = build()
     total = sum(p.stat().st_size for p in files) + (HERE / "index.json").stat().st_size
     print(f"{len(files)} secretarias + index = {total} bytes")
-    for sec, ano in [("prefeitura", 2026), ("prefeitura", 2013), ("hospital", 2026), ("foztrans", 2026), ("planejamento", 2011), ("guarda", 2026)]:
+    for sec, ano in [("prefeitura", 2026), ("prefeitura", 2013), ("hospital", 2013), ("hospital", 2026), ("foztrans", 2026), ("planejamento", 2011), ("guarda", 2026)]:
         d = json.loads((HERE / f"{sec}.json").read_text())
         y = d["anos"][str(ano)]
         print(f"\n==== {sec} {ano} total={y['total']} nivel={y['nivel']} ====")
         print(y["resumo"])
         for i, it in enumerate(y["destaques"], 1):
             print(f"  {i}. [{it['tipo']}] {it['data']} f={it['fontes']} {it['titulo'][:90]}")
+        todas = y.get("todas") or []
+        print(f"  todas={len(todas)} (total={y['total']})")
 
 
 if __name__ == "__main__":
