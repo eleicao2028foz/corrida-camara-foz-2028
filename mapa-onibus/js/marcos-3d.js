@@ -281,11 +281,11 @@
   function install(m) {
     map = m;
     Promise.all([
-      fetch(BASE + "marcos.json?v=marcos-v2").then(function (r) { return r.json(); }),
-      loadBin(BASE + "marcos-op.bin.gz?v=marcos-v2"),
-      loadBin(BASE + "marcos-al.bin.gz?v=marcos-v2"),
-      loadBin(BASE + "aviao.bin.gz?v=marcos-v2"),
-      loadBin(BASE + "marcos-oc.bin.gz?v=marcos-v2")
+      fetch(BASE + "marcos.json?v=marcos-v3").then(function (r) { return r.json(); }),
+      loadBin(BASE + "marcos-op.bin.gz?v=marcos-v3"),
+      loadBin(BASE + "marcos-al.bin.gz?v=marcos-v3"),
+      loadBin(BASE + "aviao.bin.gz?v=marcos-v3"),
+      loadBin(BASE + "marcos-oc.bin.gz?v=marcos-v3")
     ]).then(function (res) {
       meta = res[0];
       const ml = window.maplibregl;
