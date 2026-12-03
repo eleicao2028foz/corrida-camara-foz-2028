@@ -75,7 +75,7 @@
     const before = map.getLayer('veg-trees') ? 'veg-trees' : undefined;
     map.addLayer({ id: 'calcadas-luz-chao', type: 'circle', source: 'calcadas-luz', minzoom: MIN_Z_OBJ,
       layout: { visibility: 'none' },
-      paint: { 'circle-radius': m2px(7), 'circle-color': 'rgba(255,205,120,0.55)', 'circle-blur': 1, 'circle-pitch-alignment': 'map', 'circle-opacity': 0 } },
+      paint: { 'circle-radius': m2px(8.2), 'circle-color': 'rgba(255,214,140,0.70)', 'circle-blur': 0.95, 'circle-pitch-alignment': 'map', 'circle-opacity': 0 } },
       map.getLayer('footprints-flat') ? 'footprints-flat' : before);
     map.addLayer({ id: 'calcadas-3d', type: 'fill-extrusion', source: 'calcadas-obj', minzoom: MIN_Z_OBJ,
       paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'b'],
@@ -172,7 +172,7 @@
     lastKey = key;
     Object.assign(stats, { regions: regs.length, posts: np, trees: nt, polys: out.length, ms: Math.round(performance.now() - t0) });
   }
-  function lumColor(p) { return p > 0.05 ? mix('#e9e6dc', '#fff1b8', Math.min(1, p * 1.4)) : '#e9e6dc'; }
+  function lumColor(p) { return p > 0.05 ? mix('#f3f0e4', '#fff8d2', Math.min(1, p * 1.55)) : '#e9e6dc'; }
   function schedule() { clearTimeout(timer); timer = setTimeout(() => { update().catch((e) => console.warn('calcadas', e)); }, 200); }
 
   function applyNight() {
@@ -185,7 +185,7 @@
       map.setPaintProperty('calcada-borda-' + cls, 'line-color', mix(DAY.edge, NIGHT.edge, p));
     });
     map.setLayoutProperty('calcadas-luz-chao', 'visibility', p > 0.05 ? 'visible' : 'none');
-    map.setPaintProperty('calcadas-luz-chao', 'circle-opacity', Math.min(1, p * 1.2));
+    map.setPaintProperty('calcadas-luz-chao', 'circle-opacity', Math.min(1, p * 1.35));
     map.setPaintProperty('calcadas-3d', 'fill-extrusion-color',
       ['case', ['==', ['get', 'k'], 'lum'], lumColor(p), p >= 0.4 ? ['get', 'n'] : ['get', 'c']]);
   }
