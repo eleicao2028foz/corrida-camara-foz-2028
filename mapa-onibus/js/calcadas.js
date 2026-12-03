@@ -73,11 +73,20 @@
     map.addSource('calcadas-obj', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, buffer: 32, tolerance: 0.1 });
     map.addSource('calcadas-luz', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     const before = map.getLayer('veg-trees') ? 'veg-trees' : undefined;
+    const under = map.getLayer('footprints-flat') ? 'footprints-flat' : before;
     map.addLayer({ id: 'calcadas-luz-chao', type: 'circle', source: 'calcadas-luz', minzoom: MIN_Z_OBJ,
       layout: { visibility: 'none' },
-      paint: { 'circle-radius': m2px(8.2), 'circle-color': 'rgba(255,214,140,0.70)', 'circle-blur': 0.95, 'circle-pitch-alignment': 'map', 'circle-opacity': 0 } },
-      map.getLayer('footprints-flat') ? 'footprints-flat' : before);
+      paint: { 'circle-radius': m2px(11.5), 'circle-color': 'rgba(255,232,168,0.88)', 'circle-blur': 0.88, 'circle-pitch-alignment': 'map', 'circle-opacity': 0 } }, under);
+    map.addLayer({ id: 'calcadas-luz-nucleo', type: 'circle', source: 'calcadas-luz', minzoom: MIN_Z_OBJ,
+      layout: { visibility: 'none' },
+      paint: { 'circle-radius': m2px(5.0), 'circle-color': 'rgba(255,246,210,0.92)', 'circle-blur': 0.7, 'circle-pitch-alignment': 'map', 'circle-opacity': 0 } }, under);
+    map.addLayer({ id: 'calcadas-lum-halo', type: 'fill-extrusion', source: 'calcadas-obj', minzoom: MIN_Z_OBJ,
+      filter: ['==', ['get', 'k'], 'halo'],
+      layout: { visibility: 'none' },
+      paint: { 'fill-extrusion-color': '#fff8d0', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'b'],
+        'fill-extrusion-opacity': 0.48, 'fill-extrusion-vertical-gradient': false } }, before);
     map.addLayer({ id: 'calcadas-3d', type: 'fill-extrusion', source: 'calcadas-obj', minzoom: MIN_Z_OBJ,
+      filter: ['!=', ['get', 'k'], 'halo'],
       paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'b'],
         'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } }, before);
     // pontinhos de lâmpada da noite (noite.js) ficam só no zoom afastado; perto, os postes 3D acendem
@@ -111,7 +120,8 @@
     out.push(F(poly(lon, lat, kx, ky, rect(0, 0, 0.2, 0.2, ang)), '#80858c', 0, 8.6, 'poste'));
     out.push(F(poly(lon, lat, kx, ky, rect(0.95 * Math.sin(ang * Math.PI / 180), 0.95 * Math.cos(ang * Math.PI / 180), 1.9, 0.12, ang)), '#80858c', 8.35, 8.5, 'braco'));
     const lx = 1.85 * Math.sin(ang * Math.PI / 180), ly = 1.85 * Math.cos(ang * Math.PI / 180);
-    out.push(F(poly(lon, lat, kx, ky, rect(lx, ly, 0.75, 0.34, ang)), lumColor, 8.1, 8.42, 'lum'));
+    out.push(F(poly(lon, lat, kx, ky, rect(lx, ly, 1.85, 1.2, ang)), '#fff8d0', 7.55, 9.1, 'halo'));
+    out.push(F(poly(lon, lat, kx, ky, rect(lx, ly, 0.88, 0.42, ang)), lumColor, 8.05, 8.55, 'lum'));
     const gx = 3.0 * Math.sin(ang * Math.PI / 180), gy = 3.0 * Math.cos(ang * Math.PI / 180);
     luz.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lon + gx * kx, lat + gy * ky] } });
   }
@@ -172,7 +182,7 @@
     lastKey = key;
     Object.assign(stats, { regions: regs.length, posts: np, trees: nt, polys: out.length, ms: Math.round(performance.now() - t0) });
   }
-  function lumColor(p) { return p > 0.05 ? mix('#f3f0e4', '#fff8d2', Math.min(1, p * 1.55)) : '#e9e6dc'; }
+  function lumColor(p) { return p > 0.05 ? mix('#f7f5ea', '#fffef6', Math.min(1, p * 1.75)) : '#e9e6dc'; }
   function schedule() { clearTimeout(timer); timer = setTimeout(() => { update().catch((e) => console.warn('calcadas', e)); }, 200); }
 
   function applyNight() {
@@ -184,8 +194,13 @@
       map.setPaintProperty('calcada-meiofio-' + cls, 'line-color', mix(DAY.curb, NIGHT.curb, p));
       map.setPaintProperty('calcada-borda-' + cls, 'line-color', mix(DAY.edge, NIGHT.edge, p));
     });
-    map.setLayoutProperty('calcadas-luz-chao', 'visibility', p > 0.05 ? 'visible' : 'none');
-    map.setPaintProperty('calcadas-luz-chao', 'circle-opacity', Math.min(1, p * 1.35));
+    const on = p > 0.05 ? 'visible' : 'none';
+    map.setLayoutProperty('calcadas-luz-chao', 'visibility', on);
+    map.setLayoutProperty('calcadas-luz-nucleo', 'visibility', on);
+    map.setLayoutProperty('calcadas-lum-halo', 'visibility', on);
+    map.setPaintProperty('calcadas-luz-chao', 'circle-opacity', Math.min(1, p * 1.55));
+    map.setPaintProperty('calcadas-luz-nucleo', 'circle-opacity', Math.min(1, p * 1.55));
+    map.setPaintProperty('calcadas-lum-halo', 'fill-extrusion-opacity', p > 0.05 ? 0.48 * Math.min(1, p * 1.4) : 0);
     map.setPaintProperty('calcadas-3d', 'fill-extrusion-color',
       ['case', ['==', ['get', 'k'], 'lum'], lumColor(p), p >= 0.4 ? ['get', 'n'] : ['get', 'c']]);
   }
