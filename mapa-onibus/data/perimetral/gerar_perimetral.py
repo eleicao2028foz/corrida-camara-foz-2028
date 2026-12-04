@@ -1,4 +1,4 @@
-"""Gera a camada extra da Perimetral Leste (trecho que falta nos tiles) e os viadutos 3D.
+"""Gera a camada extra da Perimetral Leste (traçado OSM inteiro que falta nos tiles) e os viadutos 3D.
 Saída: <out>/vias-extra.geojson e <out>/estruturas.json
 Uso: .venv-gis/bin/python gerar_perimetral.py <out>"""
 import glob, json, math, sys, os, pickle, collections
@@ -43,26 +43,76 @@ def cls_of(t):
 d = pickle.load(open('/workspace/calcadas-mapa/z15.pkl','rb'))
 troads = [W.loads(w) for p, w, _ in d['roads']]
 ttree = STRtree(troads)
-def tile_dist(pt):
-    idx = ttree.query(pt.buffer(40))
-    return min((troads[i].distance(pt) for i in idx), default=999)
+def bearing_at(g, s, L):
+    p0 = g.interpolate(max(0, s-12)); p1 = g.interpolate(min(L, s+12))
+    return math.degrees(math.atan2(p1.y-p0.y, p1.x-p0.x))
 
-# ---------- 1) trechos que faltam (norte da Perimetral + alças da Saída 721A) ----------
+def tile_dist_parallel(pt, brg, radius=40, max_ang=30):
+    """Distância à via do cadastro mais próxima que corre *paralela* ao OSM.
+    Ruas que cruzam (Pavão, etc.) são ignoradas — antes elas furavam a Perimetral."""
+    idx = ttree.query(pt.buffer(radius))
+    best = 999
+    for i in idx:
+        road = troads[i]
+        dist = road.distance(pt)
+        if dist > radius: continue
+        cp = road.interpolate(road.project(pt))
+        dproj = road.project(cp)
+        a = road.interpolate(max(0, dproj-12)); b = road.interpolate(min(road.length, dproj+12))
+        ang = math.degrees(math.atan2(b.y-a.y, b.x-a.x))
+        ad = abs((ang-brg) % 180)
+        if ad > 90: ad = 180-ad
+        if ad <= max_ang and dist < best:
+            best = dist
+    return best
+
+def is_perimetral(t):
+    return 'erimetral' in (t.get('name') or '').lower()
+
+# ways already drawn as 3D decks — don't also emit a flat via on the span
+# ---------- 1) trechos que faltam ----------
+# Caixa do norte: alças da Saída 721A e demais vias MAIN que não são a Perimetral.
+# A Perimetral Leste em si é considerada no traçado inteiro (Cataratas/BR-469 → BR-277).
 ZONA = transform(lambda x, y, z=None: ll2utm.transform(x, y), box(-54.535, -25.528, -54.505, -25.487))
+# spans dos viadutos 3D (preenchido depois, ao gerar estruturas); por ora pulamos as ways-semente
+SEED_WAYS = {'1373771214','1426886870','1455840438','1172890153','1106081384','1106081386'}
 feats = []; faltam_m = 0
 for wid, (t, nds) in ways.items():
     if t['highway'] not in MAIN: continue
+    if wid in SEED_WAYS: continue
     g = utm_line(nds)
-    if g is None or not g.intersects(ZONA): continue
+    if g is None: continue
+    perim = is_perimetral(t)
+    if not perim and not g.intersects(ZONA): continue
     L = g.length; n = max(2, int(L/6)+1)
-    pts = [g.interpolate(i*L/(n-1)) for i in range(n)]
-    miss = [tile_dist(p) > 13 for p in pts]
+    pts, miss = [], []
+    for i in range(n):
+        s = i*L/(n-1) if n > 1 else 0
+        p = g.interpolate(s)
+        pts.append(p)
+        miss.append(tile_dist_parallel(p, bearing_at(g, s, L)) > 13)
+    # Não deixa um stub curto do cadastro (paralelo por <40 m) furar a Perimetral.
+    i = 0
+    while i < n:
+        if not miss[i]:
+            j = i
+            while j < n and not miss[j]:
+                j += 1
+            s0 = i*L/(n-1) if n > 1 else 0
+            s1 = (j-1)*L/(n-1) if n > 1 else 0
+            if perim and 0 < i and j < n and (s1-s0) < 40:
+                for k in range(i, j):
+                    miss[k] = True
+            i = j
+        else:
+            i += 1
     run = []
-    def flush():
+    minlen = 15 if perim else 25
+    def flush(t=t, wid=wid, minlen=minlen):
         global faltam_m
         if len(run) >= 2:
             seg = LineString([(p.x, p.y) for p in run])
-            if seg.length >= 25:
+            if seg.length >= minlen:
                 faltam_m += seg.length
                 feats.append({'type':'Feature','properties':{'k':'via','cls':cls_of(t),'osm':wid,'nome':t.get('name') or t.get('ref') or ''},
                               'geometry':mapping(transform(lambda x, y, z=None: utm2ll.transform(x, y), seg))})
@@ -70,7 +120,7 @@ for wid, (t, nds) in ways.items():
         if m: run.append(p)
         else:
             if run: run.append(p)  # encosta na via existente
-            flush(); run = [p] if False else []
+            flush(); run = []
     flush()
 print('vias extra', len(feats), 'm', round(faltam_m))
 
