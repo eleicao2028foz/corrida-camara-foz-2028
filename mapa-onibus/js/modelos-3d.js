@@ -108,7 +108,7 @@
       vec2 nn = ex * (n.x / s.x) + f * (n.z / s.z);
       vec3 N = normalize(vec3(nn, n.y / s.y));
       v_up = N.z;
-      v_light = 0.80 + 0.28 * max(dot(N, normalize(vec3(-0.45, 0.55, 0.9))), 0.0) - 0.06 * max(dot(N, normalize(vec3(0.5, -0.6, 0.2))), 0.0);
+      v_light = 0.68 + 0.34 * max(dot(N, normalize(vec3(-0.45, 0.55, 0.9))), 0.0) - 0.06 * max(dot(N, normalize(vec3(0.5, -0.6, 0.2))), 0.0);
       v_mat = a_mat.x;
       v_uv = vec2((a_mat.x + 0.5) / 16.0, (a_i1.w + 0.5) / u_rows);
       v_seed = a_i2;
@@ -122,7 +122,7 @@
     float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
     void main(){
       vec3 c = texture2D(u_pal, v_uv).rgb;
-      c = mix(c, vec3(1.0), 0.04);
+      c = mix(c, vec3(1.0), 0.015);
       vec3 day = c * v_light;
       vec3 night = c * v_light * vec3(0.34, 0.37, 0.50);
       vec3 col = mix(day, night, u_night);
@@ -223,17 +223,24 @@
     const pal = new Uint8Array(16 * rows * 4);
     // Paredes e telhados puxados para a paleta quente do mapa (estilo retrô); demais materiais do modelo.
     const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-    const WALLS = ['#f3e3c3', '#e9d6b5', '#dfe6ea', '#f0cfa6', '#e6d9c6', '#d9dcdf', '#efc9b0', '#cfe0d6', '#f5e9d0', '#e8c49a', '#d8c7e0', '#f2d7c9'].map(hex);
-    const ROOF_TELHA = ['#c98968', '#d2a882', '#b87a5c', '#b65f4a', '#c49a78', '#a86a4f'].map(hex);
-    const ROOF_LAJE = ['#9aa5ab', '#a9aca6', '#8d969c', '#b3aea4', '#9fb0b8', '#a59a8e'].map(hex);
-    const iJ = meta.mats.indexOf('janela'), JAN = ['#7e9db0', '#87a6b4', '#6f90a6'].map(hex);
-    const iP = meta.mats.indexOf('parede'), iT = meta.mats.indexOf('telhado'), iD = meta.mats.indexOf('destaque');
+    // Paleta viva, um pouco mais escura que o pastel anterior, no espírito do retrô do mapa.
+    // Branco quente só em 1 de 12 em cada grupo.
+    const WALLS_CASA = ['#c07850', '#d08668', '#c9a24a', '#6f9e8e', '#6a8aa8', '#d4b56a', '#c99480', '#b86040', '#8aa67a', '#e6d5b0', '#c99258', '#7a9098'].map(hex);
+    const WALLS_PREDIO = ['#c06848', '#c88470', '#c49a38', '#4a8a82', '#4a6e88', '#c8787c', '#e0c894', '#5a7a58', '#b8503c', '#3d6a6c', '#c9a05a', '#5c7a8e'].map(hex);
+    const ROOF_TELHA = ['#9a3c2c', '#a84832', '#8c3428', '#b45434', '#7a3024', '#a44c30'].map(hex);
+    const ROOF_LAJE = ['#8a9096', '#7a8288', '#94989c', '#6e767c', '#8c8a86', '#7e848a'].map(hex);
+    const JAN = ['#3c626e', '#456c74', '#3a5a66'].map(hex);
+    const iJ = meta.mats.indexOf('janela'), iP = meta.mats.indexOf('parede'), iT = meta.mats.indexOf('telhado');
+    const iD = meta.mats.indexOf('destaque'), iM = meta.mats.indexOf('moldura');
     meta.palette.forEach((vars, mi) => vars.forEach((cols, vi) => cols.forEach((c, k) => {
       const row = mi * 3 + vi, m = meta.models[mi];
-      if (k === iP && m.k !== 'i') c = WALLS[(row * 7 + 3) % WALLS.length];
-      else if (k === iT && m.k !== 'i') c = (m.f <= 2 && m.k === 'r' ? ROOF_TELHA : ROOF_LAJE)[(row * 5 + 1) % 6];
+      const casa = m.k === 'r' && m.f <= 2;
+      const walls = casa ? WALLS_CASA : WALLS_PREDIO;
+      if (k === iP && m.k !== 'i') c = walls[(row * 7 + 3) % walls.length];
+      else if (k === iT && m.k !== 'i') c = (casa ? ROOF_TELHA : ROOF_LAJE)[(row * 5 + 1) % 6];
       else if (k === iJ) c = JAN[row % 3];
-      else if (k === iD && m.k !== 'i') { const w = WALLS[(row * 7 + 8) % WALLS.length]; c = [w[0] * 0.82, w[1] * 0.78, w[2] * 0.74]; }
+      else if (k === iD && m.k !== 'i') { const w = walls[(row * 7 + 8) % walls.length]; c = [w[0] * 0.72, w[1] * 0.68, w[2] * 0.64]; }
+      else if (k === iM && m.k !== 'i') { const w = walls[(row * 7 + 3) % walls.length]; c = [w[0] * 0.78, w[1] * 0.72, w[2] * 0.64]; }
       const o = (row * 16 + k) * 4; pal[o] = c[0]; pal[o + 1] = c[1]; pal[o + 2] = c[2]; pal[o + 3] = 255;
     })));
     pack = { meta, geom: buildGeometry(bin, meta), pal, rows, anchor: idx.anchor };
