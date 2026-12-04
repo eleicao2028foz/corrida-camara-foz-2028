@@ -58,41 +58,69 @@
   }
 
   function camada() {
-    let gl, prog1, prog2, vao, bufQ, bufI, tex, origem = null;
+    let gl, prog1, prog2, prog3, vao, bufQ, bufI, tex, origem = null;
     let dadosRef = null, nInst = 0, nomes = [], atlasN = -1, ultimaTentativa = 0, filtroTxt = null, ultimoFiltro = 0, rows = 3;
-    const loc1 = {}, loc2 = {};
+    const loc1 = {}, loc2 = {}, loc3 = {};
 
-    const VS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;varying vec2 v_uv;' +
-      'void main(){float h=a_i.z,w=h*0.75;vec3 p=vec3(a_i.x+u_dir.x*a_q.x*w,a_i.y+u_dir.y*a_q.x*w,a_q.y*h);' +
-      'vec2 l=vec2(a_q.x+0.5,1.0-a_q.y);l=mix(vec2(0.5/' + CW + '.0,0.5/' + CH + '.0),vec2(1.0-0.5/' + CW + '.0,1.0-0.5/' + CH + '.0),l);' +
+    const HASH = 'float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
+    // cada árvore: espelho (50%), tom próprio (±8% de brilho, leve deriva de matiz) e altura +-10%
+    const VS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;varying vec2 v_uv;varying vec3 v_tint;' + HASH +
+      'void main(){float hr=hh(a_i.xy),hq=fract(hr*7.31);float h=a_i.z*(0.92+0.16*hq),w=h*0.75;float qx=hr>0.5?-a_q.x:a_q.x;' +
+      'v_tint=vec3(0.92+0.16*hq,0.94+0.12*fract(hr*3.7),0.92+0.14*fract(hr*11.3));' +
+      'vec3 p=vec3(a_i.x+u_dir.x*a_q.x*w,a_i.y+u_dir.y*a_q.x*w,a_q.y*h);' +
+      'vec2 l=vec2(qx+0.5,1.0-a_q.y);l=mix(vec2(0.5/' + CW + '.0,0.5/' + CH + '.0),vec2(1.0-0.5/' + CW + '.0,1.0-0.5/' + CH + '.0),l);' +
       'float c=mod(a_i.w,' + COLS + '.0),r=floor(a_i.w/' + COLS + '.0);v_uv=vec2(c+l.x,r+l.y)/vec2(' + COLS + '.0,u_rows);' +
       'gl_Position=u_matrix*vec4(p,1.0);}';
     // passo 1: miolo opaco, escreve profundidade. passo 2: borda suave, mistura sem escrever profundidade.
-    const FS1 = 'precision mediump float;varying vec2 v_uv;uniform sampler2D u_tex;uniform float u_luz;' +
-      'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a<0.8)discard;gl_FragColor=vec4(c.rgb/c.a*u_luz,1.0);}';
-    const FS2 = 'precision mediump float;varying vec2 v_uv;uniform sampler2D u_tex;uniform float u_luz;' +
-      'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a>=0.8||c.a<0.03)discard;gl_FragColor=vec4(c.rgb*u_luz,c.a);}';
+    const FS1 = 'precision mediump float;varying vec2 v_uv;varying vec3 v_tint;uniform sampler2D u_tex;uniform float u_luz;' +
+      'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a<0.8)discard;gl_FragColor=vec4(c.rgb/c.a*v_tint*u_luz,1.0);}';
+    const FS2 = 'precision mediump float;varying vec2 v_uv;varying vec3 v_tint;uniform sampler2D u_tex;uniform float u_luz;' +
+      'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a>=0.8||c.a<0.03)discard;gl_FragColor=vec4(c.rgb*v_tint*u_luz,c.a);}';
+    // sombra: elipse escura no chão, deslocada para longe do sol (luz vem de oeste/norte), só alfa
+    const VSS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;varying vec2 v_e;' + HASH +
+      'void main(){float r2=fract(hh(a_i.xy)*7.31);float h=a_i.z*(0.92+0.16*r2);vec2 e=vec2(a_q.x*2.0,a_q.y*2.0-1.0);v_e=e;' +
+      'gl_Position=u_matrix*vec4(a_i.x+0.22*h+e.x*0.36*h,a_i.y+0.12*h+e.y*0.2*h,0.04,1.0);}';
+    const FSS = 'precision mediump float;varying vec2 v_e;uniform float u_luz;' +
+      'void main(){float d=length(v_e);if(d>1.0)discard;float a=0.34*(1.0-smoothstep(0.35,1.0,d))*u_luz;gl_FragColor=vec4(0.04,0.09,0.03,1.0)*a;}';
 
-    function programa(fs, loc) {
+    function programa(fs, loc, vs) {
       const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
       const p = gl.createProgram();
-      gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
       gl.bindAttribLocation(p, 0, 'a_q'); gl.bindAttribLocation(p, 1, 'a_i');
       gl.linkProgram(p);
       ['u_matrix', 'u_dir', 'u_rows', 'u_tex', 'u_luz'].forEach((k) => { loc[k] = gl.getUniformLocation(p, k); });
       return p;
     }
 
+    /* espécies extras desenhadas no mesmo estilo dos sprites do mapa (sem arquivo, sem licença):
+       sibipiruna = copa larga em guarda-chuva com tronco ramificado e flores amarelas. */
+    function desenhaSibipiruna(variante) {
+      const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+      g.scale(1.5, 1.6);
+      const el = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+      const blob = (x, y, r, col) => { el(x, y, r, r * 0.62, '#284e35'); el(x - 1, y - 1.5, r * 0.94, r * 0.55, col); el(x - r * 0.25, y - r * 0.28, r * 0.55, r * 0.3, '#b6cd7142'); };
+      const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+      poly([[30, 74], [34, 74], [33, 46], [31, 46]], '#6b5238');                 // tronco
+      poly([[32, 48], [33, 48], [18, 34], [16, 36]], '#6b5238'); poly([[32, 48], [34, 48], [47, 33], [49, 35]], '#6b5238');   // galhos
+      const cor = variante ? '#6f9a45' : '#4a7c3d';
+      [[10, 36, 11], [22, 29, 14], [34, 25, 15], [47, 29, 14], [56, 36, 10], [32, 36, 17]].forEach((b) => blob(b[0], b[1], b[2], cor));
+      for (let j = 0; j < (variante ? 26 : 12); j++) { const x = 8 + (j * 19 + variante * 5) % 50, y = 20 + (j * 13) % 22; g.fillStyle = '#f2cf3fcc'; g.fillRect(x, y, 2.2, 1.8); }
+      return g.getImageData(0, 0, CW, CH);
+    }
     function montaAtlas() {
       const achados = [];
       for (let i = 0; i < 64; i++) { const nm = 'retro-tree-' + i; if (map.style.getImage(nm)) achados.push(nm); }
       if (!achados.length) return false;
-      nomes = achados; rows = Math.ceil(nomes.length / COLS);
+      const extras = { 'extra-sibipiruna-0': desenhaSibipiruna(0), 'extra-sibipiruna-1': desenhaSibipiruna(1) };
+      nomes = achados.concat(Object.keys(extras)); rows = Math.ceil(nomes.length / COLS);
       const W = COLS * CW, px = new Uint8Array(W * rows * CH * 4);
       nomes.forEach((nm, i) => {
-        const d = map.style.getImage(nm).data, cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH, w = Math.min(CW, d.width), h = Math.min(CH, d.height);
+        const im = extras[nm] ? { data: extras[nm] } : map.style.getImage(nm), d = im.data, cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH, w = Math.min(CW, d.width), h = Math.min(CH, d.height);
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
           const a = (y * d.width + x) * 4, b = ((cy + y) * W + cx + x) * 4, al = d.data[a + 3] / 255;
+          // sombra pintada na base do sprite (elipse vertical): sai, agora a sombra é no chão
+          if (!extras[nm] && y > 108 && d.data[a + 3] < 90) { px[b] = px[b + 1] = px[b + 2] = px[b + 3] = 0; continue; }
           px[b] = d.data[a] * al; px[b + 1] = d.data[a + 1] * al; px[b + 2] = d.data[a + 2] * al; px[b + 3] = d.data[a + 3];   // pré-multiplicado
         }
       });
@@ -117,8 +145,13 @@
       const MC = window.maplibregl.MercatorCoordinate;
       for (const f of fs) {
         const p = f.properties; if (!p || p.kind !== 'tree' || !f.geometry) continue;
-        const k = idxOf[p.icon]; if (k === undefined) continue;
+        let k = idxOf[p.icon]; if (k === undefined) continue;
         const c = f.geometry.coordinates; if (excl(c[0], c[1])) continue;
+        // copas largas (retro-tree-1/8/10): parte vira sibipiruna, escolhida pela posição (estável)
+        if ((p.icon === 'retro-tree-1' || p.icon === 'retro-tree-8' || p.icon === 'retro-tree-10' || p.icon === 'retro-tree-3') && idxOf['extra-sibipiruna-0'] !== undefined) {
+          const hv = Math.abs(Math.sin(c[0] * 91823.7 + c[1] * 12379.3) * 43758.5453) % 1;
+          if (hv < 0.22) k = idxOf['extra-sibipiruna-' + (hv < 0.11 ? 0 : 1)];
+        }
         const m = MC.fromLngLat([c[0], c[1]], 0), b = n * 4;
         tmp[b] = (m.x - origem.x) / u; tmp[b + 1] = (m.y - origem.y) / u; tmp[b + 2] = ALTURA_M * (p.scale || 1); tmp[b + 3] = k;
         n++;
@@ -140,7 +173,7 @@
       id: ID, type: 'custom', renderingMode: '3d',
       onAdd(m, g) {
         gl = g;
-        prog1 = programa(FS1, loc1); prog2 = programa(FS2, loc2);
+        prog1 = programa(FS1, loc1); prog2 = programa(FS2, loc2); prog3 = programa(FSS, loc3, VSS);
         vao = gl.createVertexArray(); gl.bindVertexArray(vao);
         bufQ = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufQ);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, 0, .5, 0, .5, 1, -.5, 0, .5, 1, -.5, 1]), gl.STATIC_DRAW);
@@ -167,6 +200,9 @@
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
         const uni = (p, L) => { gl.useProgram(p); gl.uniformMatrix4fv(L.u_matrix, false, P); gl.uniform2f(L.u_dir, Math.cos(b), Math.sin(b)); gl.uniform1f(L.u_rows, rows); gl.uniform1i(L.u_tex, 0); gl.uniform1f(L.u_luz, 1 - 0.5 * fase); };
+        // 0) sombra no chão (mistura, sem escrever profundidade)
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); uni(prog3, loc3);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nInst);
         gl.disable(gl.BLEND); gl.depthMask(true); uni(prog1, loc1);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nInst);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); uni(prog2, loc2);
@@ -174,7 +210,7 @@
         gl.depthMask(true); gl.disable(gl.BLEND);
         gl.bindVertexArray(null);
       },
-      onRemove() { gl.deleteBuffer(bufQ); gl.deleteBuffer(bufI); gl.deleteTexture(tex); gl.deleteProgram(prog1); gl.deleteProgram(prog2); gl.deleteVertexArray(vao); },
+      onRemove() { gl.deleteBuffer(bufQ); gl.deleteBuffer(bufI); gl.deleteTexture(tex); gl.deleteProgram(prog1); gl.deleteProgram(prog2); gl.deleteProgram(prog3); gl.deleteVertexArray(vao); },
       refazer() { dadosRef = null; filtroTxt = null; }
     };
   }

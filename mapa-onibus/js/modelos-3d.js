@@ -149,6 +149,20 @@
     void main(){
       vec3 c = texture2D(u_pal, v_uv).rgb;
       c = mix(c, vec3(1.0), 0.025);
+      // Detalhe procedural (custo de alguns ALU por pixel, sem textura nem geometria):
+      // 1) cada prédio ganha um tom próprio (um pouco mais claro/escuro e quente/frio), pela semente;
+      // 2) paredes escurecem perto do chão (oclusão de ambiente barata) e ganham faixa fina a cada andar;
+      // 3) painéis (andar x vão) variam ~3% entre si; telhados também variam por prédio.
+      float tb = fract(v_seed * 0.6180339);
+      c *= (0.93 + 0.14 * tb) * vec3(1.0 + 0.035 * (tb - 0.5), 1.0, 1.0 - 0.035 * (tb - 0.5));
+      if (v_up < 0.5) {
+        c *= mix(0.74, 1.0, smoothstep(0.0, 2.4, v_local.y));
+        float fl = fract(v_local.y / 3.0);
+        c *= 1.0 - 0.10 * (1.0 - smoothstep(0.0, 0.07, fl)) * step(2.0, v_local.y);
+        c *= 0.97 + 0.06 * hash(vec3(floor(v_local.y / 3.0), floor((v_local.x + v_local.z) / 2.4), v_seed));
+      } else {
+        c *= 0.96 + 0.08 * fract(v_seed * 0.3819);
+      }
       vec3 day = c * v_light;
       vec3 night = c * v_light * vec3(0.34, 0.37, 0.50);
       vec3 col = mix(day, night, u_night);
