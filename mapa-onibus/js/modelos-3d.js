@@ -13,10 +13,12 @@
   const R_DET_M = 950;         // raio (m) com modelo detalhado; fora disso, caixa
   const MAX_DET = 14000;       // limite de instâncias detalhadas
   const MAX_CEL = 40;
+  const R_PRE_M = 4200;        // voo: raio (m) de pré-carga das células (só baixa, não desenha)
+  const VOO_TICK_MS = 250, VOO_MOVE_M = 60;
   if (/[?&]modelos=0\b/.test(location.search)) return;
   let map, idx = null, pack = null, packP = null, layerReady = false, ruleOn = false;
   const cache = new Map(), pending = new Map();
-  let timer = 0, buildVer = 0;
+  let timer = 0, buildVer = 0, sujo = false, ultFoco = null, emVoo = false, ocupado = false;
   const S = { celulas: 0, detalhados: 0, caixas: 0, draws: 0, ms: 0, erro: null };
   window.__MODELOS_3D__ = { stats: S };
 
@@ -73,20 +75,44 @@
     const a = ['to-number', ['get', 'a'], 0];
     return ['any', ['all', ['>=', a, idx.aMin], ['<=', a, idx.aMax]], ['in', a, ['literal', idx.grandesIndustriais]]];
   }
-  function applyRule() {
-    if (ruleOn) return;
-    const hide = ['any', ['<', ['zoom'], ZT], ['!', rule()]];
+  /* O ['zoom'] de um filtro vale para o zoom do TILE (com overzoom), não o do mapa. Com a câmera
+     inclinada/voando, os tiles de longe vêm em z12-14 e os de perto em z17: a regra "zoom < 16 mostra o
+     bloco antigo" valia só para os de longe, e os prédios antigos apareciam atrás dos modelos. No voo
+     a regra troca para uma versão sem zoom: o bloco de quem tem modelo some em TODAS as distâncias. */
+  const baseFiltros = {};
+  function aplicaFiltros(voo) {
+    const hide = voo ? ['!', rule()] : ['any', ['<', ['zoom'], ZT], ['!', rule()]];
     for (const id of ['footprints-walls', 'footprints-roofs']) {
       if (!map.getLayer(id)) continue;
-      const prior = map.getFilter(id);
+      if (!(id in baseFiltros)) baseFiltros[id] = map.getFilter(id) || null;
+      const prior = baseFiltros[id];
       map.setFilter(id, prior ? ['all', prior, hide] : hide);
     }
     if (map.getLayer('retro-architecture')) {
-      const prior = map.getFilter('retro-architecture');
-      const z = ['<', ['zoom'], ZT];
+      if (!('retro-architecture' in baseFiltros)) baseFiltros['retro-architecture'] = map.getFilter('retro-architecture') || null;
+      const prior = baseFiltros['retro-architecture'];
+      const z = voo ? ['==', ['to-number', ['get', 'top'], 0], -1e9] : ['<', ['zoom'], ZT];   // voo: nunca desenha
       map.setFilter('retro-architecture', prior ? ['all', prior, z] : z);
     }
+  }
+  function applyRule() {
+    if (ruleOn) return;
+    aplicaFiltros(vooAtivo());
     ruleOn = true;
+  }
+
+  /* ---------- voo: o foco é o avião (e um pouco à frente), não o centro do mapa ---------- */
+  function vooAtivo() { const V = window.__VOO__; return !!(V && V.ativo); }
+  function foco() {
+    const V = window.__VOO__;
+    if (V && V.ativo) {
+      const st = typeof V.estado === 'function' ? V.estado() : V.estado;
+      if (st && isFinite(st.lon) && isFinite(st.lat)) {
+        const h = (st.rumo || 0) * Math.PI / 180, ahead = 500;    // 500 m na frente do nariz
+        return { lng: st.lon + Math.sin(h) * ahead / (111320 * Math.cos(st.lat * Math.PI / 180)), lat: st.lat + Math.cos(h) * ahead / 110574 };
+      }
+    }
+    return map.getCenter();
   }
 
   /* ---------- camada WebGL ---------- */
@@ -176,7 +202,7 @@
         map.triggerRepaint();
       },
       render(g, m) {
-        if (!layerReady || !draws.length || map.getZoom() < ZT - 0.001) return;
+        if (!layerReady || !draws.length || (map.getZoom() < ZT - 0.001 && !vooAtivo())) return;
         for (let r = 0; r < 4; r++) {
           mat[r] = m[r] * unit; mat[4 + r] = m[4 + r] * unit; mat[8 + r] = m[8 + r] * unit;
           mat[12 + r] = m[r] * anchor.x + m[4 + r] * anchor.y + m[12 + r];
@@ -342,9 +368,9 @@
     return pistaGrid.has(Math.floor(x / pistaCell) + ',' + Math.floor(y / pistaCell));
   }
 
-  function wantedCells() {
-    const c = map.getCenter();
-    const dLat = R_CEL_M / 111320, dLon = R_CEL_M / (111320 * Math.cos(c.lat * Math.PI / 180));
+  function wantedCells(raio) {
+    const c = foco(), R = raio || R_CEL_M;
+    const dLat = R / 111320, dLon = R / (111320 * Math.cos(c.lat * Math.PI / 180));
     const out = [];
     for (let x = Math.floor((c.lng - dLon) * 100); x <= Math.floor((c.lng + dLon) * 100); x++)
       for (let y = Math.floor((c.lat - dLat) * 100); y <= Math.floor((c.lat + dLat) * 100); y++) {
@@ -355,20 +381,31 @@
         out.push([d, k]);
       }
     out.sort((a, b) => a[0] - b[0]);
-    return out.slice(0, MAX_CEL).map((v) => v[1]);
+    return out.slice(0, raio ? 80 : MAX_CEL).map((v) => v[1]);
   }
 
   async function update() {
-    if (!map || map.getZoom() < ZT - 0.6) return;
+    const voo = vooAtivo();
+    if (!map || (!voo && map.getZoom() < ZT - 0.6)) return;
     const t0 = performance.now();
     const ver = ++buildVer;
     if (!packP) packP = loadPack().then(() => { layer = makeLayer(); map.addLayer(layer, beforeId()); });
     await packP;
+    const fc = foco();
     const keys = wantedCells();
-    await Promise.all(keys.map(loadCell));
+    if (voo) {
+      // voo: não espera a rede. Monta com o que já está em cache e refaz quando chegar o resto;
+      // e já puxa o anel seguinte (pré-carga) para o avião não "ver" célula vazia.
+      const falta = keys.filter((k) => !cache.has(k));
+      if (falta.length) Promise.all(falta.map(loadCell)).then(() => { sujo = true; });
+      wantedCells(R_PRE_M).forEach((k) => { if (!cache.has(k) && !pending.has(k)) loadCell(k); });
+    } else {
+      await Promise.all(keys.map(loadCell));
+    }
     if (ver !== buildVer) return;
+    ultFoco = [fc.lng, fc.lat];
     // centro em coordenadas locais (mesma âncora do gerador)
-    const c = window.maplibregl.MercatorCoordinate.fromLngLat(map.getCenter());
+    const c = window.maplibregl.MercatorCoordinate.fromLngLat(fc);
     const a = window.maplibregl.MercatorCoordinate.fromLngLat(pack.anchor);
     const u = a.meterInMercatorCoordinateUnits();
     const cx = (c.x - a.x) / u, cy = -(c.y - a.y) / u;
@@ -420,6 +457,24 @@
     S.celulas = keys.length; S.detalhados = det; S.caixas = far.length; S.ms = Math.round(performance.now() - t0);
   }
   function beforeId() { return map.getLayer('veg-trees') ? 'veg-trees' : undefined; }
+  /* Relógio do voo: o 'moveend' do debounce quase nunca dispara com a câmera sempre em movimento
+     (cada quadro reinicia os 180 ms). Aqui o avião manda: a cada 250 ms, se andou mais de 60 m
+     (ou chegou célula nova), refaz as instâncias. Um de cada vez, sem empilhar. */
+  function tickVoo() {
+    const v = vooAtivo();
+    if (v !== emVoo) {
+      emVoo = v;
+      if (ruleOn) aplicaFiltros(v);
+      sujo = true;
+      if (!v) schedule();
+    }
+    if (!v || ocupado || !idx) return;
+    const f = foco();
+    const mexeu = !ultFoco || Math.hypot((f.lng - ultFoco[0]) * 111320 * Math.cos(f.lat * Math.PI / 180), (f.lat - ultFoco[1]) * 110574) > VOO_MOVE_M;
+    if (!mexeu && !sujo) return;
+    sujo = false; ocupado = true;
+    update().catch((e) => { S.erro = String(e); console.warn('modelos-3d', e); }).finally(() => { ocupado = false; });
+  }
   function schedule() { clearTimeout(timer); timer = setTimeout(() => update().catch((e) => { S.erro = String(e); console.warn('modelos-3d', e); }), 180); }
 
   async function boot() {
@@ -432,6 +487,7 @@
     } catch (e) { S.erro = 'sem índice'; console.warn('modelos-3d', e); return; }
     loadPistaMask(idx.anchor).catch((e) => console.warn('modelos-3d pista', e)).then(schedule);
     map.on('moveend', schedule);
+    setInterval(tickVoo, VOO_TICK_MS);
     schedule();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
