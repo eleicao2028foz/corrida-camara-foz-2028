@@ -108,7 +108,7 @@
       vec2 nn = ex * (n.x / s.x) + f * (n.z / s.z);
       vec3 N = normalize(vec3(nn, n.y / s.y));
       v_up = N.z;
-      v_light = 0.68 + 0.34 * max(dot(N, normalize(vec3(-0.45, 0.55, 0.9))), 0.0) - 0.06 * max(dot(N, normalize(vec3(0.5, -0.6, 0.2))), 0.0);
+      v_light = 0.74 + 0.31 * max(dot(N, normalize(vec3(-0.45, 0.55, 0.9))), 0.0) - 0.06 * max(dot(N, normalize(vec3(0.5, -0.6, 0.2))), 0.0);
       v_mat = a_mat.x;
       v_uv = vec2((a_mat.x + 0.5) / 16.0, (a_i1.w + 0.5) / u_rows);
       v_seed = a_i2;
@@ -122,7 +122,7 @@
     float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
     void main(){
       vec3 c = texture2D(u_pal, v_uv).rgb;
-      c = mix(c, vec3(1.0), 0.015);
+      c = mix(c, vec3(1.0), 0.025);
       vec3 day = c * v_light;
       vec3 night = c * v_light * vec3(0.34, 0.37, 0.50);
       vec3 col = mix(day, night, u_night);
@@ -225,22 +225,48 @@
     const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     // Paleta viva, um pouco mais escura que o pastel anterior, no espírito do retrô do mapa.
     // Branco quente só em 1 de 12 em cada grupo.
-    const WALLS_CASA = ['#c07850', '#d08668', '#c9a24a', '#6f9e8e', '#6a8aa8', '#d4b56a', '#c99480', '#b86040', '#8aa67a', '#e6d5b0', '#c99258', '#7a9098'].map(hex);
-    const WALLS_PREDIO = ['#c06848', '#c88470', '#c49a38', '#4a8a82', '#4a6e88', '#c8787c', '#e0c894', '#5a7a58', '#b8503c', '#3d6a6c', '#c9a05a', '#5c7a8e'].map(hex);
-    const ROOF_TELHA = ['#9a3c2c', '#a84832', '#8c3428', '#b45434', '#7a3024', '#a44c30'].map(hex);
-    const ROOF_LAJE = ['#8a9096', '#7a8288', '#94989c', '#6e767c', '#8c8a86', '#7e848a'].map(hex);
-    const JAN = ['#3c626e', '#456c74', '#3a5a66'].map(hex);
+    // Paleta realista de Foz: tintas de casa brasileiras, claridade no meio-termo.
+    // Casas: maioria branco/off-white/bege/areia/cinza-claro; alguns amarelo, verde, azul desbotado, pêssego.
+    const WALLS_CASA = [
+      '#f2efe8', '#ebe6dc', '#e4d9c6', '#d8cbb3', '#cfc9bf', // branco gelo, off-white, bege, areia, cinza-claro
+      '#efe8d8', '#e6dfd2', '#d4c4a8', '#c8c4be',             // off-white quente, linho, areia média, cinza
+      '#e8d9a8', '#c5d0b8', '#b8c6d0', '#e8c8b0'              // amarelo-claro, verde-claro, azul desbotado, pêssego
+    ].map(hex);
+    // Prédios: concreto, cinza-claro, bege, branco; alguns pastilha terracota ou cinza-azulado.
+    const WALLS_PREDIO = [
+      '#d8d5d0', '#c8c5c0', '#e8e4dc', '#d4c8b4', '#b8b6b2',
+      '#cfc8bc', '#e4e0d8', '#c2b8a8', '#c4a090', '#8fa0aa',
+      '#d0cec8', '#b6b0a6'
+    ].map(hex);
+    // Comércio: fachadas um pouco mais coloridas, ainda realistas.
+    const WALLS_COMERCIO = [
+      '#e8d9c0', '#d4c4a4', '#c8a888', '#e0c8b0', '#b8c4c8',
+      '#c0b090', '#d8c8a8', '#a8b8a0', '#c09080', '#9aa8b4',
+      '#e4dcc8', '#b8a090'
+    ].map(hex);
+    // Galpões: cinza-metálico e branco, telhado de zinco claro.
+    const WALLS_IND = ['#c8ccd0', '#d8dce0', '#b8bec4', '#eceeef', '#c0c4c8', '#aeb4ba'].map(hex);
+    const ROOF_ZINCO = ['#c5cacd', '#d2d6d8', '#b8bec2', '#c8c4bc', '#d8dce0', '#b0b6ba'].map(hex);
+    // Telha cerâmica laranja-avermelhada natural (~#b5603e) e fibrocimento/cinza (~30%).
+    const ROOF_TELHA = ['#b5603e', '#c06a46', '#a85838', '#bc6642', '#ae5c3a', '#c4724c'].map(hex);
+    const ROOF_FIBRO = ['#9aa0a4', '#a8adb0', '#8e9498'].map(hex);
+    const ROOF_LAJE = ['#9aa0a4', '#8e9498', '#a6aaae', '#868c90', '#9a9894', '#8a9094'].map(hex);
+    const JAN = ['#6a8494', '#5e7888', '#738b98'].map(hex);
     const iJ = meta.mats.indexOf('janela'), iP = meta.mats.indexOf('parede'), iT = meta.mats.indexOf('telhado');
     const iD = meta.mats.indexOf('destaque'), iM = meta.mats.indexOf('moldura');
     meta.palette.forEach((vars, mi) => vars.forEach((cols, vi) => cols.forEach((c, k) => {
       const row = mi * 3 + vi, m = meta.models[mi];
       const casa = m.k === 'r' && m.f <= 2;
-      const walls = casa ? WALLS_CASA : WALLS_PREDIO;
-      if (k === iP && m.k !== 'i') c = walls[(row * 7 + 3) % walls.length];
-      else if (k === iT && m.k !== 'i') c = (casa ? ROOF_TELHA : ROOF_LAJE)[(row * 5 + 1) % 6];
+      const walls = m.k === 'i' ? WALLS_IND : m.k === 'c' ? WALLS_COMERCIO : casa ? WALLS_CASA : WALLS_PREDIO;
+      if (k === iP) c = walls[(row * 7 + 3) % walls.length];
+      else if (k === iT) {
+        if (m.k === 'i') c = ROOF_ZINCO[(row * 5 + 1) % ROOF_ZINCO.length];
+        else if (casa) { const kRoof = row * 5 + 1; c = (kRoof % 10 < 7 ? ROOF_TELHA[kRoof % 6] : ROOF_FIBRO[kRoof % 3]); }
+        else c = ROOF_LAJE[(row * 5 + 1) % 6];
+      }
       else if (k === iJ) c = JAN[row % 3];
-      else if (k === iD && m.k !== 'i') { const w = walls[(row * 7 + 8) % walls.length]; c = [w[0] * 0.72, w[1] * 0.68, w[2] * 0.64]; }
-      else if (k === iM && m.k !== 'i') { const w = walls[(row * 7 + 3) % walls.length]; c = [w[0] * 0.78, w[1] * 0.72, w[2] * 0.64]; }
+      else if (k === iD) { const w = walls[(row * 7 + 8) % walls.length]; c = [w[0] * 0.86, w[1] * 0.84, w[2] * 0.80]; }
+      else if (k === iM) { const w = walls[(row * 7 + 3) % walls.length]; c = [Math.min(255, w[0] * 1.04), Math.min(255, w[1] * 1.02), Math.min(255, w[2] * 0.96)]; }
       const o = (row * 16 + k) * 4; pal[o] = c[0]; pal[o + 1] = c[1]; pal[o + 2] = c[2]; pal[o + 3] = 255;
     })));
     pack = { meta, geom: buildGeometry(bin, meta), pal, rows, anchor: idx.anchor };
