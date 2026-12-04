@@ -524,7 +524,7 @@
         }
         program = gl.createProgram();
         const vs = shader(gl.VERTEX_SHADER,
-          "precision highp float; attribute vec3 a_pos; attribute vec3 a_normal; attribute vec3 a_color; attribute vec4 a_instance; uniform mat4 u_matrix; uniform float u_scale; varying vec3 v_color; void main(){float c=a_instance.z;float s=a_instance.w;vec3 p=vec3(a_pos.x*c+a_pos.y*s,a_pos.x*s-a_pos.y*c,a_pos.z)*u_scale+vec3(a_instance.xy,0.0);vec3 n=vec3(a_normal.x*c+a_normal.y*s,a_normal.x*s-a_normal.y*c,a_normal.z);float light=0.62+0.38*max(dot(normalize(n),normalize(vec3(-0.45,0.28,0.85))),0.0);v_color=a_color*light;gl_Position=u_matrix*vec4(p,1.0);}");
+          "precision highp float; attribute vec3 a_pos; attribute vec3 a_normal; attribute vec3 a_color; attribute vec4 a_instance; uniform mat4 u_matrix; uniform float u_scale; varying vec3 v_color; void main(){float c=cos(a_instance.z);float s=sin(a_instance.z);vec3 p=vec3(a_pos.x*c+a_pos.y*s,a_pos.x*s-a_pos.y*c,a_pos.z)*u_scale+vec3(a_instance.xy,a_instance.w);vec3 n=vec3(a_normal.x*c+a_normal.y*s,a_normal.x*s-a_normal.y*c,a_normal.z);float light=0.62+0.38*max(dot(normalize(n),normalize(vec3(-0.45,0.28,0.85))),0.0);v_color=a_color*light;gl_Position=u_matrix*vec4(p,1.0);}");
         const fs = shader(gl.FRAGMENT_SHADER,
           "precision mediump float; varying vec3 v_color; void main(){gl_FragColor=vec4(v_color,1.0);}");
         gl.attachShader(program, vs);
@@ -584,8 +584,9 @@
             const o = slot.count * 4;
             slot.data[o] = (p.x - origin.x) / unit;
             slot.data[o + 1] = (p.y - origin.y) / unit;
-            slot.data[o + 2] = Math.cos(r);
-            slot.data[o + 3] = Math.sin(r);
+            slot.data[o + 2] = r;
+            const est = root.__FOZ_ESTRUTURAS__;
+            slot.data[o + 3] = est && est.ready ? est.altura(c[0], c[1], b.heading || 0) : 0;
             slot.count++;
           }
           let vis = 0;
