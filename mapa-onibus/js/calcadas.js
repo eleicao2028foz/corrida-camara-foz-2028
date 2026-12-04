@@ -11,10 +11,12 @@
   const MIN_Z_OBJ = 15.9;
   const CLS = { local: 7, binario: 10, coletora: 10, conectora: 12, especial: 14, arterial: 16, estrutural: 20 };
   const CALC_W = 3.2;          // largura da calçada (m), cada lado
-  const CURB_W = 0.35;         // meio-fio (m)
+  const CURB_W = 0.45;         // meio-fio (m)
   const PX20 = 14.84;          // px por metro no zoom 20 nesta latitude (tiles 512)
-  const DAY = { calc: '#d8d4cb', curb: '#9f9b92', edge: 'rgba(70,74,60,0.22)' };
-  const NIGHT = { calc: '#55596a', curb: '#3c3f4a', edge: 'rgba(0,0,0,0.35)' };
+  // Relevo de calçada sem geometria extra: o meio-fio (topo do degrau) fica mais claro que a calçada,
+  // e uma sombra suave e escura cai na borda externa (lado da grama/rua), como se a calçada fosse ~18 cm mais alta.
+  const DAY = { calc: '#d8d4cb', curb: '#ebe7dc', edge: 'rgba(38,42,30,0.40)' };
+  const NIGHT = { calc: '#55596a', curb: '#6a6e80', edge: 'rgba(0,0,0,0.5)' };
   const TREE_COLS = [
     ['#3f6f34', '#4f8240', '#62954c'],
     ['#356535', '#447a40', '#56904c'],
@@ -59,13 +61,18 @@
       const op = ['interpolate', ['linear'], ['zoom'], MIN_Z_CALCADA, 0, MIN_Z_CALCADA + 0.5, 1];
       map.addLayer({ id: 'calcada-borda-' + cls, type: 'line', source: 'municipal', 'source-layer': 'roads', minzoom: MIN_Z_CALCADA, filter: filt,
         layout: { 'line-cap': 'butt', 'line-join': 'round' },
-        paint: { 'line-color': DAY.edge, 'line-gap-width': m2px(w + 2 * CALC_W), 'line-width': m2px(0.35), 'line-opacity': op } }, before);
+        paint: { 'line-color': DAY.edge, 'line-gap-width': m2px(w + 2 * CALC_W), 'line-width': m2px(1.1), 'line-blur': m2px(0.8), 'line-opacity': op } }, before);
       map.addLayer({ id: 'calcada-' + cls, type: 'line', source: 'municipal', 'source-layer': 'roads', minzoom: MIN_Z_CALCADA, filter: filt,
         layout: { 'line-cap': 'butt', 'line-join': 'round' },
         paint: { 'line-color': DAY.calc, 'line-gap-width': m2px(w), 'line-width': m2px(CALC_W), 'line-opacity': op } }, before);
       map.addLayer({ id: 'calcada-meiofio-' + cls, type: 'line', source: 'municipal', 'source-layer': 'roads', minzoom: MIN_Z_CALCADA, filter: filt,
         layout: { 'line-cap': 'butt', 'line-join': 'round' },
         paint: { 'line-color': DAY.curb, 'line-gap-width': m2px(w), 'line-width': m2px(CURB_W), 'line-opacity': op } }, before);
+      // sombra do degrau na sarjeta: faixa escura e borrada logo dentro da borda do asfalto (por cima dele)
+      map.addLayer({ id: 'calcada-sombra-' + cls, type: 'line', source: 'municipal', 'source-layer': 'roads', minzoom: MIN_Z_CALCADA, filter: filt,
+        layout: { 'line-cap': 'butt', 'line-join': 'round' },
+        paint: { 'line-color': 'rgba(10,12,14,0.42)', 'line-gap-width': m2px(Math.max(1, w - 1.4)), 'line-width': m2px(0.7), 'line-blur': m2px(0.5), 'line-opacity': op } },
+        map.getLayer('road-centerdash-coletora') ? 'road-centerdash-coletora' : undefined);
     });
   }
 
