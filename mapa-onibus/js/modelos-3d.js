@@ -282,6 +282,66 @@
     return p;
   }
 
+  // Máscara das pistas extras (Perimetral OSM, viadutos) — segurança em tempo de
+  // execução, para um modelo não voltar a aparecer se entrar uma via nova.
+  const CLS_W = { local: 7, binario: 10, coletora: 10, conectora: 12, especial: 14, arterial: 16, estrutural: 20 };
+  let pistaGrid = null, pistaCell = 8;
+  function toLocalLL(lng, lat, anchor, unit) {
+    const m = window.maplibregl.MercatorCoordinate.fromLngLat([lng, lat]);
+    const a = window.maplibregl.MercatorCoordinate.fromLngLat(anchor);
+    return [(m.x - a.x) / unit, -(m.y - a.y) / unit];
+  }
+  async function loadPistaMask(anchor) {
+    const unit = window.maplibregl.MercatorCoordinate.fromLngLat(anchor).meterInMercatorCoordinateUnits();
+    const grid = new Map();
+    const put = (x, y, hw) => {
+      const r = hw + 0.5, c = pistaCell;
+      const i0 = Math.floor((x - r) / c), i1 = Math.floor((x + r) / c);
+      const j0 = Math.floor((y - r) / c), j1 = Math.floor((y + r) / c);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) grid.set(i + ',' + j, 1);
+    };
+    const addLine = (coords, hw) => {
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = toLocalLL(coords[i][0], coords[i][1], anchor, unit);
+        const b = toLocalLL(coords[i + 1][0], coords[i + 1][1], anchor, unit);
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const n = Math.max(1, Math.ceil(L / 4));
+        for (let k = 0; k <= n; k++) put(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, hw);
+      }
+    };
+    const urls = ['data/perimetral/vias-extra.geojson', 'data/pistas/extras.geojson'];
+    for (const url of urls) {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) continue;
+        const fc = await r.json();
+        for (const f of (fc.features || [])) {
+          if (f.properties && f.properties.k && f.properties.k !== 'via' && f.properties.k !== 'sob') continue;
+          const hw = CLS_W[f.properties && f.properties.cls] || 10;
+          const g = f.geometry; if (!g) continue;
+          const lines = g.type === 'LineString' ? [g.coordinates] : (g.type === 'MultiLineString' ? g.coordinates : []);
+          for (const c of lines) addLine(c, hw / 2);
+        }
+      } catch (e) { /* arquivo opcional */ }
+    }
+    try {
+      const r = await fetch('data/perimetral/estruturas.json');
+      if (r.ok) {
+        const E = await r.json();
+        for (const s of (E.estruturas || [])) {
+          const hw = (s.largura || 13) / 2;
+          const pts = s.pts || [];
+          for (const p of pts) put(p[0], p[1], hw);
+        }
+      }
+    } catch (e) { /* sem viadutos */ }
+    pistaGrid = grid;
+  }
+  function onPista(x, y) {
+    if (!pistaGrid) return false;
+    return pistaGrid.has(Math.floor(x / pistaCell) + ',' + Math.floor(y / pistaCell));
+  }
+
   function wantedCells() {
     const c = map.getCenter();
     const dLat = R_CEL_M / 111320, dLon = R_CEL_M / (111320 * Math.cos(c.lat * Math.PI / 180));
@@ -321,6 +381,7 @@
       const dv = new DataView(buf), n = buf.byteLength / 20;
       for (let i = 0; i < n; i++) {
         const o = i * 20, x = dv.getFloat32(o, true), y = dv.getFloat32(o + 4, true);
+        if (onPista(x, y)) continue;
         const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
         if (d2 > R_CEL_M * R_CEL_M) continue;
         total++;
@@ -369,6 +430,7 @@
     try {
       const r = await fetch(BASE + 'indice.json'); idx = await r.json(); idx.set = new Set(idx.celulas);
     } catch (e) { S.erro = 'sem índice'; console.warn('modelos-3d', e); return; }
+    loadPistaMask(idx.anchor).catch((e) => console.warn('modelos-3d pista', e)).then(schedule);
     map.on('moveend', schedule);
     schedule();
   }
