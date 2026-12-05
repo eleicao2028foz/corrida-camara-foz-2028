@@ -349,12 +349,10 @@
         for (let k = 0; k <= n; k++) put(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, hw);
       }
     };
-    const urls = ['data/perimetral/vias-extra.geojson', 'data/pistas/extras.geojson'];
+    const urls = ['data/perimetral/vias-extra.geojson'];   // extras.geojson nunca existiu (404 a cada carga)
     for (const url of urls) {
       try {
-        const r = await fetch(url);
-        if (!r.ok) continue;
-        const fc = await r.json();
+        const fc = await ((window.__jsonMemo = window.__jsonMemo || {})[url] = (window.__jsonMemo[url] || fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); })));
         for (const f of (fc.features || [])) {
           if (f.properties && f.properties.k && f.properties.k !== 'via' && f.properties.k !== 'sob') continue;
           const hw = CLS_W[f.properties && f.properties.cls] || 10;
@@ -365,9 +363,8 @@
       } catch (e) { /* arquivo opcional */ }
     }
     try {
-      const r = await fetch('data/perimetral/estruturas.json');
-      if (r.ok) {
-        const E = await r.json();
+      {
+        const E = await ((window.__jsonMemo = window.__jsonMemo || {})['data/perimetral/estruturas.json'] = (window.__jsonMemo['data/perimetral/estruturas.json'] || fetch('data/perimetral/estruturas.json').then((r) => { if (!r.ok) throw new Error('est'); return r.json(); })));
         for (const s of (E.estruturas || [])) {
           const hw = (s.largura || 13) / 2;
           const pts = s.pts || [];

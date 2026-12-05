@@ -19,6 +19,7 @@
   let map, origin, unit;
 
   function m2px(m) { return ['interpolate', ['exponential', 2], ['zoom'], 14, m * PX20 / 64, 20, m * PX20, 22, m * PX20 * 4]; }
+  const J = (u) => ((window.__jsonMemo = window.__jsonMemo || {})[u] = (window.__jsonMemo[u] || fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); })));
   function nightPhase() { const n = window.__FOZ_NIGHT__; return n && typeof n.phase === 'number' && n.phase > 0 ? Math.min(1, n.phase) : 0; }
   function hex(c) { return [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255]; }
   function parseCss(c) {
@@ -293,8 +294,11 @@
     ST.stats.vias = fc.features.filter((f) => f.properties.k === 'via').length;
   }
   let lastSync = '';
+  let lastP = null;
   function syncNight() {
     const p = nightPhase();
+    if (p === lastP) return;   // sem mudança de fase: nada de JSON.stringify nem repaint (antes rodava a cada 2,5 s)
+    lastP = p;
     const parts = [];
     for (const [o, n, t] of clones) {
       if (!map.getLayer(o) || !map.getLayer(n)) continue;
@@ -315,7 +319,7 @@
     map = sim.map;
     origin = maplibregl.MercatorCoordinate.fromLngLat(ANCHOR);
     unit = origin.meterInMercatorCoordinateUnits();
-    const [fc, est] = await Promise.all([fetch(BASE + 'vias-extra.geojson').then((r) => r.json()), fetch(BASE + 'estruturas.json').then((r) => r.json())]);
+    const [fc, est] = await Promise.all([J(BASE + 'vias-extra.geojson'), J(BASE + 'estruturas.json')]);
     ST.estruturas = est.estruturas.map((s) => {
       const xs = s.pts.map((p) => p[0]), ys = s.pts.map((p) => p[1]), pad = s.largura;
       return { nome: s.nome, w: s.largura, pts: s.pts, bb: [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad] };

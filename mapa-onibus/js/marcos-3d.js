@@ -156,8 +156,10 @@
       Object.keys(groups).forEach(function (k) {
         const G = groups[k];
         const bb = G.bbox;
+        if (!heavyReq && bb[2] > b.getWest() - 0.006 && bb[0] < b.getEast() + 0.006 && bb[3] > b.getSouth() - 0.006 && bb[1] < b.getNorth() + 0.006) carregaPesado();
         if (bb[2] < b.getWest() || bb[0] > b.getEast() || bb[3] < b.getSouth() || bb[1] > b.getNorth()) return;
         anyVisible = true;
+        if (!heavyOk) { carregaPesado(); return; }
         const o = G._origin, u = G._unit;
         for (let r = 0; r < 4; r++) {
           mtx[r] = matrix[r] * u; mtx[4 + r] = matrix[4 + r] * u; mtx[8 + r] = matrix[8 + r] * u;
@@ -278,14 +280,24 @@
     return c;
   }
 
+  let heavyReq = false, heavyOk = false;
+  function carregaPesado() {
+    if (heavyReq) return; heavyReq = true;
+    Promise.all([loadBin(BASE + "marcos-op.bin.gz?v=marcos-v3"), loadBin(BASE + "marcos-al.bin.gz?v=marcos-v3"), loadBin(BASE + "marcos-oc.bin.gz?v=marcos-v3")]).then(function (r) {
+      gl.useProgram(prog);
+      bufOp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufOp); gl.bufferData(gl.ARRAY_BUFFER, r[0], gl.STATIC_DRAW);
+      bufAl = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufAl); gl.bufferData(gl.ARRAY_BUFFER, r[1], gl.STATIC_DRAW);
+      bufOc = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufOc); gl.bufferData(gl.ARRAY_BUFFER, r[2], gl.STATIC_DRAW);
+      heavyOk = true; map.triggerRepaint();
+    }).catch(function (e) { heavyReq = false; console.warn("marcos-3d pesado:", e); });
+  }
+
   function install(m) {
     map = m;
+    // Leve: só o json (5 KB) e o avião (2 KB) no boot; as malhas pesadas (~0,85 MB gz) só quando a vista chega perto de algum marco.
     Promise.all([
       fetch(BASE + "marcos.json?v=marcos-v3").then(function (r) { return r.json(); }),
-      loadBin(BASE + "marcos-op.bin.gz?v=marcos-v3"),
-      loadBin(BASE + "marcos-al.bin.gz?v=marcos-v3"),
-      loadBin(BASE + "aviao.bin.gz?v=marcos-v3"),
-      loadBin(BASE + "marcos-oc.bin.gz?v=marcos-v3")
+      loadBin(BASE + "aviao.bin.gz?v=marcos-v3")
     ]).then(function (res) {
       meta = res[0];
       const ml = window.maplibregl;
@@ -293,28 +305,23 @@
         const G = meta.groups[k];
         G._origin = ml.MercatorCoordinate.fromLngLat(G.anchor);
         G._unit = G._origin.meterInMercatorCoordinateUnits();
-        // rótulo
         const tag = el("button", "marco-tag marco-" + k, '<i>' + G.icon + '</i><span>' + G.label + '</span>');
         tag.type = "button";
         tag.addEventListener("click", function (e) { e.stopPropagation(); openCard(k); });
         G._marker = new ml.Marker({ element: tag, anchor: "bottom", offset: [0, -6] }).setLngLat(G.labelAt).addTo(map);
-        // nomes menores (quedas, construções) só bem de perto
         G._names = (G.names || []).map(function (n) {
           const e = el("div", "marco-nome" + (n.k ? " marco-nome-" + n.k : ""), n.t);
           return new ml.Marker({ element: e, anchor: "bottom" }).setLngLat(n.ll).addTo(map);
         });
       });
-      meta.planeCount = res[3].length / 12;
+      meta.planeCount = res[1].length / 12;
       gl.useProgram(prog);
-      bufOp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufOp); gl.bufferData(gl.ARRAY_BUFFER, res[1], gl.STATIC_DRAW);
-      bufAl = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufAl); gl.bufferData(gl.ARRAY_BUFFER, res[2], gl.STATIC_DRAW);
-      bufPlane = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufPlane); gl.bufferData(gl.ARRAY_BUFFER, res[3], gl.STATIC_DRAW);
-      bufOc = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufOc); gl.bufferData(gl.ARRAY_BUFFER, res[4], gl.STATIC_DRAW);
+      bufPlane = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufPlane); gl.bufferData(gl.ARRAY_BUFFER, res[1], gl.STATIC_DRAW);
       ready = true;
       updateTags();
       updatePlane();
-      map.triggerRepaint();
       window.__FOZ_MARCOS__ = { open: openCard, close: closeCard, meta: meta, layer: layer };
+      map.triggerRepaint();
     }).catch(function (e) { console.warn("marcos-3d:", e); });
     const before = map.getLayer("footprints-flat") ? "footprints-flat" : undefined;
     map.addLayer(layer, before);
