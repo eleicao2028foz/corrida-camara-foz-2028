@@ -1,8 +1,8 @@
 /* Service worker leve (sem Workbox, ~2 KB): segunda visita sem rede para tiles, malhas e dados.
    - PMTiles: cada Range lido vira uma entrada de cache (chave url?__r=bytes=a-b); se o ETag/tamanho do arquivo mudar, o cache do arquivo é zerado.
-   - data/, js/, css/, imagens: "stale-while-revalidate" (responde do cache e atualiza em segundo plano).
+   - data/, js/, css/, imagens: com ?v= vem direto do cache; sem versão vai sempre à rede (cache só offline).
    - index.html e tudo fora da pasta: passa direto para a rede. */
-const VER = 'fozmapa-v3';
+const VER = 'fozmapa-v4';
 const RANGE = VER + '-range';
 const ASSET = VER + '-asset';
 const checados = new Set();
@@ -47,11 +47,22 @@ async function porRange(req) {
 
 async function swr(req) {
   const c = await caches.open(ASSET);
-  const hit = await c.match(req);
-  if (hit && /[?&]v=/.test(req.url)) return hit;   // versionado (?v=): o nome muda quando o arquivo muda, então cache direto
-  const rede = fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()).catch(() => {}); return r; });
-  if (hit) { rede.catch(() => {}); return hit; }
-  return rede;
+  if (/[?&]v=/.test(req.url)) {   // versionado (?v=): o nome muda quando o arquivo muda, então cache direto
+    const hit = await c.match(req);
+    if (hit) return hit;
+    const r = await fetch(req);
+    if (r.ok) c.put(req, r.clone()).catch(() => {});
+    return r;
+  }
+  try {   // sem versão: sempre rede (o cache HTTP do Pages revalida barato); cache só se estiver offline
+    const r = await fetch(req);
+    if (r.ok) c.put(req, r.clone()).catch(() => {});
+    return r;
+  } catch (e) {
+    const hit = await c.match(req);
+    if (hit) return hit;
+    throw e;
+  }
 }
 
 self.addEventListener('fetch', (e) => {
