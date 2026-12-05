@@ -26,6 +26,17 @@ PLACA = {'muf': 'SUPER MUFFATO', 'max': 'MAX ATACADISTA', 'sdia': 'SUPERDIA ATAC
          'destro': 'DESTRO MACROATACADO', 'amigao': 'AMIGÃO SUPERMERCADOS'}
 # fachada conferida na imagem de satélite (quando a regra automática erra): direção da frente
 FRENTE = {'Ítalo Supermercados Jd. Petrópolis': (-1, 0)}   # oeste, estacionamento para a avenida
+OUTDOOR = {'muf': ('SUPER', 'MUFFATO'), 'max': ('MAX', 'ATACADISTA'), 'sdia': ('SUPERDIA', 'ATACADO'), 'ita': ('ÍTALO', 'SUPERMERCADOS'),
+           'cons': ('SUPERMERCADO', 'CONSALTER'), 'atac': ('', 'ATACADÃO'), 'assai': ('ASSAÍ', 'ATACADISTA'), 'porti': ('PORTÍ', 'ATACADISTA'),
+           'destro': ('DESTRO', 'MACROATACADO'), 'amigao': ('AMIGÃO', 'SUPERMERCADOS')}
+def outdoor(rede, nome):
+    if rede in OUTDOOR: return list(OUTDOOR[rede])
+    n = nome.strip(); low = n.lower()
+    for suf in (' supermercado', ' supermercados', ' mercado'):
+        if low.endswith(suf): return [suf.strip().upper().replace('SUPERMERCADOS', 'SUPERMERCADO'), n[:-len(suf)].upper()]
+    for pre in ('mini mercado ', 'supermercado ', 'superercado ', 'mercado '):
+        if low.startswith(pre): return [pre.strip().upper().replace('SUPERERCADO', 'SUPERMERCADO'), n[len(pre):].upper()]
+    return ['MERCADO', n.upper()]
 CLS_W = {'estrutural': 6, 'arterial': 5, 'especial': 4, 'conectora': 3.5, 'coletora': 3, 'binario': 3, 'local': 1.5}
 
 lista = list(csv.DictReader(open('data/mercados/mercados_lista.csv', encoding='utf-8')))
@@ -67,7 +78,7 @@ for m in lista:
     if geom is None and cl != 'shopping':
         relat.append((nome, m['rede'], cl, 0, 'não colocado: sem contorno de prédio no endereço')); continue
     if geom is None:   # dentro de shopping: só totem no ponto
-        itens.append({'n': nome, 'r': rede, 'p': placa, 'cl': 's', 'c': [round(lon, 6), round(lat, 6)]})
+        itens.append({'n': nome, 'r': rede, 'p': placa, 'o': outdoor(rede, nome), 'cl': 's', 'c': [round(lon, 6), round(lat, 6)]})
         relat.append((nome, m['rede'], cl, 0, 'só totem (dentro do shopping)')); continue
     lojas_ll.append(geom)
     o = (geom.centroid.x, geom.centroid.y)
@@ -135,7 +146,7 @@ for m in lista:
     tx, ty = (a[0] * 0.15 + b[0] * 0.85) + nx * td, (a[1] * 0.15 + b[1] * 0.85) + ny * td
     itens.append({'n': nome, 'r': rede, 'p': placa, 'cl': 'g' if big else 'p', 'c': [round(o[0], 7), round(o[1], 7)], 'h': h,
                   'ring': [[round(x, 1), round(y, 1)] for x, y in ring], 'tri': tris, 'f': fi, 'pk': pk,
-                  'tot': [round(tx, 1), round(ty, 1)] if big else None})
+                  'o': outdoor(rede, nome), 'a': round(A), 'dv': round(dist)})
     # prédios genéricos embaixo
     G = geom.buffer(2 / MX)
     for k in btree.query(G):

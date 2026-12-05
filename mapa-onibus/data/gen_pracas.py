@@ -10,7 +10,7 @@ import mapbox_vector_tile as mvt
 from shapely.geometry import shape, Point, LineString, mapping
 from shapely.ops import unary_union, transform
 
-Z = 15; EXT = 4096
+Z = 15; EXT = 8192   # extent real dos tiles do tiles-usuario.pmtiles (era 4096: objetos saíam fora das praças)
 LAT0 = -25.53; MX = 111320 * math.cos(math.radians(LAT0)); MY = 110574
 def to_m(lon, lat): return ((lon + 54.58) * MX, (lat - LAT0) * MY)
 def to_ll(x, y): return (x / MX - 54.58, y / MY + LAT0)

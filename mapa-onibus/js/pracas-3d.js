@@ -163,7 +163,7 @@
   async function carrega() {
     pedido = true;
     try {
-      const [buf, cam] = await Promise.all([gz(BASE + 'itens.bin.gz'), gz(BASE + 'caminhos.json.gz').then((b) => JSON.parse(new TextDecoder().decode(b)))]);
+      const [buf, cam] = await Promise.all([gz(BASE + 'itens.bin.gz?v=pracas-v2'), gz(BASE + 'caminhos.json.gz?v=pracas-v2').then((b) => JSON.parse(new TextDecoder().decode(b)))]);
       const dv = new DataView(buf), n = dv.getUint32(0, true), itens = [];
       for (let i = 0; i < n; i++) { const o = 4 + i * 10; itens.push([dv.getInt32(o, true) / 1e6, dv.getInt32(o + 4, true) / 1e6, dv.getUint8(o + 8), dv.getUint8(o + 9) / 256 * Math.PI * 2]); }
       const antes = map.getLayer('footprints-flat') ? 'footprints-flat' : undefined;

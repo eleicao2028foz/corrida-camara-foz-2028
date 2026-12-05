@@ -4,7 +4,9 @@
      conferida em data/mercados/mercados_lista.csv e dos contornos em contornos.geojson).
    - Malhas desenhadas em código: caixa da loja no contorno real, faixa na cor da rede no alto das paredes,
      vidro e marquise na fachada (virada para a via principal), letreiro com o nome (texto desenhado num
-     canvas, sem logo copiado), telhado de chapa com casas de máquina, estacionamento com vagas e totem.
+     canvas, sem logo copiado), telhado de chapa com casas de máquina e estacionamento com vagas.
+     Outdoor de duas faces, colado na lateral da loja e mais alto que ela, com o nome na cor da rede
+     (acende à noite); nos mercados pequenos, uma versão proporcionalmente menor.
      Mercado pequeno: fachada de loja com vitrine, toldo e letreiro.
    - Some o bloco extrudado genérico embaixo de cada loja (filtro por id do prédio), sem prédio dobrado.
    - Só baixa a partir do zoom 13,5; desenha a partir do 14. Uma chamada de desenho para tudo.
@@ -12,7 +14,7 @@
 (function () {
   'use strict';
   if (/[?&]mercados=0\b/.test(location.search)) return;
-  const URL_DADOS = 'data/mercados/mercados.json.gz?v=mercados-v1', Z_LOAD = 13.5, Z_DRAW = 14, ID = 'mercados-3d';
+  const URL_DADOS = 'data/mercados/mercados.json.gz?v=mercados-v2', Z_LOAD = 13.5, Z_DRAW = 14, ID = 'mercados-3d';
   const S = { lojas: 0, tris: 0, escondidos: 0, erro: null }; window.__MERCADOS3D__ = S;
   let map = null, pedido = false, dados = null;
 
@@ -28,23 +30,50 @@
   const cores = (it) => REDE[it.r] || IND[hash(it.n) % IND.length];
   const C = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 
-  /* ---------- letreiros: atlas em canvas (células 512 x 64) ---------- */
+  /* ---------- letreiros: atlas em canvas 1024 x 1536 ----------
+     metade de cima: letreiros de fachada (células 512 x 64, 2 por linha, até y = 640);
+     embaixo: outdoors (células 341 x 85, 3 por linha, a partir de y = 640) */
+  const AH = 1536, OY = 640, OW = 341, OH = 85;
   function atlas(itens) {
-    const cel = new Map(); itens.forEach((it) => { const k = it.p + '|' + cores(it).join(); if (!cel.has(k)) cel.set(k, cel.size); it._cel = cel.get(k); });
-    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024;
+    const cel = new Map(), cel2 = new Map();
+    itens.forEach((it) => {
+      const k = it.p + '|' + cores(it).join(); if (!cel.has(k)) cel.set(k, cel.size); it._cel = cel.get(k);
+      const k2 = (it.o || [it.p]).join('/') + '|' + cores(it).join(); if (!cel2.has(k2)) cel2.set(k2, cel2.size); it._cel2 = cel2.get(k2);
+    });
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = AH;
     const g = cv.getContext('2d');
+    const F = (px) => '800 ' + px + 'px "Nunito", "Arial Black", Arial, sans-serif';
     for (const [k, i] of cel) {
       const [txt, cs] = k.split('|'); const [bg, fg] = cs.split(',');
       const x = (i % 2) * 512, y = Math.floor(i / 2) * 64;
       g.fillStyle = bg; g.fillRect(x, y, 512, 64);
       g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
-      let fs = 46; g.font = '800 ' + fs + 'px "Nunito", "Arial Black", Arial, sans-serif';
-      while (g.measureText(txt).width > 480 && fs > 18) { fs -= 2; g.font = '800 ' + fs + 'px "Nunito", "Arial Black", Arial, sans-serif'; }
+      let fs = 46; g.font = F(fs);
+      while (g.measureText(txt).width > 480 && fs > 18) { fs -= 2; g.font = F(fs); }
       g.fillText(txt, x + 256, y + 34);
+    }
+    for (const [k, i] of cel2) {
+      const [txt, cs] = k.split('|'); const [bg, fg, sec] = cs.split(','); const [l1, l2] = txt.split('/');
+      const x = (i % 3) * OW, y = OY + Math.floor(i / 3) * OH;
+      g.fillStyle = bg; g.fillRect(x, y, OW, OH);
+      g.fillStyle = sec || fg; g.fillRect(x, y + OH - 12, OW, 12);              // faixa de baixo na cor de apoio da rede
+      g.fillStyle = fg; g.globalAlpha = 0.9; g.fillRect(x + 6, y + 5, OW - 12, 2); g.globalAlpha = 1;   // fio fino no alto
+      g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (l2 === undefined) { let fs = 40; g.font = F(fs); while (g.measureText(l1).width > OW - 24 && fs > 14) { fs -= 2; g.font = F(fs); } g.fillText(l1, x + OW / 2, y + 40); continue; }
+      let ty = 55, fs2 = 40;
+      if (l1) {
+        let f1 = 17; g.font = F(f1); if ('letterSpacing' in g) g.letterSpacing = '3px';
+        while (g.measureText(l1).width > OW - 40 && f1 > 10) { f1 -= 1; g.font = F(f1); }
+        g.fillText(l1, x + OW / 2, y + 22); if ('letterSpacing' in g) g.letterSpacing = '0px';
+      } else ty = 42, fs2 = 46;
+      g.font = F(fs2);
+      while (g.measureText(l2).width > OW - 22 && fs2 > 12) { fs2 -= 2; g.font = F(fs2); }
+      g.fillText(l2, x + OW / 2, y + ty);
     }
     return cv;
   }
-  const UV = (cel) => { const x = (cel % 2) * 0.5, y = Math.floor(cel / 2) * 64 / 1024; return [x, y, x + 0.5, y + 62 / 1024]; };
+  const UV = (cel) => { const x = (cel % 2) * 0.5, y = Math.floor(cel / 2) * 64 / AH; return [x, y, x + 0.5, y + 62 / AH]; };
+  const UV2 = (cel) => { const x = (cel % 3) * OW / 1024, y = (OY + Math.floor(cel / 3) * OH) / AH; return [x + 1 / 1024, y + 1 / AH, x + (OW - 1) / 1024, y + (OH - 1) / AH]; };
 
   /* ---------- malha: x leste, y norte, z cima (metros); mat: 0 parede 1 vidro 2 faixa 3 letreiro 4 telhado 5 estacionamento 6 liso ---------- */
   function Malha() { this.v = []; }
@@ -76,6 +105,22 @@
   const PAREDE = C('#ece7de'), PAREDE_P = C('#e2d6c4'), TELHADO = C('#c9ccce'), MAQ = C('#9ea4a8'), VIDRO = C('#5f7f8f'),
     ASFALTO = C('#4a4d52'), COLUNA = C('#f4f2ee'), CINZA = C('#7b7f84');
 
+  /* Outdoor de duas faces: moldura na cor de apoio, painel com o nome, dois postes de aço e luminárias no alto.
+     Fica colado na lateral da loja (no canto da fachada): perpendicular à fachada quando há recuo até a rua,
+     senão paralelo à fachada, ao lado do prédio. O alto do painel passa do telhado da loja. */
+  const ACO = C('#5c6166'), LUZ = C('#fff3c4');
+  function outdoor(M, it, x, y, ex, ey, h, pw, BG, SEC, uv2) {   // (x,y) centro no chão; (ex,ey) direção ao longo do painel
+    const ph = pw / 3.6, top = h + 0.8 * ph, bot = top - ph;
+    M.caixa(x, y, ex, ey, pw + 0.7, 0.45, bot - 0.35, top + 0.35, SEC, 6);                  // moldura
+    M.caixa(x, y, ex, ey, pw, 0.7, bot, top, BG, 6, uv2);                                   // painel (as duas faces)
+    for (const f of [-0.3, 0.3]) M.caixa(x + ex * pw * f, y + ey * pw * f, ex, ey, 0.7, 0.7, 0, bot - 0.35, ACO, 6);   // postes
+    M.caixa(x, y, ex, ey, 0.5, 0.5, bot - 0.35, bot, ACO, 6);
+    const nl = Math.max(2, Math.round(pw / 5));
+    for (let k = 0; k < nl; k++) {                                                          // luminárias nos dois lados, no alto
+      const s = (k + 0.5) / nl - 0.5;
+      for (const side of [-1, 1]) M.caixa(x + ex * pw * s - ey * side * 0.75, y + ey * pw * s + ex * side * 0.75, ex, ey, 0.5, 0.3, top + 0.35, top + 0.6, LUZ, 6);
+    }
+  }
   function loja(M, it, ox, oy) {
     const [bgH, , secH] = cores(it); const BG = C(bgH), SEC = C(secH);
     const R = it.ring.map(([x, y]) => [ox + x, oy + y]), n = R.length, h = it.h, big = it.cl === 'g';
@@ -123,13 +168,6 @@
         const pl = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]), pd = Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1]);
         M.quad(P[0], P[1], P[2], P[3], ASFALTO, 5, [0, pd, pl, 0]);
       }
-      // totem
-      if (it.tot) {
-        const tx = ox + it.tot[0], ty = oy + it.tot[1];
-        M.caixa(tx, ty, ex, ey, 0.9, 0.7, 0, 7.2, CINZA, 6);
-        M.caixa(tx, ty, ex, ey, 4.4, 0.7, 7.2, 7.2 + 4.4 / 8 * 2.2, BG, 6, uv);
-        M.caixa(tx, ty, ex, ey, 4.4, 0.75, 6.6, 7.2, SEC, 6);
-      }
     } else {
       const s0 = Math.min(1.0, L * 0.08), s1 = L - s0, o = 0.06;
       const g0 = at(s0, o), g1 = at(s1, o);
@@ -142,13 +180,16 @@
       const lw = Math.min(L * 0.9, 12), lh = Math.max(0.7, Math.min(lw / 8, 1.5)), lc = at(L / 2, 0.2);
       M.caixa(lc[0], lc[1], ex, ey, lw, 0.3, 3.1, 3.1 + lh, BG, 6, uv);
     }
+    // outdoor encostado no canto da loja, girado em relação à fachada para ler de frente e pelos dois lados da rua
+    const pw0 = it.a >= 5000 ? 25 : it.a >= 3000 ? 22 : it.a >= 1500 ? 17 : it.a >= 600 ? 12 : 7.5;
+    const dv = it.dv || 160, uv2 = UV2(it._cel2);
+    const lim = Math.max(0, dv - 2.5), th = pw0 * 0.64 <= lim ? 40 * Math.PI / 180 : Math.asin(Math.min(1, lim / pw0));
+    const dx = ex * Math.cos(th) + nx * Math.sin(th), dy = ey * Math.cos(th) + ny * Math.sin(th);
+    const p0 = at(L + 0.5, 0.35);
+    outdoor(M, it, p0[0] + dx * pw0 / 2, p0[1] + dy * pw0 / 2, dx, dy, h, pw0, BG, SEC, uv2);
   }
-  function totemShopping(M, it, ox, oy) {
-    const BG = C(cores(it)[0]), SEC = C(cores(it)[2]), uv = UV(it._cel);
-    M.caixa(ox, oy, 1, 0, 1.0, 0.8, 0, 8.5, CINZA, 6);
-    M.caixa(ox, oy, 1, 0, 6.4, 0.8, 8.5, 8.5 + 6.4 / 8 * 2, BG, 6, uv);
-    M.caixa(ox, oy, 0, 1, 6.4, 0.8, 8.5, 8.5 + 6.4 / 8 * 2, BG, 6, uv);
-    M.caixa(ox, oy, 1, 0, 6.4, 0.9, 7.9, 8.5, SEC, 6);
+  function totemShopping(M, it, ox, oy) {   // Muffato dentro do shopping: só o outdoor, sem prédio próprio
+    outdoor(M, it, ox, oy, 1, 0, 5, 14, C(cores(it)[0]), C(cores(it)[2]), UV2(it._cel2));
   }
 
   /* ---------- shaders ---------- */
