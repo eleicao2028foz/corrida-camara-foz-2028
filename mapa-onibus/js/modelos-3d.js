@@ -610,7 +610,8 @@
     loadPistaMask(idx.anchor).catch((e) => console.warn('modelos-3d pista', e)).then(schedule);
     map.on('moveend', schedule);
     // tiles z16 que terminaram de carregar depois do moveend: refaz só se o conjunto mudou
-    map.on('idle', () => { if (!vooAtivo() && map.getZoom() >= ZT - 0.6 && pack) { const z = tilesZ16(); if (z && chaveZ16(z) !== ultZ16) schedule(); } });
+    // (não dá para esperar o 'idle': céu/água/pássaros redesenham sempre e o mapa nunca fica ocioso)
+    setInterval(() => { if (!document.hidden && !vooAtivo() && map.getZoom() >= ZT - 0.6 && pack) { const z = tilesZ16(); if (z && chaveZ16(z) !== ultZ16) schedule(); } }, 700);
     setInterval(tickVoo, VOO_TICK_MS);
     schedule();
   }
