@@ -13,6 +13,7 @@
   'use strict';
   const ID = 'arvores-3d';
   const ALTURA_M = 15;               // altura média de uma árvore (x escala do dado, ~0,85 a 1,3): parecida com o tamanho que o adesivo tinha em zoom 17
+  const LOD_M = 650;                 // além disso (escala com o zoom) a árvore vira impostor simples: sem sombra nem borda suave
   const COLS = 8, CW = 96, CH = 128; // célula do atlas = tamanho do sprite (48x64 @2x)
   const ANCORA = [-54.55, -25.52];   // origem local (precisão de float32)
   const DEG = Math.PI / 180;
@@ -64,22 +65,23 @@
 
     const HASH = 'float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
     // cada árvore: espelho (50%), tom próprio (±8% de brilho, leve deriva de matiz) e altura +-10%
-    const VS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;varying vec2 v_uv;varying vec3 v_tint;' + HASH +
-      'void main(){float hr=hh(a_i.xy),hq=fract(hr*7.31);float h=a_i.z*(0.92+0.16*hq),w=h*0.75;float qx=hr>0.5?-a_q.x:a_q.x;' +
+    // LOD: longe do centro da vista (> u_lod m) a árvore vira impostor simples: sem sombra e sem a passada da borda suave
+    const VS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;uniform vec3 u_cen;uniform float u_lod;varying vec2 v_uv;varying vec3 v_tint;varying float v_far;' + HASH +
+      'void main(){v_far=step(u_lod,distance(a_i.xy,u_cen.xy));float hr=hh(a_i.xy),hq=fract(hr*7.31);float h=a_i.z*(0.92+0.16*hq),w=h*0.75;float qx=hr>0.5?-a_q.x:a_q.x;' +
       'v_tint=vec3(0.92+0.16*hq,0.94+0.12*fract(hr*3.7),0.92+0.14*fract(hr*11.3));' +
       'vec3 p=vec3(a_i.x+u_dir.x*a_q.x*w,a_i.y+u_dir.y*a_q.x*w,a_q.y*h);' +
       'vec2 l=vec2(qx+0.5,1.0-a_q.y);l=mix(vec2(0.5/' + CW + '.0,0.5/' + CH + '.0),vec2(1.0-0.5/' + CW + '.0,1.0-0.5/' + CH + '.0),l);' +
       'float c=mod(a_i.w,' + COLS + '.0),r=floor(a_i.w/' + COLS + '.0);v_uv=vec2(c+l.x,r+l.y)/vec2(' + COLS + '.0,u_rows);' +
-      'gl_Position=u_matrix*vec4(p,1.0);}';
+      'gl_Position=u_matrix*vec4(p,1.0);if(u_cen.z>0.5&&v_far>0.5)gl_Position=vec4(0.0,0.0,2.0,1.0);}';
     // passo 1: miolo opaco, escreve profundidade. passo 2: borda suave, mistura sem escrever profundidade.
-    const FS1 = 'precision mediump float;varying vec2 v_uv;varying vec3 v_tint;uniform sampler2D u_tex;uniform float u_luz;' +
-      'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a<0.8)discard;gl_FragColor=vec4(c.rgb/c.a*v_tint*u_luz,1.0);}';
+    const FS1 = 'precision mediump float;varying vec2 v_uv;varying vec3 v_tint;varying float v_far;uniform sampler2D u_tex;uniform float u_luz;' +
+      'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a<mix(0.8,0.45,v_far))discard;gl_FragColor=vec4(c.rgb/c.a*v_tint*u_luz,1.0);}';
     const FS2 = 'precision mediump float;varying vec2 v_uv;varying vec3 v_tint;uniform sampler2D u_tex;uniform float u_luz;' +
       'void main(){vec4 c=texture2D(u_tex,v_uv);if(c.a>=0.8||c.a<0.03)discard;gl_FragColor=vec4(c.rgb*v_tint*u_luz,c.a);}';
     // sombra: elipse escura no chão, deslocada para longe do sol (luz vem de oeste/norte), só alfa
-    const VSS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;varying vec2 v_e;' + HASH +
+    const VSS = 'attribute vec2 a_q;attribute vec4 a_i;uniform mat4 u_matrix;uniform vec2 u_dir;uniform float u_rows;uniform vec3 u_cen;uniform float u_lod;varying vec2 v_e;' + HASH +
       'void main(){float r2=fract(hh(a_i.xy)*7.31);float h=a_i.z*(0.92+0.16*r2);vec2 e=vec2(a_q.x*2.0,a_q.y*2.0-1.0);v_e=e;' +
-      'gl_Position=u_matrix*vec4(a_i.x+0.22*h+e.x*0.36*h,a_i.y+0.12*h+e.y*0.2*h,0.04,1.0);}';
+      'gl_Position=u_matrix*vec4(a_i.x+0.22*h+e.x*0.36*h,a_i.y+0.12*h+e.y*0.2*h,0.04,1.0);if(distance(a_i.xy,u_cen.xy)>u_lod)gl_Position=vec4(0.0,0.0,2.0,1.0);}';
     const FSS = 'precision mediump float;varying vec2 v_e;uniform float u_luz;' +
       'void main(){float d=length(v_e);if(d>1.0)discard;float a=0.34*(1.0-smoothstep(0.35,1.0,d))*u_luz;gl_FragColor=vec4(0.04,0.09,0.03,1.0)*a;}';
 
@@ -89,7 +91,7 @@
       gl.attachShader(p, sh(gl.VERTEX_SHADER, vs || VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
       gl.bindAttribLocation(p, 0, 'a_q'); gl.bindAttribLocation(p, 1, 'a_i');
       gl.linkProgram(p);
-      ['u_matrix', 'u_dir', 'u_rows', 'u_tex', 'u_luz'].forEach((k) => { loc[k] = gl.getUniformLocation(p, k); });
+      ['u_matrix', 'u_dir', 'u_rows', 'u_tex', 'u_luz', 'u_cen', 'u_lod'].forEach((k) => { loc[k] = gl.getUniformLocation(p, k); });
       return p;
     }
 
@@ -108,11 +110,39 @@
       for (let j = 0; j < (variante ? 26 : 12); j++) { const x = 8 + (j * 19 + variante * 5) % 50, y = 20 + (j * 13) % 22; g.fillStyle = '#f2cf3fcc'; g.fillRect(x, y, 2.2, 1.8); }
       return g.getImageData(0, 0, CW, CH);
     }
+    /* ipê (roxo e amarelo, copa florida arredondada) e araucária (tronco alto e copa em taça, em andares) */
+    function desenhaIpe(cor) {
+      const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+      g.scale(1.5, 1.6);
+      const el = (x, y, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+      const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+      poly([[30, 74], [34, 74], [33.5, 44], [30.5, 44]], '#5d4632');
+      poly([[31, 50], [32.5, 50], [22, 36], [20, 38]], '#5d4632'); poly([[32, 48], [34, 48], [44, 34], [46, 36]], '#5d4632');
+      const [esc, med, cla] = cor === 'roxo' ? ['#8a3f7e', '#c75aa8', '#efa3d6'] : ['#b88a12', '#e8b923', '#ffe27a'];
+      const bl = (x, y, r) => { el(x, y + 1, r, r * 0.8, esc); el(x - 1, y - 0.5, r * 0.9, r * 0.72, med); el(x - r * 0.3, y - r * 0.3, r * 0.45, r * 0.32, cla); };
+      [[18, 34, 10], [44, 34, 10], [24, 26, 12], [40, 26, 12], [32, 20, 12], [32, 32, 13]].forEach((b) => bl(b[0], b[1], b[2]));
+      for (let j = 0; j < 22; j++) { g.fillStyle = cla + 'cc'; g.fillRect(12 + (j * 17) % 40, 14 + (j * 11) % 26, 1.8, 1.6); }
+      for (let j = 0; j < 6; j++) { g.fillStyle = '#4f7a3a99'; g.fillRect(14 + (j * 23) % 36, 24 + (j * 7) % 16, 3, 2); }
+      return g.getImageData(0, 0, CW, CH);
+    }
+    function desenhaAraucaria() {
+      const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+      g.scale(1.5, 1.6);
+      const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fill(); };
+      poly([[31, 76], [33, 76], [32.6, 14], [31.4, 14]], '#6a5440');
+      // andares da copa: galhos que sobem nas pontas (taça), verde-escuro
+      const andar = (y, w, t) => {
+        poly([[32 - w, y - 3], [32 - w + 3, y + 1], [32, y + 2 + t], [32 + w - 3, y + 1], [32 + w, y - 3], [32 + w - 2, y + 3.5], [32, y + 5 + t], [32 - w + 2, y + 3.5]], '#1f4a2e');
+        poly([[32 - w, y - 3], [32 - w + 2.5, y - 0.5], [32, y + 1 + t], [32 + w - 2.5, y - 0.5], [32 + w, y - 3], [32 + w - 1, y], [32, y + 2.5 + t], [32 - w + 1, y]], '#356b3f');
+      };
+      andar(12, 25, 1.5); andar(17, 22, 1); andar(22, 17, 0.5); andar(27, 11, 0);
+      return g.getImageData(0, 0, CW, CH);
+    }
     function montaAtlas() {
       const achados = [];
       for (let i = 0; i < 64; i++) { const nm = 'retro-tree-' + i; if (map.style.getImage(nm)) achados.push(nm); }
       if (!achados.length) return false;
-      const extras = { 'extra-sibipiruna-0': desenhaSibipiruna(0), 'extra-sibipiruna-1': desenhaSibipiruna(1) };
+      const extras = { 'extra-sibipiruna-0': desenhaSibipiruna(0), 'extra-sibipiruna-1': desenhaSibipiruna(1), 'extra-ipe-roxo': desenhaIpe('roxo'), 'extra-ipe-amarelo': desenhaIpe('amarelo'), 'extra-araucaria': desenhaAraucaria() };
       nomes = achados.concat(Object.keys(extras)); rows = Math.ceil(nomes.length / COLS);
       const W = COLS * CW, px = new Uint8Array(W * rows * CH * 4);
       nomes.forEach((nm, i) => {
@@ -152,8 +182,16 @@
           const hv = Math.abs(Math.sin(c[0] * 91823.7 + c[1] * 12379.3) * 43758.5453) % 1;
           if (hv < 0.22) k = idxOf['extra-sibipiruna-' + (hv < 0.11 ? 0 : 1)];
         }
+        // espécies locais: ~9% ipês (roxo e amarelo) e ~3% araucárias (mais altas), também pela posição
+        let alto = 1;
+        if (idxOf['extra-ipe-roxo'] !== undefined && k < idxOf['extra-sibipiruna-0']) {
+          const hw = Math.abs(Math.sin(c[0] * 37711.3 + c[1] * 91121.9) * 24634.6345) % 1;
+          if (hw < 0.05) k = idxOf['extra-ipe-roxo'];
+          else if (hw < 0.09) k = idxOf['extra-ipe-amarelo'];
+          else if (hw < 0.12) { k = idxOf['extra-araucaria']; alto = 1.45; }
+        }
         const m = MC.fromLngLat([c[0], c[1]], 0), b = n * 4;
-        tmp[b] = (m.x - origem.x) / u; tmp[b + 1] = (m.y - origem.y) / u; tmp[b + 2] = ALTURA_M * (p.scale || 1); tmp[b + 3] = k;
+        tmp[b] = (m.x - origem.x) / u; tmp[b + 1] = (m.y - origem.y) / u; tmp[b + 2] = ALTURA_M * (p.scale || 1) * alto; tmp[b + 3] = k;
         n++;
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, bufI); gl.bufferData(gl.ARRAY_BUFFER, tmp.subarray(0, n * 4), gl.DYNAMIC_DRAW);
@@ -199,13 +237,15 @@
         gl.bindVertexArray(vao);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
-        const uni = (p, L) => { gl.useProgram(p); gl.uniformMatrix4fv(L.u_matrix, false, P); gl.uniform2f(L.u_dir, Math.cos(b), Math.sin(b)); gl.uniform1f(L.u_rows, rows); gl.uniform1i(L.u_tex, 0); gl.uniform1f(L.u_luz, 1 - 0.5 * fase); };
+        const cm = window.maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0), cx = (cm.x - origem.x) / u, cy = (cm.y - origem.y) / u;
+        const lod = LOD_M * Math.max(1, Math.pow(2, 16.5 - map.getZoom()) * 0.5);
+        const uni = (p, L, pula) => { gl.useProgram(p); gl.uniformMatrix4fv(L.u_matrix, false, P); gl.uniform2f(L.u_dir, Math.cos(b), Math.sin(b)); gl.uniform1f(L.u_rows, rows); gl.uniform1i(L.u_tex, 0); gl.uniform1f(L.u_luz, 1 - 0.5 * fase); gl.uniform3f(L.u_cen, cx, cy, pula ? 1 : 0); gl.uniform1f(L.u_lod, lod); };
         // 0) sombra no chão (mistura, sem escrever profundidade)
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); uni(prog3, loc3);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nInst);
         gl.disable(gl.BLEND); gl.depthMask(true); uni(prog1, loc1);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nInst);
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); uni(prog2, loc2);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); uni(prog2, loc2, true);
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nInst);
         gl.depthMask(true); gl.disable(gl.BLEND);
         gl.bindVertexArray(null);

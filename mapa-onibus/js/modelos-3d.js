@@ -49,7 +49,19 @@
     quad([-h, 0, -h], [-h, 0, h], [-h, 1, h], [-h, 1, -h], 0);
     quad([-h, 1, h], [h, 1, h], [h, 1, -h], [-h, 1, -h], 1);
     const nBox = box.length / 4;
-    const out = new ArrayBuffer((nV + nBox) * 12);
+    // caixa de casa (LOD de longe): paredes até 0,72 e telhado de quatro águas com beiral (cumeeira no eixo x)
+    const yb = 0.72, ov = 0.06, H = h + ov;
+    quad([-h, 0, h], [h, 0, h], [h, yb, h], [-h, yb, h], 0);
+    quad([h, 0, -h], [-h, 0, -h], [-h, yb, -h], [h, yb, -h], 0);
+    quad([h, 0, h], [h, 0, -h], [h, yb, -h], [h, yb, h], 0);
+    quad([-h, 0, -h], [-h, 0, h], [-h, yb, h], [-h, yb, -h], 0);
+    const ra = [-0.2, 1, 0], rb = [0.2, 1, 0];
+    quad([-H, yb, H], [H, yb, H], rb, ra, 1);
+    quad([H, yb, -H], [-H, yb, -H], ra, rb, 1);
+    P(H, yb, H, 1); P(H, yb, -H, 1); P(...rb, 1);
+    P(-H, yb, -H, 1); P(-H, yb, H, 1); P(...ra, 1);
+    const nCasa = box.length / 4 - nBox;
+    const out = new ArrayBuffer((nV + nBox + nCasa) * 12);
     const i16 = new Int16Array(out), u8 = new Uint8Array(out), i8 = new Int8Array(out);
     const put = (v, x, y, z, m, nx, ny, nz) => {
       i16[v * 6] = x; i16[v * 6 + 1] = y; i16[v * 6 + 2] = z;
@@ -66,8 +78,23 @@
       }
     };
     tri((k) => [src[k * 4], src[k * 4 + 1], src[k * 4 + 2], src[k * 4 + 3] & 255], nV, { off: 0, s: 1 });
-    tri((k) => [box[k * 4], box[k * 4 + 1], box[k * 4 + 2], box[k * 4 + 3]], nBox, { off: nV, s: 1000 }); // caixa em "mm"
-    return { data: out, nV, boxStart: nV, nBox };
+    tri((k) => [box[k * 4], box[k * 4 + 1], box[k * 4 + 2], box[k * 4 + 3]], nBox + nCasa, { off: nV, s: 1000 }); // caixa em "mm"
+    // quem tem telhado inclinado (casas e os telhados assados) vira "caixa de casa" de longe
+    const iT = meta.mats.indexOf('telhado');
+    for (const m of meta.models) {
+      let incl = false;
+      for (let t = m.v0; t < m.v0 + m.vn && !incl; t += 3) {
+        if ((src[t * 4 + 3] & 255) !== iT) continue;
+        const ax = src[t * 4], ay = src[t * 4 + 1], az = src[t * 4 + 2];
+        const ux = src[t * 4 + 4] - ax, uy = src[t * 4 + 5] - ay, uz = src[t * 4 + 6] - az;
+        const vx = src[t * 4 + 8] - ax, vy = src[t * 4 + 9] - ay, vz = src[t * 4 + 10] - az;
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const c = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
+        if (c > 0.2 && c < 0.97) incl = true;
+      }
+      m.tl = incl && m.f <= 2;
+    }
+    return { data: out, nV, boxStart: nV, nBox, casaStart: nV + nBox, nCasa };
   }
 
   /* ---------- regra: quais prédios têm modelo (mesma regra do gerador) ---------- */
@@ -163,10 +190,45 @@
       } else {
         c *= 0.96 + 0.08 * fract(v_seed * 0.3819);
       }
+      // Tipo do prédio vem no alfa da paleta (linha do modelo): 1 = casa/galpão, ~0,78 = comércio, ~0,59 = prédio residencial.
+      float kind = texture2D(u_pal, vec2(0.5 / 16.0, v_uv.y)).a;
+      bool comercio = kind > 0.7 && kind < 0.9;
+      bool predio = kind > 0.5 && kind < 0.7;
+      float sd = fract(v_seed * 0.0731);
+      bool loja = comercio || (predio && sd < 0.45);             // térreo comercial: todo comércio e ~45% dos prédios
+      bool fachada = v_up < 0.5 && v_mat < 4.5;                  // parede, telhado de lado, janela, porta, moldura
+      float along = v_local.x + v_local.z;
+      vec3 vitrine = vec3(0.0); float vit = 0.0, luzLoja = 0.0;
+      if (loja && fachada && v_local.y < 3.2) {
+        float mul = fract(along / 2.3);
+        vec3 toldo = mix(mix(vec3(0.70, 0.20, 0.16), vec3(0.93, 0.70, 0.18), step(0.33, sd)), mix(vec3(0.16, 0.44, 0.30), vec3(0.18, 0.34, 0.62), step(0.8, fract(sd * 7.0))), step(0.6, fract(sd * 3.0)));
+        if (v_local.y < 0.22) { c *= 0.62; }
+        else if (v_local.y < 2.45) {
+          float vidro = step(0.05, mul) * step(mul, 0.95);
+          vec3 g = mix(vec3(0.36, 0.45, 0.50), vec3(0.66, 0.76, 0.80), smoothstep(0.2, 2.4, v_local.y));
+          g = mix(g, vec3(0.80, 0.72, 0.55), 0.18 * step(0.5, fract(along / 4.6 + sd)));   // mercadoria/luz quente atrás do vidro
+          c = mix(c * 0.7, g, vidro); vit = vidro; luzLoja = vidro;
+        } else if (v_local.y < 2.95) { c = toldo * (0.9 + 0.1 * step(0.5, fract(along * 1.6))); }
+      }
+      // Varandas dos prédios: laje saliente clara + guarda-corpo de vidro em colunas de varandas
+      if (predio && fachada && v_local.y > 3.2) {
+        float fy = fract(v_local.y / 3.0);
+        float baia = floor(along / 3.2);
+        if (hash(vec3(baia, 7.0, v_seed)) > 0.42) {
+          if (fy < 0.09) c = mix(c, vec3(0.95, 0.94, 0.91), 0.9);                       // borda da laje da varanda
+          else if (fy < 0.11) c *= 0.55;                                                   // sombra embaixo da laje
+          else if (fy < 0.38) c = mix(c, vec3(0.50, 0.64, 0.68), 0.6);                     // guarda-corpo de vidro
+          if (fy >= 0.09 && fy < 0.38 && fract(along / 3.2) < 0.04) c *= 0.6;              // montante
+        }
+      }
       vec3 day = c * v_light;
       vec3 night = c * v_light * vec3(0.34, 0.37, 0.50);
       vec3 col = mix(day, night, u_night);
-      bool win = v_mat > 1.5 && v_mat < 2.5;
+      if (luzLoja > 0.0 && u_night > 0.05 && hash(vec3(floor(along / 4.6), 3.0, v_seed)) < 0.8) {
+        vec3 lw = mix(vec3(1.0, 0.86, 0.60), vec3(0.92, 0.96, 1.0), step(0.55, sd));
+        col = mix(col, lw * (0.85 + 0.15 * smoothstep(0.3, 2.3, v_local.y)), u_night * 0.9);
+      }
+      bool win = v_mat > 1.5 && v_mat < 2.5 && vit == 0.0;
       if (u_boxF > 0.5 && v_mat < 0.5 && v_up < 0.5) {
         float fy = fract(v_local.y / 3.0), fx = fract((v_local.x + v_local.z) / 2.6);
         if (v_local.y > 1.2 && fy > 0.32 && fy < 0.78 && fx > 0.22 && fx < 0.78) { win = true; col = mix(vec3(0.49, 0.61, 0.69) * v_light, vec3(0.06, 0.08, 0.13), u_night); }
@@ -175,7 +237,8 @@
         vec3 cell = vec3(floor(v_local.y / 2.9), floor((v_local.x + v_local.z) / 2.4), v_seed);
         float frac = 0.35 + 0.4 * fract(v_seed * 0.0137);
         if (hash(cell) < frac && v_up < 0.5) {
-          vec3 warm = mix(vec3(1.0, 0.80, 0.46), vec3(1.0, 0.92, 0.70), hash(cell + 3.1));
+          float hc = hash(cell + 3.1);
+          vec3 warm = hc < 0.72 ? mix(vec3(1.0, 0.78, 0.44), vec3(1.0, 0.91, 0.68), hc / 0.72) : (hc < 0.93 ? vec3(0.86, 0.93, 1.0) : vec3(0.55, 0.70, 1.0));
           col = mix(col, warm, u_night * 0.95);
         }
       }
@@ -258,7 +321,7 @@
 
   /* ---------- carregamento por célula ---------- */
   async function loadPack() {
-    const [meta, bin] = await Promise.all([gzJson(BASE + 'modelos.json.gz'), gzBuf(BASE + 'modelos.bin.gz')]);
+    const [meta, bin] = await Promise.all([gzJson(BASE + 'modelos.json.gz?v=telhados1'), gzBuf(BASE + 'modelos.bin.gz?v=telhados1')]);
     const rows = meta.models.length * 3;
     const pal = new Uint8Array(16 * rows * 4);
     // Paredes e telhados puxados para a paleta quente do mapa (estilo retrô); demais materiais do modelo.
@@ -307,7 +370,8 @@
       else if (k === iJ) c = JAN[row % 3];
       else if (k === iD) { const w = walls[(row * 7 + 8) % walls.length]; c = [w[0] * 0.86, w[1] * 0.84, w[2] * 0.80]; }
       else if (k === iM) { const w = walls[(row * 7 + 3) % walls.length]; c = [Math.min(255, w[0] * 1.04), Math.min(255, w[1] * 1.02), Math.min(255, w[2] * 0.96)]; }
-      const o = (row * 16 + k) * 4; pal[o] = c[0]; pal[o + 1] = c[1]; pal[o + 2] = c[2]; pal[o + 3] = 255;
+      const o = (row * 16 + k) * 4; pal[o] = c[0]; pal[o + 1] = c[1]; pal[o + 2] = c[2];
+      pal[o + 3] = m.k === 'c' ? 200 : (m.k === 'r' && m.f >= 3 ? 150 : 255);   // tipo do prédio para o shader (vitrine/varanda)
     })));
     pack = { meta, geom: buildGeometry(bin, meta), pal, rows, anchor: idx.anchor };
   }
@@ -463,7 +527,12 @@
       const s = w; l.forEach((r) => put(r, false));
       list.push({ first: models[mi].v0, count: models[mi].vn, inst0: s, instN: w - s });
     });
-    if (far.length) { const s = w; far.forEach((r) => put(r, true)); list.push({ box: true, first: pack.geom.boxStart, count: pack.geom.nBox, inst0: s, instN: w - s }); }
+    if (far.length) {
+      const casas = [], caixas = [];
+      for (const r of far) (models[r[1].getUint16(r[0] + 16, true)].tl ? casas : caixas).push(r);
+      if (caixas.length) { const s = w; caixas.forEach((r) => put(r, true)); list.push({ box: true, first: pack.geom.boxStart, count: pack.geom.nBox, inst0: s, instN: w - s }); }
+      if (casas.length) { const s = w; casas.forEach((r) => put(r, true)); list.push({ box: true, first: pack.geom.casaStart, count: pack.geom.nCasa, inst0: s, instN: w - s }); }
+    }
     layer.setInstances(inst.subarray(0, w * 10), list);
     S.celulas = keys.length; S.detalhados = det; S.caixas = far.length; S.ms = Math.round(performance.now() - t0);
   }
