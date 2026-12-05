@@ -150,7 +150,7 @@
     const z = map.getZoom();
     const src = map.getSource('calcadas-obj'), luzSrc = map.getSource('calcadas-luz');
     if (z < MIN_Z_OBJ) {
-      if (lastKey !== 'off') { src.setData({ type: 'FeatureCollection', features: [] }); luzSrc.setData({ type: 'FeatureCollection', features: [] }); lastKey = 'off'; }
+      if (lastKey !== 'off') { src.setData({ type: 'FeatureCollection', features: [] }); luzSrc.setData({ type: 'FeatureCollection', features: [] }); lastKey = 'off'; window.__CALCADAS__.postes = []; }
       return;
     }
     const c = map.getCenter();
@@ -183,7 +183,11 @@
     const out = [], luz = [];
     const lum = lumColor(nightPhase());
     let np = 0, nt = 0;
-    for (const [, kind, o] of cand) { if (kind === 0) { buildPost(out, luz, o, kx, ky, lum); np++; } else { buildTree(out, o, kx, ky); nt++; } }
+    // com o rua-3d.js, os postes viram modelo 3D instanciado (lista entregue em __CALCADAS__.postes)
+    const p3d = !!window.__RUA3D_POSTES__, postes = [];
+    for (const [, kind, o] of cand) { if (kind === 0) { if (p3d) postes.push(o); else buildPost(out, luz, o, kx, ky, lum); np++; } else { buildTree(out, o, kx, ky); nt++; } }
+    window.__CALCADAS__.postes = postes;
+    if (p3d) window.dispatchEvent(new Event('calcadas-postes'));
     src.setData({ type: 'FeatureCollection', features: out });
     luzSrc.setData({ type: 'FeatureCollection', features: luz });
     lastKey = key;

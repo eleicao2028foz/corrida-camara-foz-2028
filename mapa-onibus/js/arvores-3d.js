@@ -12,6 +12,8 @@
 (function () {
   'use strict';
   const ID = 'arvores-3d';
+  const ALTURA_BUSH_M = 4.6;         // altura da CÉLULA do arbusto (o desenho ocupa ~metade: arbusto de ~2 m)
+  const VOO_RAIO_MIN = 1300, VOO_RAIO_MAX = 3800, VOO_MAX_CEL = 70;   // voo: raio das árvores cresce com a altitude
   const ALTURA_M = 15;               // altura média de uma árvore (x escala do dado, ~0,85 a 1,3): parecida com o tamanho que o adesivo tinha em zoom 17
   const LOD_M = 650;                 // além disso (escala com o zoom) a árvore vira impostor simples: sem sombra nem borda suave
   const COLS = 8, CW = 96, CH = 128; // célula do atlas = tamanho do sprite (48x64 @2x)
@@ -20,6 +22,7 @@
   const S = { arvores: 0, ms: 0, atlas: 0, civic: 0 };
   window.__ARVORES3D__ = S;
   let map = null;
+  const semVoo = /[?&]arvoresvoo=0\b/.test(location.search);   // teste: desliga as árvores do voo daqui
 
   /* ---- filtro civico: pontos dentro de polígonos "within" do filtro de veg-trees ---- */
   function achaWithin(f, out) {
@@ -60,7 +63,7 @@
 
   function camada() {
     let gl, prog1, prog2, prog3, vao, bufQ, bufI, tex, origem = null;
-    let dadosRef = null, nInst = 0, nomes = [], atlasN = -1, ultimaTentativa = 0, filtroTxt = null, ultimoFiltro = 0, rows = 3;
+    let dadosRef = null, faltaArb = true, nInst = 0, nomes = [], atlasN = -1, ultimaTentativa = 0, filtroTxt = null, ultimoFiltro = 0, rows = 3;
     const loc1 = {}, loc2 = {}, loc3 = {};
 
     const HASH = 'float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}';
@@ -143,10 +146,21 @@
       for (let i = 0; i < 64; i++) { const nm = 'retro-tree-' + i; if (map.style.getImage(nm)) achados.push(nm); }
       if (!achados.length) return false;
       const extras = { 'extra-sibipiruna-0': desenhaSibipiruna(0), 'extra-sibipiruna-1': desenhaSibipiruna(1), 'extra-ipe-roxo': desenhaIpe('roxo'), 'extra-ipe-amarelo': desenhaIpe('amarelo'), 'extra-araucaria': desenhaAraucaria() };
-      nomes = achados.concat(Object.keys(extras)); rows = Math.ceil(nomes.length / COLS);
+      // arbustos (bush-wide/bush-small, 48x48): entram por último, ampliados 2x e encostados no pé da célula
+      const arbustos = ['bush-wide', 'bush-small'].filter((nm) => map.style.getImage(nm));
+      faltaArb = arbustos.length < 2;
+      nomes = achados.concat(Object.keys(extras), arbustos); rows = Math.ceil(nomes.length / COLS);
       const W = COLS * CW, px = new Uint8Array(W * rows * CH * 4);
       nomes.forEach((nm, i) => {
         const im = extras[nm] ? { data: extras[nm] } : map.style.getImage(nm), d = im.data, cx = (i % COLS) * CW, cy = Math.floor(i / COLS) * CH, w = Math.min(CW, d.width), h = Math.min(CH, d.height);
+        if (arbustos.includes(nm)) {
+          const e = Math.max(1, Math.floor(Math.min(CW / d.width, CH / d.height))), ox = cx + ((CW - d.width * e) >> 1), oy = cy + CH - d.height * e;
+          for (let y = 0; y < d.height * e; y++) for (let x = 0; x < d.width * e; x++) {
+            const a = (Math.floor(y / e) * d.width + Math.floor(x / e)) * 4, b = ((oy + y) * W + ox + x) * 4, al = d.data[a + 3] / 255;
+            px[b] = d.data[a] * al; px[b + 1] = d.data[a + 1] * al; px[b + 2] = d.data[a + 2] * al; px[b + 3] = d.data[a + 3];
+          }
+          return;
+        }
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
           const a = (y * d.width + x) * 4, b = ((cy + y) * W + cx + x) * 4, al = d.data[a + 3] / 255;
           // sombra pintada na base do sprite (elipse vertical): sai, agora a sombra é no chão
@@ -164,6 +178,99 @@
       return true;
     }
 
+    // espécie final de uma árvore (sibipiruna, ipês, araucária), estável pela posição. Devolve [índice no atlas, fator de altura]
+    function escolhe(idxOf, icon, lon, lat) {
+      let k = idxOf[icon]; if (k === undefined) return null;
+      // copas largas (retro-tree-1/3/8/10): parte vira sibipiruna, escolhida pela posição (estável)
+      if ((icon === 'retro-tree-1' || icon === 'retro-tree-8' || icon === 'retro-tree-10' || icon === 'retro-tree-3') && idxOf['extra-sibipiruna-0'] !== undefined) {
+        const hv = Math.abs(Math.sin(lon * 91823.7 + lat * 12379.3) * 43758.5453) % 1;
+        if (hv < 0.22) k = idxOf['extra-sibipiruna-' + (hv < 0.11 ? 0 : 1)];
+      }
+      // espécies locais: ~9% ipês (roxo e amarelo) e ~3% araucárias (mais altas), também pela posição
+      let alto = 1;
+      if (idxOf['extra-ipe-roxo'] !== undefined && k < idxOf['extra-sibipiruna-0']) {
+        const hw = Math.abs(Math.sin(lon * 37711.3 + lat * 91121.9) * 24634.6345) % 1;
+        if (hw < 0.05) k = idxOf['extra-ipe-roxo'];
+        else if (hw < 0.09) k = idxOf['extra-ipe-amarelo'];
+        else if (hw < 0.12) { k = idxOf['extra-araucaria']; alto = 1.45; }
+      }
+      return [k, alto];
+    }
+
+    /* ---- voo: árvores em volta do avião, sem depender da fonte "vegetation" (que só enche com zoom >= 14,2,
+       por isso as árvores sumiam acima de ~400 m). Células data/veg/*.gz em volta do ponto à frente do avião,
+       raio que cresce com a altitude; descompactadas e convertidas no worker de fundo (js/decod.js). ---- */
+    const vooCel = new Map();          // chave -> {inst: Float32Array (4 por árvore), n} | null (falhou) | 'carregando'
+    let vooChaves = '', vooUlt = 0, vooN = 0, vooAtivoAntes = false;
+    function vooLigado() { const V = window.__VOO__; return !!(V && V.ativo); }
+    function celulaVoo(k) {
+      if (vooCel.has(k)) return;
+      vooCel.set(k, 'carregando');
+      const url = new URL('data/veg/' + k + '.gz', location.href).href, D = window.__DECOD__;
+      const pronto = (r) => {
+        const idxOf = {}; nomes.forEach((nm, i) => { idxOf[nm] = i; });
+        const excl = criaExclusao(), tab = r.nomes.map((nm) => idxOf[nm]);
+        const inst = new Float32Array((r.dados.length / 5) * 4); let n = 0;
+        for (let i = 0; i < r.dados.length / 5; i++) {
+          const o = i * 5, lon = r.ll[i * 2], lat = r.ll[i * 2 + 1];
+          if (excl(lon, lat)) continue;
+          let k2, h;
+          if (r.dados[o + 4] > 0.5) { k2 = tab[r.dados[o + 3]]; if (k2 === undefined) continue; h = ALTURA_BUSH_M * r.dados[o + 2]; }
+          else { const ek = escolhe(idxOf, r.nomes[r.dados[o + 3]], lon, lat); if (!ek) continue; k2 = ek[0]; h = ALTURA_M * r.dados[o + 2] * ek[1]; }
+          const b = n * 4; inst[b] = r.dados[o]; inst[b + 1] = r.dados[o + 1]; inst[b + 2] = h; inst[b + 3] = k2; n++;
+        }
+        vooCel.set(k, { inst: inst.subarray(0, n * 4), n }); vooChaves = ''; map.triggerRepaint();
+      };
+      const p = D ? D.pede({ tipo: 'veg', url, ancora: ANCORA })
+        : fetch(url).then((x) => { if (!x.ok) throw Error(url); return new Response(x.body.pipeThrough(new DecompressionStream('gzip'))).json(); }).then(converteNaThread);
+      p.then(pronto, () => vooCel.set(k, null));
+    }
+    // sem worker: mesma conversão na thread principal
+    function converteNaThread(fs) {
+      const nm = [], ix = new Map(), dados = [], ll = [];
+      const o0 = window.maplibregl.MercatorCoordinate.fromLngLat(ANCORA, 0), u = o0.meterInMercatorCoordinateUnits();
+      for (const f of fs) {
+        const p = f.properties; if (!p || !f.geometry || (p.kind !== 'tree' && p.kind !== 'bush')) continue;
+        let k = ix.get(p.icon); if (k === undefined) { k = nm.length; nm.push(p.icon); ix.set(p.icon, k); }
+        const c = f.geometry.coordinates, m = window.maplibregl.MercatorCoordinate.fromLngLat(c, 0);
+        dados.push((m.x - o0.x) / u, (m.y - o0.y) / u, p.scale || 1, k, p.kind === 'bush' ? 1 : 0); ll.push(c[0], c[1]);
+      }
+      return { dados: new Float32Array(dados), ll: new Float64Array(ll), nomes: nm };
+    }
+    function vooAtualiza(agora) {
+      const V = window.__VOO__, s = V && V.estado && V.estado(); if (!s) return;
+      if (agora - vooUlt > 700) {
+        vooUlt = agora;
+        const alt = Math.max(0, s.alt || 0), raio = Math.min(VOO_RAIO_MAX, VOO_RAIO_MIN + alt * 5);
+        const adiante = Math.min(2000, 200 + alt * 2.5), h = (s.rumo || 0) * DEG;
+        const mx = 111320 * Math.cos(s.lat * DEG), MY = 110574;
+        const fx = s.lon + Math.sin(h) * adiante / mx, fy = s.lat + Math.cos(h) * adiante / MY;
+        const K = (typeof VEG_KEYS !== 'undefined') ? VEG_KEYS : null;   // índice das células (app-usuario.js)
+        const r = Math.ceil(raio / 1000) + 1, c0 = Math.floor(fx * 100), r0 = Math.floor(fy * 100), quer = [];
+        for (let i = c0 - r; i <= c0 + r; i++) for (let j = r0 - r; j <= r0 + r; j++) {
+          const k = i + ',' + j; if (K && !K.has(k)) continue;
+          const d = Math.hypot(((i + 0.5) / 100 - fx) * mx, ((j + 0.5) / 100 - fy) * MY);
+          if (d < raio + 750) quer.push([d, k]);
+        }
+        quer.sort((a, b) => a[0] - b[0]);
+        const ks = quer.slice(0, VOO_MAX_CEL).map((q) => q[1]);
+        ks.slice(0, 12).forEach(celulaVoo); ks.forEach(celulaVoo);   // as mais perto entram primeiro na fila
+        const prontas = ks.filter((k) => { const c = vooCel.get(k); return c && c !== 'carregando'; });
+        const chave = prontas.join('|');
+        if (chave !== vooChaves) {
+          vooChaves = chave;
+          let tot = 0; prontas.forEach((k) => { tot += vooCel.get(k).n; });
+          const buf = new Float32Array(tot * 4); let o = 0;
+          prontas.forEach((k) => { const c = vooCel.get(k); buf.set(c.inst, o); o += c.inst.length; });
+          if (!origem) origem = window.maplibregl.MercatorCoordinate.fromLngLat(ANCORA, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, bufI); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.DYNAMIC_DRAW);
+          vooN = tot; S.voo = { celulas: prontas.length, arvores: tot, raio: Math.round(raio) };
+        }
+        // memória: esquece células bem longe
+        if (vooCel.size > VOO_MAX_CEL * 2) for (const k of [...vooCel.keys()]) if (!ks.includes(k) && vooCel.get(k) !== 'carregando') vooCel.delete(k);
+      }
+    }
+
     function reconstroi(d) {
       const t0 = performance.now();
       const excl = criaExclusao();
@@ -174,22 +281,19 @@
       let n = 0;
       const MC = window.maplibregl.MercatorCoordinate;
       for (const f of fs) {
-        const p = f.properties; if (!p || p.kind !== 'tree' || !f.geometry) continue;
-        let k = idxOf[p.icon]; if (k === undefined) continue;
+        const p = f.properties; if (!p || !f.geometry) continue;
+        if (p.kind === 'bush') {
+          // arbusto: cartaz baixo com profundidade (antes era símbolo e aparecia por cima dos prédios)
+          const kb = idxOf[p.icon]; if (kb === undefined) continue;
+          const cb = f.geometry.coordinates; if (excl(cb[0], cb[1])) continue;
+          const mb = MC.fromLngLat([cb[0], cb[1]], 0), bb = n * 4;
+          tmp[bb] = (mb.x - origem.x) / u; tmp[bb + 1] = (mb.y - origem.y) / u; tmp[bb + 2] = ALTURA_BUSH_M * (p.scale || 1); tmp[bb + 3] = kb;
+          n++; continue;
+        }
+        if (p.kind !== 'tree') continue;
         const c = f.geometry.coordinates; if (excl(c[0], c[1])) continue;
-        // copas largas (retro-tree-1/8/10): parte vira sibipiruna, escolhida pela posição (estável)
-        if ((p.icon === 'retro-tree-1' || p.icon === 'retro-tree-8' || p.icon === 'retro-tree-10' || p.icon === 'retro-tree-3') && idxOf['extra-sibipiruna-0'] !== undefined) {
-          const hv = Math.abs(Math.sin(c[0] * 91823.7 + c[1] * 12379.3) * 43758.5453) % 1;
-          if (hv < 0.22) k = idxOf['extra-sibipiruna-' + (hv < 0.11 ? 0 : 1)];
-        }
-        // espécies locais: ~9% ipês (roxo e amarelo) e ~3% araucárias (mais altas), também pela posição
-        let alto = 1;
-        if (idxOf['extra-ipe-roxo'] !== undefined && k < idxOf['extra-sibipiruna-0']) {
-          const hw = Math.abs(Math.sin(c[0] * 37711.3 + c[1] * 91121.9) * 24634.6345) % 1;
-          if (hw < 0.05) k = idxOf['extra-ipe-roxo'];
-          else if (hw < 0.09) k = idxOf['extra-ipe-amarelo'];
-          else if (hw < 0.12) { k = idxOf['extra-araucaria']; alto = 1.45; }
-        }
+        const ek = escolhe(idxOf, p.icon, c[0], c[1]); if (!ek) continue;
+        const k = ek[0], alto = ek[1];
         const m = MC.fromLngLat([c[0], c[1]], 0), b = n * 4;
         tmp[b] = (m.x - origem.x) / u; tmp[b + 1] = (m.y - origem.y) / u; tmp[b + 2] = ALTURA_M * (p.scale || 1) * alto; tmp[b + 3] = k;
         n++;
@@ -222,15 +326,21 @@
         tex = gl.createTexture();
       },
       render(g, matrix) {
-        if (map.getLayoutProperty('veg-trees', 'visibility') === 'none') return;
+        const voo = vooLigado() && !semVoo;
+        if (voo !== vooAtivoAntes) { vooAtivoAntes = voo; dadosRef = null; vooChaves = ''; }
+        if (!voo && map.getLayoutProperty('veg-trees', 'visibility') === 'none') return;
         const v = map.getSource('vegetation'); const d = v && v._data;
-        if (!d || !d.features || !d.features.length) return;
+        if (!voo && (!d || !d.features || !d.features.length)) return;
         const agora = performance.now();
-        if (atlasN < 0 && agora - ultimaTentativa > 700) { ultimaTentativa = agora; if (montaAtlas()) dadosRef = null; }
+        if (atlasN < 0 && agora - ultimaTentativa > 700) { ultimaTentativa = agora; if (montaAtlas()) { dadosRef = null; vooCel.clear(); vooChaves = ''; } }
         if (atlasN < 0) { map.triggerRepaint(); return; }
+        // arbustos que carregaram depois do atlas: refaz uma vez
+        if (faltaArb && agora - ultimaTentativa > 2000) { ultimaTentativa = agora; if (['bush-wide', 'bush-small'].some((nm) => map.style.getImage(nm) && !nomes.includes(nm))) { if (montaAtlas()) { dadosRef = null; vooCel.clear(); vooChaves = ''; } } }
         atualizaFiltro();
-        if (d !== dadosRef) { dadosRef = d; reconstroi(d); }
+        if (voo) { vooAtualiza(agora); nInst = vooN; }
+        else if (d !== dadosRef) { dadosRef = d; reconstroi(d); }
         if (!nInst) return;
+        if (!origem) origem = window.maplibregl.MercatorCoordinate.fromLngLat(ANCORA, 0);
         const u = origem.meterInMercatorCoordinateUnits(), P = new Float32Array(16);
         for (let r = 0; r < 4; r++) { P[r] = matrix[r] * u; P[4 + r] = matrix[4 + r] * u; P[8 + r] = matrix[8 + r] * u; P[12 + r] = matrix[r] * origem.x + matrix[4 + r] * origem.y + matrix[12 + r]; }
         const b = map.getBearing() * DEG, n = window.__FOZ_NIGHT__, fase = n && typeof n.phase === 'number' ? Math.max(0, Math.min(1, n.phase)) : 0;
@@ -265,6 +375,8 @@
       map.addLayer(c, 'veg-trees');
       // a camada de símbolos deixa de ser desenhada (zoom fora do alcance: o worker nem monta os símbolos)
       map.setLayerZoomRange('veg-trees', 24, 24);
+      // arbustos também passam a ser cartazes com profundidade aqui (o símbolo ficava por cima dos prédios)
+      if (map.getLayer('veg-bushes')) map.setLayerZoomRange('veg-bushes', 24, 24);
       S.camada = c;
     } catch (e) { console.warn('arvores-3d', e); map = null; }
   }

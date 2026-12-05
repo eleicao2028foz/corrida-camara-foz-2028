@@ -482,7 +482,7 @@
 
     function iniciar() {
       if (E.ativo) return;
-      if (!camAdd) { arvores3d = camadaArvores(map, E); map.addLayer(arvores3d); map.addLayer(camada(map, E)); camAdd = true; }
+      if (!camAdd) { if (CFG.arvoresVoo !== false) { arvores3d = camadaArvores(map, E); map.addLayer(arvores3d); } map.addLayer(camada(map, E)); camAdd = true; }   // arvoresVoo:false = árvores do voo ficam com o arvores-3d.js
       else if (arvores3d) arvores3d.recarregar();
       guardado = { maxPitch: map.getMaxPitch(), maxZoom: map.getMaxZoom(), cam: { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() } };
       ['dragPan', 'scrollZoom', 'boxZoom', 'dragRotate', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'].forEach(h => map[h] && map[h].disable());

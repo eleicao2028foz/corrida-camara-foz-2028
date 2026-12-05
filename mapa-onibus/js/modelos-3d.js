@@ -379,7 +379,10 @@
   function loadCell(k) {
     if (cache.has(k) || !idx.set.has(k)) return Promise.resolve();
     if (pending.has(k)) return pending.get(k);
-    const p = gzBuf(BASE + 'celulas/' + k + '.bin.gz')
+    // com o worker de fundo (js/decod.js), a célula é baixada e descompactada lá e fica guardada lá
+    const D = window.__DECOD__;
+    const p = (D ? D.pede({ tipo: 'cel', k, url: new URL(BASE + 'celulas/' + k + '.bin.gz', location.href).href }).then((ok) => (ok ? true : null))
+                 : gzBuf(BASE + 'celulas/' + k + '.bin.gz'))
       .then((b) => { cache.set(k, b); }, (e) => { cache.set(k, null); console.warn(e); })
       .finally(() => pending.delete(k));
     pending.set(k, p);
@@ -437,12 +440,29 @@
       }
     } catch (e) { /* sem viadutos */ }
     pistaGrid = grid;
+    if (window.__DECOD__) window.__DECOD__.manda({ tipo: 'cfg', modelos: workerModelos(), pista: [...grid.keys()], pistaCell });
   }
+  function workerModelos() { return pack ? pack.meta.models.map((m) => ({ tl: m.tl ? 1 : 0, w: m.w, h: m.h, d: m.d, v0: m.v0, vn: m.vn })) : []; }
+  let workerPronto = false;
   function onPista(x, y) {
     if (!pistaGrid) return false;
     return pistaGrid.has(Math.floor(x / pistaCell) + ',' + Math.floor(y / pistaCell));
   }
 
+  let ultZ16 = '';
+  function chaveZ16(st) { return [...st].sort().join('|'); }
+  function tilesZ16() {
+    const out = new Set();
+    try {
+      const sc = map.style.sourceCaches.municipal;
+      for (const id of sc.getRenderableIds()) {
+        const t = sc._tiles[id].tileID;
+        if (t.overscaledZ < ZT || t.canonical.z !== 15) continue;
+        out.add(t.canonical.x + ',' + t.canonical.y);
+      }
+    } catch (e) { return null; }
+    return out;
+  }
   function wantedCells(raio) {
     const c = foco(), R = raio || R_CEL_M;
     const dLat = R / 111320, dLon = R / (111320 * Math.cos(c.lat * Math.PI / 180));
@@ -485,7 +505,28 @@
     const u = a.meterInMercatorCoordinateUnits();
     const cx = (c.x - a.x) / u, cy = -(c.y - a.y) / u;
     const models = pack.meta.models, nM = models.length;
+    const D = window.__DECOD__;
+    if (D) {
+      // montagem no worker: a thread principal só recebe o buffer pronto (menos engasgo no voo)
+      if (!workerPronto) { D.manda({ tipo: 'cfg', modelos: workerModelos(), pista: pistaGrid ? [...pistaGrid.keys()] : null, pistaCell }); workerPronto = true; }
+      const z16w = voo ? null : (tilesZ16() || new Set());
+      if (z16w) ultZ16 = chaveZ16(z16w);
+      const r = await D.pede({ tipo: 'monta', cx, cy, rCel: R_CEL_M, rDet: R_DET_M, maxDet: MAX_DET, keys: keys.filter((k) => cache.get(k)),
+        z16: z16w ? [...z16w] : null, ax: a.x, ay: a.y, a2: 32768 * u });
+      if (ver !== buildVer) return;
+      const list = r.list.map((g) => (g.box === 'caixa' ? { box: true, first: pack.geom.boxStart, count: pack.geom.nBox, inst0: g.inst0, instN: g.instN }
+        : g.box === 'casa' ? { box: true, first: pack.geom.casaStart, count: pack.geom.nCasa, inst0: g.inst0, instN: g.instN } : g));
+      layer.setInstances(r.inst, list);
+      S.celulas = keys.length; S.detalhados = r.det; S.caixas = r.far; S.ms = Math.round(performance.now() - t0); S.worker = true;
+      return;
+    }
     const per = Array.from({ length: nM + 1 }, () => []);
+    // Fora do voo, o bloco antigo some só nos tiles desenhados em zoom >= 16 (o filtro usa o zoom do tile).
+    // Longe, com a câmera inclinada, os tiles vêm em z12-15 e o bloco continua lá: desenhar a caixa do
+    // modelo por cima duplicava o prédio. Aqui só entra modelo/caixa onde o tile do lugar está em z >= 16.
+    const z16 = voo ? null : (tilesZ16() || new Set());
+    if (z16) ultZ16 = chaveZ16(z16);
+    const a2 = 32768 * u;   // metros locais -> índice de tile z15 (coordenada mercator * 2^15)
     const far = [];
     let total = 0;
     for (const k of keys) {
@@ -496,6 +537,7 @@
         if (onPista(x, y)) continue;
         const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
         if (d2 > R_CEL_M * R_CEL_M) continue;
+        if (z16 && !z16.has(Math.floor(a.x * 32768 + x * a2) + ',' + Math.floor(a.y * 32768 - y * a2))) continue;
         total++;
         const rec = [o, dv, d2];
         if (d2 < R_DET_M * R_DET_M) per[dv.getUint16(o + 16, true)].push(rec); else far.push(rec);
@@ -567,6 +609,8 @@
     } catch (e) { S.erro = 'sem índice'; console.warn('modelos-3d', e); return; }
     loadPistaMask(idx.anchor).catch((e) => console.warn('modelos-3d pista', e)).then(schedule);
     map.on('moveend', schedule);
+    // tiles z16 que terminaram de carregar depois do moveend: refaz só se o conjunto mudou
+    map.on('idle', () => { if (!vooAtivo() && map.getZoom() >= ZT - 0.6 && pack) { const z = tilesZ16(); if (z && chaveZ16(z) !== ultZ16) schedule(); } });
     setInterval(tickVoo, VOO_TICK_MS);
     schedule();
   }
