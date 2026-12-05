@@ -1,0 +1,45 @@
+nome,rede,endereco,lat,lon,classe,fonte,obs
+Super Muffato JK (Portinari),Muffato,"Av. Juscelino Kubitschek, 1565 - Centro",-25.53093,-54.58739,grande,OSM w32276478 + Google Maps,
+Super Muffato Boicy (Gourmet),Muffato,"Av. Paraná / R. 24 de Março, 386 - Boicy",-25.54655,-54.57784,grande,OSM w85578468 + Google Maps,
+Super Muffato Vila A,Muffato,"Av. Silvio Américo Sasdelli, 3004 - Vila A",-25.49431,-54.55371,grande,OSM w680654838 + Google Maps,
+Super Muffato República Argentina (Morumbi),Muffato,"Av. República Argentina, 5200 - Pq. Morumbi",-25.53699,-54.54305,grande,OSM n1474185889 + Google Maps,
+Super Muffato Shopping Cataratas (JL),Muffato,"Av. Costa e Silva, 185 - dentro do Shopping JL Cataratas",-25.53298,-54.57519,shopping,OSM n4589402300 + Google Maps,fica dentro do shopping: so placa/totem e marquise
+Muffato Max Atacadista Missões,Max Atacadista,"R. das Missões, 2550 - Vila Portes",-25.50861,-54.58837,grande,OSM n11367079581 + Google Maps,
+Max Atacadista BR-277,Max Atacadista,"Av. Getúlio Vargas, 672 - Pq. Presidente",-25.51203,-54.55227,grande,OSM n6545909990 + Google Maps,
+Max Atacadista JK,Max Atacadista,"Av. Juscelino Kubitschek, 2404",-25.52187,-54.58459,grande,OSM w32276762 (antigo Maxxi) + Google Maps,
+Max Atacadista Porto Meira,Max Atacadista,"Av. Safira, 1050 - Porto Meira",-25.57000,-54.57173,grande,OSM n13175207109 + Google Maps,
+Superdia Atacado Costa e Silva,Superdia,"Av. Costa e Silva, s/n - Polo Centro (em frente ao JL Cataratas)",-25.53313,-54.57339,grande,Google Maps + SuperHiper 06/2024,
+Superdia Atacado Porto Meira,Superdia,"R. das Rosas, 41 - Jd. das Flores",-25.57911,-54.58197,grande,OSM n7128221990 + Google Maps + SuperHiper 08/2025,antigo Ítalo Porto Meira
+Ítalo Supermercados Centro,Ítalo,"R. Edmundo de Barros, 303 - Centro",-25.54444,-54.58320,grande,OSM w297664767 + site superitalo,
+Ítalo Supermercados República,Ítalo,"Av. República Argentina, 3496 - Panorama",-25.53608,-54.55826,grande,OSM w682172247 + Google Maps,
+Ítalo Supermercados Jd. Petrópolis,Ítalo,"R. Fortaleza, 955 - Jd. das Laranjeiras",-25.48676,-54.58154,grande,OSM n7903397785 + Google Maps,
+Supermercado Consalter,Consalter,"Av. Felipe Wandscheer, 4803 - Jd. Copacabana",-25.54922,-54.54059,grande,OSM n13189097904 + Google Maps,
+Atacadão,Atacadão,"R. Nelson da Cunha Júnior, 350 - Vila Pérola",-25.51128,-54.57763,grande,site atacadao.com.br + OSM n5208825509,
+Assaí Atacadista,Assaí,"Av. Paraná, 4195 - Monjolo",-25.51074,-54.57509,grande,site assai.com.br + OSM w306042045,
+Portí Atacadista,Portí,"Av. República Argentina, 4930 - Jd. Tarobá",-25.536303,-54.545582,grande,site portiatacadista + Google Maps,antigo Maxxi Atacado
+Destro Macroatacado,Destro,"R. José do Patrocínio, 532 - Vila Portes",-25.514878,-54.589449,medio,Google Maps + site destromacro,atacado distribuidor
+Amigão Supermercados,Amigão,"R. Água Marinha, 1259 - Porto Meira",-25.57148,-54.57836,medio,OSM w557809292 + site amigao,
+JD Supermercado,JD,"Av. Getúlio Vargas, 223",-25.51454,-54.55684,medio,OSM n5860978386 + Google Maps,
+Líder Supermercado,Líder,"Av. Silvio Américo Sasdelli, 1943",-25.49427,-54.56445,medio,OSM n7040920991 + Google Maps,
+Kasi Supermercado Belo Horizonte,Kasi,"R. Belo Horizonte, 703",-25.48890,-54.57843,medio,OSM w613047478,
+Supermercado Kasi Guaraqueçaba,Kasi,"R. Guaraqueçaba, 409-471",-25.47666,-54.57937,medio,OSM w615012479 + Google Maps,
+Mercado Michelon,Michelon,"R. Flor de Palha, 870 - Vila Adriana",-25.56449,-54.56882,pequeno,OSM n13897622001 + guia.foz,
+Ney Supermercado,Ney,"Av. Maceió, 2133",-25.48409,-54.56158,pequeno,OSM n11301160638,
+Mercado Luna II,independente,,-25.500782,-54.556778,pequeno,OSM n5514586821,só OSM; endereço não conferido no Google
+Supermercado Vip,independente,,-25.484562,-54.566292,pequeno,OSM n5818168947,só OSM; endereço não conferido no Google
+Coringão Supermercado,independente,,-25.524677,-54.53566,pequeno,OSM n5862229285,só OSM; endereço não conferido no Google
+Super Oliveira,independente,,-25.521332,-54.534151,pequeno,OSM n5863892085,só OSM; endereço não conferido no Google
+Mercado Estrela,independente,,-25.54337,-54.554629,pequeno,OSM n7249410885,só OSM; endereço não conferido no Google
+Mercado Luna,independente,,-25.490536,-54.571205,pequeno,OSM n7569648585,só OSM; endereço não conferido no Google
+Supermercado Econômico,independente,Avenida Alemanha,-25.51721,-54.530758,pequeno,OSM n7907643886,só OSM; endereço não conferido no Google
+Mini Mercado Félix,independente,,-25.54876,-54.580602,pequeno,OSM n8065483685,só OSM; endereço não conferido no Google
+Supermercado Santorini,independente,,-25.55667,-54.573635,pequeno,OSM n10555471409,só OSM; endereço não conferido no Google
+Supermercado Polaco,independente,,-25.497337,-54.536671,pequeno,OSM n14090983328,só OSM; endereço não conferido no Google
+Supermercado Santa Inês,independente,,-25.493234,-54.54499,pequeno,OSM w549173205,só OSM; endereço não conferido no Google
+Supermercado Nandi,independente,,-25.481772,-54.50836,pequeno,OSM w615649973,só OSM; endereço não conferido no Google
+Supermercado Bettu,independente,,-25.582643,-54.539296,pequeno,OSM n4222699339,só OSM; endereço não conferido no Google
+Mercado Falls Mix,independente,,-25.537114,-54.586398,pequeno,OSM n10897841745,só OSM; endereço não conferido no Google
+Mercado São Marcos,independente,,-25.46659,-54.595941,pequeno,OSM n6935118586,só OSM; endereço não conferido no Google
+Supermercado Maravilha,independente,Rua Ângela Aparecida Andrade,-25.469011,-54.587071,pequeno,OSM n7084790186,só OSM; endereço não conferido no Google
+Supermercado Rocha,independente,Rua Madalena Sotelo,-25.471511,-54.584989,pequeno,OSM n7084790285,só OSM; endereço não conferido no Google
+Foz Food Comércio de Alimentos,independente,,-25.513687,-54.586438,pequeno,OSM n5644651625,só OSM; endereço não conferido no Google
