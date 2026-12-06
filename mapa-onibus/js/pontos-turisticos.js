@@ -2,7 +2,7 @@
    Clicou: o mapa (ou o avião) vai na hora, sem animação (map.jumpTo, sem flyTo).
    Itaipu, Cataratas e o aeroporto reaproveitam o enquadramento já ajustado em
    data/marcos/marcos.json. Marco, Mesquita, Templo e Parque das Aves vêm de
-   js/marcos-foz.js. A Ponte da Amizade entra pelo centro do vão sobre o rio.
+   js/marcos-foz.js. As pontes e a roda-gigante vêm de js/pontes-3d.js.
    Para desligar: ?pontos=0 na URL. */
 (function () {
   'use strict';
@@ -33,8 +33,8 @@
       sub: 'Tríplice fronteira',
       icon: '🇧🇷',
       ll: [-54.5902488, -25.5901531],
-      camera: { center: [-54.5897, -25.5892], zoom: 17.2, pitch: 62, bearing: 200 },
-      voo: { dist: 420, alt: 160 }
+      camera: { center: [-54.5897, -25.5892], zoom: 16.2, pitch: 62, bearing: 200 },
+      voo: { dist: 900, alt: 320 }
     },
     {
       id: 'parque-aves',
@@ -44,15 +44,6 @@
       ll: [-54.483812, -25.614646],
       camera: { center: [-54.4846, -25.6154], zoom: 17.0, pitch: 58, bearing: -30 },
       voo: { dist: 450, alt: 160 }
-    },
-    {
-      id: 'ponte-amizade',
-      nome: 'Ponte da Amizade',
-      sub: 'Brasil e Paraguai',
-      icon: '🌉',
-      ll: [-54.5968, -25.50945],
-      camera: { center: [-54.5944, -25.5119], zoom: 15.7, pitch: 60, bearing: -38 },
-      voo: { dist: 650, alt: 200 }
     },
     {
       id: 'mesquita',
@@ -82,6 +73,20 @@
       voo: { dist: 850, alt: 200 }
     }
   ];
+
+  /* Pontes e roda-gigante: vêm de js/pontes-3d.js (carregado antes deste arquivo), que guarda as coordenadas
+     de cada uma em window.__PONTES_FOZ__.pontos. A Ponte da Amizade fica em [-54.60083, -25.50947].
+     Sem as pontes (?pontes=0), esses itens não entram na lista. */
+  (function () {
+    const P = (window.__PONTES_FOZ__ && window.__PONTES_FOZ__.pontos) || [];
+    const ordem = ['ponte-amizade', 'ponte-integracao', 'roda-gigante'];
+    ordem.forEach(function (id) {
+      const p = P.find(function (x) { return x.id === id; });
+      if (!p) return;
+      const i = PONTOS.findIndex(function (x) { return x.id === id; });
+      if (i >= 0) PONTOS[i] = p; else PONTOS.splice(PONTOS.findIndex(function (x) { return x.id === 'mesquita'; }), 0, p);
+    });
+  })();
 
   const ICON =
     '<svg viewBox="0 0 32 32" aria-hidden="true">' +

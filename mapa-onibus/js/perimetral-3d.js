@@ -264,6 +264,9 @@
     if (!o || map.getLayer(newId)) return;
     const spec = JSON.parse(JSON.stringify(o));
     spec.id = newId; spec.source = 'perimetral-vias'; delete spec['source-layer']; spec.filter = filter;
+    // vias "sob" o vão são trechos recortados: com ponta redonda o casing desenhava uma "pílula" creme por cima do asfalto
+    // vizinho (corte no meio da pista). Ponta reta emenda o trecho no asfalto original sem sobra.
+    if (/-sob$/.test(newId) && spec.layout) spec.layout['line-cap'] = 'butt';
     map.addLayer(spec, before && map.getLayer(before) ? before : undefined);
     clones.push([origId, newId, spec.type]);
   }
@@ -283,10 +286,7 @@
     map.addLayer({ id: 'perimetral-mascara', type: 'line', source: 'perimetral-vias', filter: ['==', ['get', 'k'], 'mascara'],
       layout: { 'line-cap': 'butt', 'line-join': 'round' },
       paint: { 'line-color': GRASS_DAY, 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, ['/', ['*', ['get', 'w'], PX20], 64], 20, ['*', ['get', 'w'], PX20], 22, ['*', ['get', 'w'], PX20 * 4]] } }, 'dam-reference');
-    present.forEach((cls) => {
-      const f = ['all', ks, ['==', ['get', 'cls'], cls]];
-      cloneLayer('road-casing-' + cls, 'road-casing-' + cls + '-sob', f, 'dam-reference');
-    });
+    // (sem casing "sob": o contorno creme dos trechos recortados cruzava as pistas vizinhas em faixas/pílulas)
     present.forEach((cls) => {
       const f = ['all', ks, ['==', ['get', 'cls'], cls]];
       cloneLayer('road-asphalt-' + cls, 'road-asphalt-' + cls + '-sob', f, 'dam-reference');
