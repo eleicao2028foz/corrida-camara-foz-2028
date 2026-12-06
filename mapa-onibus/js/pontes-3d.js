@@ -91,7 +91,7 @@
 
   /* ---------- cores ---------- */
   const C = {
-    concreto: hex('#d9d4c7'), concretoSombra: hex('#bdb7a8'), arco: hex('#cfc9ba'), asfalto: hex('#3b3e44'), calcada: hex('#cfcabd'),
+    concreto: hex('#d9d4c7'), concretoSombra: hex('#bdb7a8'), arco: hex('#8f8676'), arcoSombra: hex('#6f675b'), asfalto: hex('#3b3e44'), calcada: hex('#cfcabd'),
     mureta: hex('#efeeea'), faixa: hex('#e9c94a'), poste: hex('#6c7078'), lampada: hex('#ffe9b0'),
     torre: hex('#e6e3da'), torreSombra: hex('#c9c5ba'), estai: hex('#f4efe0'), vermelho: hex('#ff2a1a'), aco: hex('#aeb3ba')
   };
@@ -113,24 +113,24 @@
       k.fita(ss, sg > 0 ? 5.2 : -W / 2 + 0.6, sg > 0 ? W / 2 - 0.6 : -5.2, zt.map((z) => z + 0.3), zt, C.calcada, 0, C.calcada);
       k.fita(ss, sg > 0 ? W / 2 - 0.6 : -W / 2, sg > 0 ? W / 2 : -W / 2 + 0.6, zt.map((z) => z + 1.25), zt, C.mureta, 0, C.mureta);
     }
-    // arco: duas nervuras (parábola) de concreto, mais grossas nos pés
-    const rise = H - esp, T = [-4.6, 4.6], n = 28, as = [], aTop = [], aBot = [];
+    // arco: um só caixão de concreto (parábola), mais escuro e mais grosso que o tabuleiro, para o perfil aparecer de lado
+    const rise = H - esp, n = 32, as = [], aTop = [], aBot = [];
     for (let i = 0; i <= n; i++) {
-      const u = i / n, s = a0 + (a1 - a0) * u, par = 1 - Math.pow(2 * u - 1, 2), z = 5 + (rise - 5) * par, th = 1.7 + 2.5 * (1 - par);
-      as.push(s); aBot.push(z); aTop.push(Math.min(z + th, H - esp + 0.05));
+      const u = i / n, s = a0 + (a1 - a0) * u, par = 1 - Math.pow(2 * u - 1, 2);
+      const z = 0.4 + (rise - 0.4) * par, th = 2.6 + 5.5 * (1 - par);   // ~8 m nos pés, ~2,6 m no meio (encosta no tabuleiro)
+      as.push(s); aBot.push(z); aTop.push(Math.min(z + th, H - esp + 0.02));
     }
-    for (const t of T) k.fita(as, t - 1.6, t + 1.6, aTop, aBot, C.arco, 2, C.arco);
-    // pilares sobre o arco (a cada ~20 m) e contraventos entre as nervuras
-    const zArco = (s) => { const u = (s - a0) / (a1 - a0), par = 1 - Math.pow(2 * u - 1, 2), z = 5 + (rise - 5) * par, th = 1.7 + 2.5 * (1 - par); return Math.min(z + th, H - esp); };
+    k.fita(as, -5.6, 5.6, aTop, aBot, C.arco, 2, C.arcoSombra);            // intradorso escuro, visível de baixo e de lado
+    // pilares entre o arco e o tabuleiro + uma trava transversal a cada dois
+    const zArco = (s) => { const u = (s - a0) / (a1 - a0), par = 1 - Math.pow(2 * u - 1, 2), z = 0.4 + (rise - 0.4) * par, th = 2.6 + 5.5 * (1 - par); return Math.min(z + th, H - esp); };
     const passo = (a1 - a0) / 14;
     for (let i = 1; i < 14; i++) {
-      const s = a0 + passo * i, zb0 = zArco(s) - 0.2, zTop = H - esp + 0.1;
-      if (zTop - zb0 < 1.5) continue;
-      for (const t of T) k.caixa(s - 1.0, s + 1.0, t - 1.0, t + 1.0, zb0, zTop, C.concreto, 2);
-      if (i % 2 === 0) k.caixa(s - 0.7, s + 0.7, T[0] + 1.0, T[1] - 1.0, zb0 + (zTop - zb0) * 0.35, zb0 + (zTop - zb0) * 0.35 + 1.2, C.concretoSombra, 2);
+      const s = a0 + passo * i, zb0 = zArco(s) - 0.15, zTop = H - esp + 0.1;
+      if (zTop - zb0 < 1.2) continue;
+      for (const t of [-3.6, 3.6]) k.caixa(s - 0.9, s + 0.9, t - 0.9, t + 0.9, zb0, zTop, C.arcoSombra, 2);
     }
-    // encontros de concreto nos pés do arco
-    for (const s of [a0, a1]) { const sg = s === a0 ? -1 : 1; k.caixa(s + sg * 0 - 7, s + 7, -W / 2 - 0.5, W / 2 + 0.5, 0, 13, C.concretoSombra, 2, C.concreto); }
+    // encontros baixos nos pés (não tampam o arranque do arco)
+    for (const s of [a0, a1]) k.caixa(s - 5, s + 5, -W / 2 - 0.4, W / 2 + 0.4, 0, 4.5, C.arcoSombra, 2, C.arco);
     // pilares da rampa (lado brasileiro) e do trecho final (lado paraguaio)
     const pilar = (s) => { const z = zD(s) - esp; if (z < 3) return; for (const t of [-4.2, 4.2]) k.caixa(s - 1.1, s + 1.1, t - 1.1, t + 1.1, 0, z, C.concreto, 2); k.caixa(s - 1.0, s + 1.0, -5.6, 5.6, z - 1.3, z, C.concretoSombra, 2); };
     for (let s = 36; s < a0 - 10; s += 30) pilar(s);
@@ -383,10 +383,44 @@
     if (st && typeof st.altura === 'function') { if (st.__pontes) return; const o = st.altura; st.altura = function (lng, lat, h) { const a = o.call(st, lng, lat, h), b = PISTAS.length ? alturaPontes(lng, lat, h) : 0; return a > b ? a : b; }; st.__pontes = true; return; }
     if (tent < 100) setTimeout(() => ganchoAltura(tent + 1), 300);
   }
+  /* Esconde a faixa 2D de trânsito (glow, hatch, linha) no vão das pontes: ela é desenhada no chão/água e atravessa o rio por baixo do tabuleiro.
+     Não mexe no transito.json. Combina o filtro com o que o transito.js já usa e reaplica se ele chamar setFilter de novo. */
+  const TRAF_IDS = ['foz-transito-glow-pesado', 'foz-transito-glow-medio', 'foz-transito-linha', 'foz-transito-flow-pesado', 'foz-transito-flow-medio', 'foz-transito-hl'];
+  const TRAF_FORA = ['!', ['any',
+    ['==', ['get', 'id'], 'g-pesado-ponte-da-amizade'],
+    ['in', ['get', 'rua'], ['literal', ['Ponte da Amizade', 'Ponte da Integração', 'Ponte da Integração Brasil-Paraguai', 'Puente de la Amistad', 'Puente de la Integración']]]
+  ]];
+  function comFora(f) {
+    if (!f) return TRAF_FORA;
+    const t = JSON.stringify(f);
+    if (t.indexOf('g-pesado-ponte-da-amizade') >= 0 || t.indexOf('Ponte da Amizade') >= 0) return f;
+    return ['all', f, TRAF_FORA];
+  }
+  function mascararTransito() {
+    if (!map) return;
+    if (!map.__pontesFiltro) {
+      const origF = map.setFilter.bind(map), origA = map.addLayer.bind(map);
+      map.setFilter = function (id, filter) {
+        if (TRAF_IDS.indexOf(id) >= 0) filter = comFora(filter);
+        return origF(id, filter);
+      };
+      map.addLayer = function (layer, before) {
+        if (layer && layer.id && TRAF_IDS.indexOf(layer.id) >= 0) layer.filter = comFora(layer.filter);
+        return origA(layer, before);
+      };
+      map.__pontesFiltro = true;
+    }
+    for (const id of TRAF_IDS) if (map.getLayer(id)) map.setFilter(id, map.getFilter(id));
+  }
+  function esperaTransito(tent) {
+    mascararTransito();
+    if (TRAF_IDS.some((id) => map.getLayer(id))) return;
+    if (tent < 80) setTimeout(() => esperaTransito(tent + 1), 250);
+  }
   function boot() {
     const s = window.__FOZ_CITY_SIM__;
     if (!(s && s.ready && s.map && window.maplibregl)) { setTimeout(boot, 300); return; }
-    map = s.map; ganchoAltura(0);
+    map = s.map; ganchoAltura(0); esperaTransito(0);
     try {
       const L = map.getStyle().layers, sym = L.find((l) => l.type === 'symbol');
       map.addLayer(camada(), map.getLayer('marcos-foz') ? 'marcos-foz' : (map.getLayer('arvores-3d') ? 'arvores-3d' : (sym ? sym.id : undefined)));
