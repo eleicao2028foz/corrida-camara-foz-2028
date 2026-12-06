@@ -300,6 +300,26 @@
     for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, p = polar(EX, EY, 20.0, a), q = polar(EX, EY, 20.0, a + TAU / 18); barra([p[0], p[1], 7.5], [q[0], q[1], 7.5], 0.1, K.madeira); }
     for (let t = 0; t < 3; t++) setor(EX + 10, EY + 28, 8 + t * 2.2, 10.2 + t * 2.2, 0.15, Math.PI - 0.15, 14, 0, 0.5 + t * 0.5, K.concreto, K.concretoC);   // arquibancada em arco (lado norte)
     for (let i = 0; i < 14; i++) { const a = 0.4 + i / 13 * (Math.PI - 0.8), p = polar(EX, EY, 19.3, a); cilE(p[0], p[1], 6.5, 0.1, 0.1, 0.35, 4, K.lamp, K.lamp, 1.4); }
+    /* Amplia o complexo inteiro (mesma aparência, só o tamanho), para o Marco se destacar de longe e do avião.
+       Fatores: obelisco+fonte 3,0x no plano e 3,3x na altura; praça, fachada, portal e palco 2,3x / 2,7x;
+       Mirante da Paz 2,0x / 2,6x; Espaço das Américas 2,2x no próprio centro / 2,6x na altura, deslocado 14 m a leste
+       e 4 m ao norte para não invadir o rio. */
+    const SXY_OBE = 3.0, SZ_OBE = 3.3, SXY_MAIN = 2.3, SZ_MAIN = 2.7, SXY_PAZ = 2.0, SZ_PAZ = 2.6, SXY_ESP = 2.2, SZ_ESP = 2.6;
+    const vv = g.v;
+    for (let i = 0; i < vv.length; i += 10) {
+      let x = vv[i], y = vv[i + 1], z = vv[i + 2];
+      const noElevador = Math.hypot(x + 25, y + 66) <= 6, noPaz = Math.hypot(x + 32, y + 58) <= 14;
+      if (!noElevador && !noPaz && (y < -70 || Math.hypot(x - (EX + 10), y - (EY + 28)) <= 16)) {  // Espaço das Américas (tambor, telhado, arquibancada)
+        x = EX + (x - EX) * SXY_ESP + 14; y = EY + (y - EY) * SXY_ESP + 4; z *= SZ_ESP;
+      } else if (y < -26 && x < 10) {                           // Mirante da Paz, rampa e elevador
+        x = -28 + (x + 28) * SXY_PAZ + 6; y = -52 + (y + 52) * SXY_PAZ + 4; z *= SZ_PAZ;
+      } else if (Math.hypot(x, y) <= 15) {                      // fonte e obelisco (o destaque)
+        x *= SXY_OBE; y *= SXY_OBE; z *= SZ_OBE;
+      } else {                                                  // praça, vila, portal, palco, mirante da borda
+        x *= SXY_MAIN; y *= SXY_MAIN; z *= SZ_MAIN;
+      }
+      vv[i] = x; vv[i + 1] = y; vv[i + 2] = z;
+    }
     return g;
   }
   function mesquita() {
