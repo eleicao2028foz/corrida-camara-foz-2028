@@ -40,7 +40,21 @@
     '\n#aviao-carregando.sai{opacity:0;pointer-events:none}#aviao-carregando b{display:block;font:600 30px/1 Oswald,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#b5561b}' +
     '\n#aviao-carregando span{display:block;margin:10px 0 16px;font-weight:600;font-size:14px;color:#5a646c}#aviao-carregando i{display:block;width:240px;height:8px;border-radius:4px;background:rgba(255,255,255,.7);overflow:hidden;margin:0 auto;position:relative}' +
     '\n#aviao-carregando i:after{content:"";position:absolute;left:0;top:0;height:100%;width:30%;border-radius:4px;background:#c8702e;animation:aviao-anda 1.2s ease-in-out infinite}@keyframes aviao-anda{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}' +
-    '\nbody.voo-ativo .maplibregl-ctrl{display:none !important}';
+    '\nbody.voo-ativo .maplibregl-ctrl{display:none !important}' +
+    '\n#voo-ui .voo-botoes{flex-wrap:wrap;justify-content:flex-end}' +
+    '\n#voo-ui .voo-botoes button[data-a="pontos"]{background:#1f3d5c;color:#fff}' +
+    '\n#voo-ui .voo-botoes button[data-a="pontos"][aria-pressed="true"]{background:#c8702e}' +
+    '\n#voo-pontos{display:none;position:absolute;z-index:4;right:14px;top:62px;width:min(320px,calc(100vw - 28px));max-height:min(60vh,420px);overflow:auto;pointer-events:auto;' +
+    'background:rgba(20,26,34,.94);color:#e6edf3;border-radius:16px;padding:10px 10px 8px;box-shadow:0 8px 24px rgba(0,0,0,.4)}' +
+    '\n#voo-pontos.on{display:block}' +
+    '\n#voo-pontos h2{margin:0 0 8px;font:800 15px system-ui,sans-serif}' +
+    '\n#voo-pontos button.voo-pt{display:grid;grid-template-columns:26px 1fr;gap:0 8px;width:100%;text-align:left;border:0;cursor:pointer;' +
+    'background:transparent;color:inherit;font:inherit;padding:9px 8px;border-radius:10px}' +
+    '\n#voo-pontos button.voo-pt:hover,#voo-pontos button.voo-pt:focus-visible{background:rgba(255,255,255,.1);outline:none}' +
+    '\n#voo-pontos .voo-pt b{display:block;font:700 13px/1.25 system-ui,sans-serif}' +
+    '\n#voo-pontos .voo-pt i{display:block;font-style:normal;font-size:11px;color:#9fb3c8;margin-top:1px}' +
+    '\n#voo-pontos .voo-pt-ico{font-size:16px;line-height:1.4}' +
+    '\n@media (pointer:coarse),(max-width:900px){#voo-pontos{top:114px;right:8px;left:auto}}';
   (document.head || document.documentElement).appendChild(estilo);
 
   /* ---------- tela de carregamento ---------- */
@@ -321,7 +335,8 @@
     d.innerHTML =
       '<div class="voo-hud"><div><span>Velocidade</span><b id="voo-vel">0</b><i>km/h</i></div><div><span>Altitude</span><b id="voo-alt">0</b><i>m</i></div><div><span>Motor</span><b id="voo-mot">0</b><i>%</i></div><div class="voo-bus"><span>Rumo</span><b id="voo-rumo">N</b></div></div>' +
       '<div class="voo-msg" id="voo-msg"></div>' +
-      '<div class="voo-botoes"><button type="button" data-a="camera">🎥 Câmera</button><button type="button" data-a="recomecar">↺ Recomeçar</button><button type="button" data-a="sair">✕ Sair</button></div>' +
+      '<div class="voo-botoes"><button type="button" data-a="pontos" aria-pressed="false">📍 Pontos</button><button type="button" data-a="camera">🎥 Câmera</button><button type="button" data-a="recomecar">↺ Recomeçar</button><button type="button" data-a="sair">✕ Sair</button></div>' +
+      '<div class="voo-pontos" id="voo-pontos" hidden></div>' +
       '<div class="voo-ajuda" id="voo-ajuda"><b>Setas</b> pilotam (↑ sobe · ↓ desce · ← → curva) · <b>W / S</b> acelera e reduz · <b>C</b> câmera · <b>R</b> recomeça · <b>Esc</b> sai · <span style="opacity:.6">v. 04/12 14h50</span></div>' +
       '<div class="voo-cabine" id="voo-cabine"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" class="moldura"><path d="M0 0 L120 0 L60 1000 L0 1000Z M1000 0 L880 0 L940 1000 L1000 1000Z" fill="#23272d"/><path d="M0 0 H1000 V22 C700 46 300 46 0 22Z" fill="#23272d"/></svg>' +
       '<div class="painel"><svg viewBox="0 0 120 120" class="ins"><circle cx="60" cy="60" r="56" fill="#111" stroke="#555" stroke-width="3"/><text x="60" y="92" fill="#ccc" font-size="11" text-anchor="middle">km/h</text><g id="voo-pv"><line x1="60" y1="60" x2="60" y2="14" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="#ddd"/></svg>' +
@@ -480,6 +495,51 @@
     ui.querySelector('[data-a="recomecar"]').addEventListener('click', zerar);
     ui.querySelector('[data-a="sair"]').addEventListener('click', () => parar());
 
+    const menuPts = ui.querySelector('#voo-pontos');
+    const btnPts = ui.querySelector('[data-a="pontos"]');
+    function fechaMenuPts() {
+      menuPts.classList.remove('on'); menuPts.hidden = true;
+      btnPts.setAttribute('aria-pressed', 'false');
+    }
+    function montaMenuPts() {
+      const L = (root.__PONTOS_TURISTICOS__ && root.__PONTOS_TURISTICOS__.lista) || [];
+      menuPts.innerHTML = '<h2>Pontos turísticos</h2>';
+      L.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'voo-pt'; b.dataset.id = p.id;
+        b.innerHTML = '<span class="voo-pt-ico" aria-hidden="true">' + p.icon + '</span><span><b>' + p.nome + '</b><i>' + p.sub + '</i></span>';
+        b.addEventListener('click', () => { teleportar(p.id); fechaMenuPts(); });
+        menuPts.appendChild(b);
+      });
+    }
+    montaMenuPts();
+    btnPts.addEventListener('click', () => {
+      const abre = menuPts.hidden || !menuPts.classList.contains('on');
+      if (abre) { menuPts.hidden = false; menuPts.classList.add('on'); btnPts.setAttribute('aria-pressed', 'true'); }
+      else fechaMenuPts();
+    });
+
+    function teleportar(id) {
+      const P = root.__PONTOS_TURISTICOS__;
+      const p = P && P.ponto ? P.ponto(id) : null;
+      if (!p || !E.ativo) return false;
+      const rumo = ((p.voo && p.voo.rumo != null ? p.voo.rumo : p.camera.bearing) + 360) % 360;
+      const dist = (p.voo && p.voo.dist) || 500;
+      const alt = (p.voo && p.voo.alt) || 180;
+      const h = rumo * DEG;
+      const motor = 0.8, vel = Math.sqrt(motor * 22.5 / 0.00193);
+      E.estado = {
+        lon: p.ll[0] - Math.sin(h) * dist / mx(p.ll[1]),
+        lat: p.ll[1] - Math.cos(h) * dist / MY,
+        alt, rumo, arfagem: 0, rolagem: 0, vel, motor,
+        noChao: false, batido: false, helice: 0, camRumo: rumo
+      };
+      msg('Em voo rumo a ' + p.nome + '.', 3500);
+      fechaMenuPts();
+      camera(1); painel(); map.triggerRepaint();
+      return true;
+    }
+
     function iniciar() {
       if (E.ativo) return;
       if (!camAdd) { if (CFG.arvoresVoo !== false) { arvores3d = camadaArvores(map, E); map.addLayer(arvores3d); } map.addLayer(camada(map, E)); camAdd = true; }   // arvoresVoo:false = árvores do voo ficam com o arvores-3d.js
@@ -508,6 +568,7 @@
     }
     function parar() {
       if (!E.ativo) return;
+      fechaMenuPts();
       E.ativo = false; cancelAnimationFrame(raf);
       window.removeEventListener('keydown', teclaDown, true); window.removeEventListener('keyup', teclaUp, true);
       Object.keys(teclas).forEach(k => { teclas[k] = false; });
@@ -521,7 +582,7 @@
       map.triggerRepaint();
       if (opcoes.aoMudar) opcoes.aoMudar(false);
     }
-    return { iniciar, parar, get ativo() { return E.ativo; }, estado: () => E.estado, teclas };
+    return { iniciar, parar, teleportar, get ativo() { return E.ativo; }, estado: () => E.estado, teclas };
   }
 
   root.FozVoo = { criar };
