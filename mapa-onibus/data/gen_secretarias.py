@@ -138,11 +138,20 @@ def achar(it):
             s = len(a & b) / len(a | b)
             if s > bs: bs, best = s, o
     return (best, bs) if bs >= 0.5 else (None, bs)
+# Coordenadas verificadas (CNES/INEP publicadas em diretórios, conferidas contra a geometria das ruas do OSM):
+# têm prioridade sobre o geocodificador, mas nunca sobre um ponto casado direto no OSM.
+VERIF = {}
+if os.path.exists(D + 'fontes/coords_verificadas.csv'):
+    for l in csv.DictReader(open(D + 'fontes/coords_verificadas.csv', encoding='utf-8'), delimiter='|'):
+        VERIF[l['nome']] = l
 itens.sort(key=lambda i: i['nome'])
 for it in itens:
     o, s = achar(it)
     if o:
         usados.add(o['id']); lon, lat, prec, orig = round(o['lon'], 5), round(o['lat'], 5), 'osm', 'OSM ' + o['id']
+    elif it['nome'] in VERIF:
+        v = VERIF[it['nome']]
+        lon, lat, prec, orig = round(float(v['lon']), 5), round(float(v['lat']), 5), v['prec'], 'Verificada: ' + v['fonte'] + ' [' + v['validacao'] + ']'
     else:
         g = geocodar(it['rua'][0], it['rua'][1], it['bairro'], it['nome'])
         if g: lon, lat, prec, orig = g[0], g[1], g[2], 'Nominatim: ' + g[3]

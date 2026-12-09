@@ -5,7 +5,7 @@
    - Para incluir outra secretaria: adicionar o id em SECRETARIAS, e a lista dela em CATS/gen_secretarias.py. */
 (function () {
   'use strict';
-  const ASSET_V = 'sec-painel-v1';
+  const ASSET_V = 'sec-painel-v2';
   const SECRETARIAS = ['saude', 'educacao'];
   const URL_DADOS = 'data/secretarias/locais.json.gz?v=' + ASSET_V;
   const SRC = 'sec-painel-src', L_HALO = 'sec-painel-halo', L_DOT = 'sec-painel-dot', L_SELH = 'sec-painel-selh', L_SEL = 'sec-painel-sel';

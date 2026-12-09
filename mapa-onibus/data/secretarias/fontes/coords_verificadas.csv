@@ -1,0 +1,20 @@
+nome|lon|lat|prec|fonte|validacao
+Núcleo de Saúde Profilurb II|-54.576703|-25.575362|num|CNES 2593882 (guiasaudebrasil/postosdesaude/ubs.med.br)|Rua Boto: 21 m
+Núcleo de Saúde São João|-54.515838|-25.487195|num|CNES 2673169|Rua Mirim: 5 m
+UBS Campos do Iguaçu|-54.553959|-25.527629|num|CNES 2593963|Rua Tibagi: 19 m
+UBS Três Lagoas|-54.505114|-25.483595|num|CNES 2673037|Rua Camorim: 0 m
+UBS Vila Adriana|-54.566965|-25.565268|num|CNES 2673142|Alameda Campânulas: 16 m
+UBS Vila C|-54.569401|-25.454584|num|CNES 2672987|Rua A: 21 m
+UBS Vila C Nova|-54.563655|-25.450167|num|CNES 3841626|Rua O: 47 m
+UBS Ouro Verde|-54.570323|-25.574695|num|CNES 3448363|Rua Paulino Ferreira: 11 m
+UBS Portal da Foz|-54.540129|-25.507079|num|CNES 2673029|Rua das Águias: 22 m
+UBS Profilurb I|-54.58667|-25.576634|num|CNES 2593890|Rua Manguruju: 6 m
+UBS Três Bandeiras|-54.535121|-25.492626|num|CNES 2673150|Rua José Soares de Araújo: 23 m
+UBS Sol de Maio|-54.495784|-25.473773|num|CNES 2673126|Rua Waldemar Leonardo Matte: 57 m do eixo geocodificado (rua ausente do cache OSM de 04/12)
+CRAS Oeste|-54.5784377|-25.5359051|num|benditoguia + guiafacil (concordam)|Rua Engenheiro Rebouças: 10 m
+CRAS Nordeste|-54.5092597|-25.4786809|num|benditoguia|25 m do eixo da Rua Boanerjes Borba Sottomaior (Nominatim)
+CMEI Novo Horizonte|-54.5415777|-25.5910555|num|INEP via escol.as; escolasbrasil.org (-25.591088,-54.541567) concorda|Rua Luiz Carlos A. Pinheiro: 26 m
+CMEI Bárbara Mattos Januário|-54.5362366|-25.512825|num|INEP via escol.as|Rua Cisne: 24 m
+CMEI Amina Barakat|-54.5857979|-25.4567541|num|INEP 41153898 via benditoguia + melhorescola (escolas.info a 100 m concorda)|Rua Planalto: 1 m
+Colégio Estadual Cívico Militar Sol de Maio|-54.4948006|-25.4743995|num|INEP 41378598 via escol.as; escolasbrasil.org a 45 m concorda|33 m do eixo da Rua Pedro Francisco Keru (Nominatim)
+UBS CAIC Porto Meira|-54.57011|-25.57385|bairro|Endereço CNES (Av. Javier Koelbel 1923) = endereço do CAIC Porto Meira na lista oficial; usa o ponto OSM da escola do CAIC|aproximado: mesmo complexo, prédio exato não confirmado
