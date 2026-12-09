@@ -175,9 +175,12 @@
         M.tri([A[0], A[1], h + 0.05], [B[0], B[1], h + 0.05], [Cc[0], Cc[1], h + 0.05], tel, 4);
       }
       if (tipo === 'uni' && fi >= 0 && n >= 4) {   // coroa envidraçada no prédio principal do campus
-        const [ux, uy] = eixo(ring, fi), kk = caixaDe(ring, ux, uy);
-        M.caixa(kk.cx, kk.cy, ux, uy, kk.w * 0.56, kk.d * 0.5, h, h + 4.4, C('#a9c1cd'), E.jan);
-        M.caixa(kk.cx, kk.cy, ux, uy, kk.w * 0.56 + 0.4, kk.d * 0.5 + 0.4, h + 4.4, h + 4.9, fx, 2);
+        const [ux, uy] = eixo(ring, fi), kk = caixaDe(ring, ux, uy), fa = ring[fi], fb = ring[(fi + 1) % n], fl = Math.hypot(fb[0] - fa[0], fb[1] - fa[1]);
+        const cw = Math.min(fl * 0.5, 26), cd = Math.min(kk.d * 0.5, 9), ox = ey0(ux, uy), mx = (fa[0] + fb[0]) / 2 - ox[0] * cd / 2 - 0.6, my = (fa[1] + fb[1]) / 2 - ox[1] * cd / 2 - 0.6;
+        if (cw > 8 && cd > 4) {
+          M.caixa(mx, my, ux, uy, cw, cd, h, h + 4.4, C('#a9c1cd'), E.jan);
+          M.caixa(mx, my, ux, uy, cw + 0.4, cd + 0.4, h + 4.4, h + 4.9, fx, 2);
+        }
       }
       if (n >= 4 && ring.length) {   // caixa d'água / máquinas no telhado
         const q = semente % 3;
@@ -185,6 +188,7 @@
       }
     }
   }
+  function ey0(ux, uy) { return [uy, -ux]; }   // normal para fora (anel anti-horário)
   function eixo(ring, fi) {
     const a = ring[fi], b = ring[(fi + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
