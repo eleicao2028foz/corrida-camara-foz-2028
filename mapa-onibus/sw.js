@@ -2,7 +2,7 @@
    - PMTiles: cada Range lido vira uma entrada de cache (chave url?__r=bytes=a-b); se o ETag/tamanho do arquivo mudar, o cache do arquivo é zerado.
    - data/, js/, css/, imagens: com ?v= vem direto do cache; sem versão vai sempre à rede (cache só offline).
    - index.html e tudo fora da pasta: passa direto para a rede. */
-const VER = 'fozmapa-v10';
+const VER = 'fozmapa-v11';
 const RANGE = VER + '-range';
 const ASSET = VER + '-asset';
 const checados = new Set();

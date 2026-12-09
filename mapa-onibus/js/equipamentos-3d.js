@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   if (/[?&]equip=0\b/.test(location.search)) return;
-  const URL_DADOS = 'data/equipamentos/equipamentos.json.gz?v=equip-v2', Z_LOAD = 13.5, Z_DRAW = 14, ID = 'equipamentos-3d';
+  const URL_DADOS = 'data/equipamentos/equipamentos.json.gz?v=equip-v3', Z_LOAD = 13.5, Z_DRAW = 14, ID = 'equipamentos-3d';
   const BLOCO = 1500, LONGE = 2600, APAGA = 6000;
   const S = { equipamentos: 0, predios: 0, blocos: 0, montados: 0, tris: 0, desenhados: 0, escondidos: 0, erro: null };
   window.__EQUIP3D__ = S;
@@ -394,6 +394,125 @@
     }
   }
 
+
+  /* ---------- pátio central das universidades: praça contínua cobrindo todo o espaço entre os prédios ---------- */
+  function rng(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; }; }
+  function dentroAnel(p, P) { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return d; }
+  function distSeg(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1; let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t); }
+  function dentroE(p, P, m) { if (!dentroAnel(p, P)) return false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (distSeg(p, P[j], P[i]) < m) return false; return true; }
+  function disco(M, x, y, rx, ry, ex, ey, z, col, n) {
+    n = n || 12; const nx = ey, ny = -ex;
+    const p = (a) => [x + (ex * Math.cos(a) * rx + nx * Math.sin(a) * ry), y + (ey * Math.cos(a) * rx + ny * Math.sin(a) * ry), z];
+    for (let i = 0; i < n; i++) M.tri([x, y, z], p(i / n * Math.PI * 2), p((i + 1) / n * Math.PI * 2), col, 6);
+  }
+  function patio(M, q, x0, y0, s) {
+    const P = []; for (let k = 0; k < q.length; k += 2) P.push([x0 + q[k] / 5, y0 + q[k + 1] / 5]);
+    let cx = 0, cy = 0; P.forEach((p) => { cx += p[0]; cy += p[1]; }); cx /= P.length; cy /= P.length;
+    const T = orelhas(P), ZP = 0.05;
+    for (let k = 0; k < T.length; k += 3) M.tri([P[T[k]][0], P[T[k]][1], ZP], [P[T[k + 1]][0], P[T[k + 1]][1], ZP], [P[T[k + 2]][0], P[T[k + 2]][1], ZP], C('#d8cfbd'), 6);
+    // faixa de borda mais escura
+    const n = P.length;
+    for (let i = 0; i < n; i++) {
+      const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.5) continue;
+      const ex = (b[0] - a[0]) / L, ey = (b[1] - a[1]) / L; let nx = ey, ny = -ex;
+      if (!dentroAnel([a[0] + nx * 0.3 + ex * L / 2, a[1] + ny * 0.3 + ey * L / 2], P)) { nx = -nx; ny = -ny; }
+      const o = 1.3;
+      M.quad([a[0], a[1], ZP + 0.01], [b[0], b[1], ZP + 0.01], [b[0] + nx * o, b[1] + ny * o, ZP + 0.01], [a[0] + nx * o, a[1] + ny * o, ZP + 0.01], C('#bfb5a0'), 6);
+    }
+    // obstáculos: anexos (quadras, praças, anfiteatro, estacionamentos)
+    const obst = [];
+    for (const a of s.x) {
+      if (['qa', 'pa', 'an', 'pk'].indexOf(a[0]) < 0) continue;
+      const A = a[3] * Math.PI / 180, ex = Math.cos(A), ey = Math.sin(A);
+      obst.push({ x: x0 + a[1], y: y0 + a[2], ex, ey, nx: ey, ny: -ex, hw: a[4] / 2 + 1.2, hd: a[5] / 2 + 1.2 });
+    }
+    const livre = (p, m) => { if (!dentroE(p, P, m)) return false; for (const o of obst) { const dx = p[0] - o.x, dy = p[1] - o.y; if (Math.abs(dx * o.ex + dy * o.ey) < o.hw + m && Math.abs(dx * o.nx + dy * o.ny) < o.hd + m) return false; } return true; };
+    const segLivre = (a, b, m) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(2, Math.ceil(L / 2)); for (let i = 0; i <= k; i++) if (!livre([a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k], m)) return false; return true; };
+    const usado = [];
+    const longe = (p, m) => usado.every((u) => Math.hypot(p[0] - u[0], p[1] - u[1]) > m + u[2]);
+    // caminhos: do centro do pátio até o meio de cada lado do contorno (entradas dos prédios), desviando dos obstáculos
+    const caminhos = [];
+    let alvo = null;
+    for (let r = 0; r < 8 && !alvo; r++) for (let k = 0; k < 8 && !alvo; k++) { const a = k / 8 * Math.PI * 2, p = [cx + Math.cos(a) * r * 3, cy + Math.sin(a) * r * 3]; if (livre(p, 2)) alvo = p; }
+    if (!alvo) alvo = [cx, cy];
+    for (let i = 0; i < n; i++) {
+      const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 9) continue;
+      const ex = (b[0] - a[0]) / L, ey = (b[1] - a[1]) / L;
+      let nx = ey, ny = -ex; if (!dentroAnel([(a[0] + b[0]) / 2 + nx * 0.3, (a[1] + b[1]) / 2 + ny * 0.3], P)) { nx = -nx; ny = -ny; }
+      const e = [(a[0] + b[0]) / 2 + nx * 0.4, (a[1] + b[1]) / 2 + ny * 0.4];
+      let cam = null;
+      const e0 = [e[0] + nx * 3.0, e[1] + ny * 3.0];   // testa a partir de 3 m para dentro (a ponta encosta no prédio)
+      if (segLivre(e0, alvo, 1.2)) cam = [e, alvo];
+      else for (const desvio of [10, -10, 18, -18, 28, -28]) {   // desvia por um ponto lateral
+        const mx = (e[0] + alvo[0]) / 2, my = (e[1] + alvo[1]) / 2, dx = alvo[0] - e[0], dy = alvo[1] - e[1], l = Math.hypot(dx, dy) || 1;
+        const m = [mx - dy / l * desvio, my + dx / l * desvio];
+        if (segLivre(e0, m, 1.2) && segLivre(m, alvo, 1.2)) { cam = [e, m, alvo]; break; }
+      }
+      if (cam) caminhos.push(cam);
+    }
+    const pertoCaminho = (p, m) => { for (const c of caminhos) for (let i = 0; i + 1 < c.length; i++) if (distSeg(p, c[i], c[i + 1]) < m) return true; return false; };
+    for (const c of caminhos) for (let i = 0; i + 1 < c.length; i++) {
+      const a = c[i], b = c[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) continue;
+      const ex = (b[0] - a[0]) / L, ey = (b[1] - a[1]) / L, nx = ey, ny = -ex;
+      for (const [w, zz, cor] of [[2.3, 0.018, '#b3a68c'], [1.8, 0.024, '#f4ecd9']]) M.quad([a[0] + nx * w, a[1] + ny * w, ZP + zz], [b[0] + nx * w, b[1] + ny * w, ZP + zz], [b[0] - nx * w, b[1] - ny * w, ZP + zz], [a[0] - nx * w, a[1] - ny * w, ZP + zz], C(cor), 6);
+      continue;
+      M.quad([a[0] + nx * w, a[1] + ny * w, ZP + 0.02], [b[0] + nx * w, b[1] + ny * w, ZP + 0.02], [b[0] - nx * w, b[1] - ny * w, ZP + 0.02], [a[0] - nx * w, a[1] - ny * w, ZP + 0.02], C('#f6efe0'), 6);
+    }
+    // praça central (círculo) onde os caminhos se encontram
+    if (livre(alvo, 4)) { disco(M, alvo[0], alvo[1], 5.5, 5.5, 1, 0, ZP + 0.025, C('#c9bda5'), 20); disco(M, alvo[0], alvo[1], 4.6, 4.6, 1, 0, ZP + 0.03, C('#e6dcc6'), 20); usado.push([alvo[0], alvo[1], 6]); }
+    // grade de posições
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9; P.forEach((p) => { minx = Math.min(minx, p[0]); miny = Math.min(miny, p[1]); maxx = Math.max(maxx, p[0]); maxy = Math.max(maxy, p[1]); });
+    const area = Math.abs(P.reduce((acc, p, i) => { const q2 = P[(i + 1) % n]; return acc + p[0] * q2[1] - q2[0] * p[1]; }, 0)) / 2;
+    const R = rng(hash(Math.round(cx) + ',' + Math.round(cy)));
+    const cand = [];
+    for (let y = miny + 3; y < maxy - 2; y += 5.5) for (let x = minx + 3; x < maxx - 2; x += 5.5) { const p = [x + (R() - 0.5) * 2.5, y + (R() - 0.5) * 2.5]; if (livre(p, 3) && !pertoCaminho(p, 3.2)) cand.push(p); }
+    for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
+    const flores = ['#e4577a', '#f2c230', '#c46ad6', '#f28c3c', '#f4f0e6', '#e05a4e'].map(C), verde = ['#4e9a4a', '#5fae52', '#3f8a45', '#6cbf5a'].map(C);
+    const nCan = Math.max(2, Math.round(area / 420)), nArv = Math.max(3, Math.round(area / 330)), nQui = Math.max(1, Math.round(area / 1800)), nBan = Math.max(3, Math.round(area / 600)), nPos = Math.max(3, Math.round(area / 700));
+    let ci = 0;
+    const pega = (m, cond) => { for (let t = 0; t < cand.length; t++) { const p = cand[(ci + t) % cand.length]; if (longe(p, m) && (!cond || cond(p))) { ci = (ci + t + 1) % cand.length; return p; } } return null; };
+    // quiosques / pergolados
+    for (let i = 0; i < nQui; i++) {
+      const p = pega(5); if (!p) break; usado.push([p[0], p[1], 4.5]);
+      const ang = R() * Math.PI, ex = Math.cos(ang), ey = Math.sin(ang), w = 7.0, d = 5.4;
+      for (const a of [-1, 1]) for (const b of [-1, 1]) { const q2 = [p[0] + ex * a * (w / 2 - 0.3) + ey * b * (d / 2 - 0.3), p[1] + ey * a * (w / 2 - 0.3) - ex * b * (d / 2 - 0.3)]; M.caixa(q2[0], q2[1], ex, ey, 0.22, 0.22, ZP, ZP + 3.0, C('#8a5a35'), 6); }
+      M.caixa(p[0], p[1], ex, ey, w + 0.8, d + 0.8, ZP + 3.0, ZP + 3.25, C('#c0563a'), 6);
+      for (let k = -2; k <= 2; k++) { const q2 = [p[0] + ex * k * (w / 5), p[1] + ey * k * (w / 5)]; M.caixa(q2[0], q2[1], ex, ey, 0.16, d + 0.8, ZP + 3.2, ZP + 3.32, C('#c08a55'), 6); }
+      for (const b of [-1, 1]) { const q2 = [p[0] + ey * b * (d / 2 - 0.9), p[1] - ex * b * (d / 2 - 0.9)]; M.caixa(q2[0], q2[1], ex, ey, w * 0.7, 0.5, ZP, ZP + 0.5, C('#8a5a35'), 6); }
+    }
+    // canteiros de jardim com flores
+    for (let i = 0; i < nCan; i++) {
+      const p = pega(4.5); if (!p) break;
+      const ang = R() * Math.PI, ex = Math.cos(ang), ey = Math.sin(ang), rx = 3.2 + R() * 1.8, ry = 2.0 + R() * 0.8;
+      usado.push([p[0], p[1], Math.max(rx, ry)]);
+      disco(M, p[0], p[1], rx + 0.3, ry + 0.3, ex, ey, ZP + 0.03, C('#b5aa95'), 14);
+      disco(M, p[0], p[1], rx, ry, ex, ey, ZP + 0.2, C('#5c9a48'), 14);
+      const nf = 7; for (let k = 0; k < nf; k++) { const a = R() * Math.PI * 2, rr = R() * 0.7, nx = ey, ny = -ex; const fx = p[0] + ex * Math.cos(a) * rx * rr + nx * Math.sin(a) * ry * rr, fy = p[1] + ey * Math.cos(a) * rx * rr + ny * Math.sin(a) * ry * rr; disco(M, fx, fy, 0.45, 0.45, 1, 0, ZP + 0.23, flores[Math.floor(R() * flores.length)], 6); }
+    }
+    // árvores
+    for (let i = 0; i < nArv; i++) {
+      const p = pega(3.2); if (!p) break; usado.push([p[0], p[1], 2.2]);
+      const g = Math.floor(R() * verde.length), h = 3.6 + R() * 1.6;
+      M.caixa(p[0], p[1], 1, 0, 0.32, 0.32, ZP, ZP + h * 0.5, C('#6b4a2f'), 6);
+      M.cil(p[0], p[1], 1.7 + R() * 0.5, ZP + h * 0.4, ZP + h * 0.8, verde[g], 6, 8);
+      M.cil(p[0], p[1], 1.1, ZP + h * 0.78, ZP + h * 1.05, verde[(g + 1) % verde.length], 6, 8);
+    }
+    // bancos
+    for (let i = 0; i < nBan; i++) {
+      const p = pega(2.2); if (!p) break; usado.push([p[0], p[1], 1.6]);
+      const ang = R() * Math.PI, ex = Math.cos(ang), ey = Math.sin(ang), nx = ey, ny = -ex;
+      M.caixa(p[0], p[1], ex, ey, 2.0, 0.55, ZP + 0.35, ZP + 0.48, C('#8a5a35'), 6);
+      const bk = [p[0] + nx * 0.25, p[1] + ny * 0.25]; M.caixa(bk[0], bk[1], ex, ey, 2.0, 0.1, ZP + 0.48, ZP + 1.0, C('#8a5a35'), 6);
+      for (const u of [-0.8, 0.8]) { const l = [p[0] + ex * u, p[1] + ey * u]; M.caixa(l[0], l[1], ex, ey, 0.12, 0.45, ZP, ZP + 0.35, ACO, 6); }
+    }
+    // postes de luz
+    for (let i = 0; i < nPos; i++) {
+      const p = pega(3); if (!p) break; usado.push([p[0], p[1], 1.2]);
+      M.caixa(p[0], p[1], 1, 0, 0.14, 0.14, ZP, ZP + 4.2, ACO, 6); M.caixa(p[0], p[1], 1, 0, 0.6, 0.6, ZP + 4.2, ZP + 4.4, LUZ, 7);
+    }
+  }
+
   /* ---------- shaders ---------- */
   const VS = 'precision highp float;attribute vec3 a_p;attribute vec3 a_n;attribute vec3 a_c;attribute float a_m;attribute vec2 a_u;' +
     'uniform mat4 u_m;uniform vec2 u_o;varying vec3 v_c;varying float v_m;varying vec2 v_u;varying float v_l;varying vec3 v_p;' +
@@ -442,6 +561,7 @@
         }
         S.predios++;
       });
+      if (s.q) for (const q of s.q) patio(M, q, x0, y0, s);
       for (const a of s.x) anexo(M, a, x0, y0, E, cP >= 0 ? UV(cP) : null, s.cor);
     }
     return { v: new Float32Array(M.v), cv };
@@ -528,6 +648,9 @@
         if (a[0] === 'bd') continue;
         const A = a[3] * Math.PI / 180, ex = Math.cos(A), ey = Math.sin(A), nx = ey, ny = -ex, hw = a[4] / 2 + 0.8, hd = a[5] / 2 + 0.8;
         out.push([[[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([i, j]) => ll(a[1] + ex * i * hw + nx * j * hd, a[2] + ey * i * hw + ny * j * hd))]);
+      }
+      for (const q of (s.q || [])) {   // pátio central: as árvores ilustrativas saem (entram as do jardim)
+        const ring = []; for (let k = 0; k < q.length; k += 2) ring.push(ll(q[k] / 5, q[k + 1] / 5)); ring.push(ring[0]); out.push([ring]);
       }
       for (const b of s.b) if (b[2] & 2) {   // bloco padrão / prédio do OSM: as árvores dentro também saem
         const rr = b[3], ring = [];
