@@ -238,7 +238,7 @@
       for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, p = [V.x + Math.cos(a) * rr, V.y + Math.sin(a) * rr, z]; if (pa) g.barra(pa, p, 0.12, aco); pa = p; } }
   }
   function passarela(g, L) {
-    const madeira = hex('#9a6a3e'), escura = hex('#6b4628'), H = 1.8;
+    const madeira = hex('#9a6a3e'), escura = hex('#6b4628'), luz = hex('#ffd58a'), H = 1.8;
     let s = 0;
     for (let i = 0; i + 1 < L.length; i++) {
       const a = L[i], b = L[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 0.5) continue;
@@ -250,6 +250,7 @@
         const t = j / k, x = a[0] + dx * t, y = a[1] + dy * t;
         if ((s + j) % 3 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg * 0.8, y + ny * sg * 0.8, 0], [x + nx * sg * 0.8, y + ny * sg * 0.8, H], 0.2, escura);
         if ((s + j) % 2 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg, y + ny * sg, H + 0.2], [x + nx * sg, y + ny * sg, H + 1.0], 0.1, escura);
+        if ((s + j) % 6 === 0) { g.e = 1.0; g.caixa(x + nx, y + ny, H + 1.0, 0.3, 0.3, 0.22, luz); g.e = 0; }   // luminária baixa no corrimão
       }
       s += k;
     }
@@ -308,11 +309,11 @@
     // ---- casa da entrada + pórtico ----
     const E = ENTRADA, ex = Math.cos(E.ang), ey = Math.sin(E.ang), nx = -ey, ny = ex;   // n = frente (nordeste)
     const P = (u, v) => [E.x + ex * u + nx * v, E.y + ey * u + ny * v];
-    const madeira = hex('#8a5a34'), madEsc = hex('#5e3b22'), teto = hex('#3e6b3a'), placa = hex('#2d5a30'), branco = hex('#f6f3ea'), vidro = hex('#4d7d8c');
+    const madeira = hex('#8a5a34'), madEsc = hex('#5e3b22'), teto = hex('#3e6b3a'), placa = hex('#2d5a30'), branco = hex('#f6f3ea'), vidro = hex('#6f9fae');
     let p = P(0, 0);
     g.caixa(p[0], p[1], 0, 30, 18, 0.5, pedra, E.ang);
     g.caixa(p[0], p[1], 0.5, 24, 11, 4.6, madeira, E.ang);
-    for (let i = -2; i <= 2; i++) { const q = P(i * 4.6, 5.6); g.caixa(q[0], q[1], 1.2, 3.2, 0.2, 2.8, vidro, E.ang); }
+    g.e = 0.7; for (let i = -2; i <= 2; i++) { const q = P(i * 4.6, 5.6); g.caixa(q[0], q[1], 1.2, 3.2, 0.2, 2.8, vidro, E.ang); } g.e = 0;
     g.telhado(p[0], p[1], 5.1, 30, 17, 4.2, 0.6, teto, E.ang, null, 4, 3);
     p = P(0, 0); g.cilindro(p[0], p[1], 9.2, 0.3, 0.05, 1.4, 5, madEsc);
     // pórtico com troncos e placa
@@ -360,7 +361,7 @@
       if (TRILHAS.some((L) => distLinha(px, py, L) < 2.4)) continue;
       const h = 10 + r() * 7, f = r();
       if (f < 0.1) palmeira(g, px, py, h + 2, r);
-      else arvore(g, px, py, h, 4.4 + r() * 2.4, r, f > 0.965 ? forte[Math.floor(r() * 3)] : null);
+      else arvore(g, px, py, h, 4.4 + r() * 2.4, r, f > 0.988 ? forte[Math.floor(r() * 3)] : null);
       arvores++;
     }
     S.arvoresAves = arvores;
