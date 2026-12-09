@@ -160,15 +160,15 @@ educacao:123,Escola Municipal Vinícius de Moraes,em,prédio no ponto,1,320,mq b
 educacao:124,Escola Municipal e Centro Escola-bairro Arnaldo Isidoro de Lima,em,pulado: dentro de outro equipamento,0,0,
 educacao:125,Escola Municipal Érico Veríssimo,em,prédio no ponto,1,4471,mq bd
 uni:unila-ju,UNILA – Campus Jardim Universitário,uni,lote OSM osm,18,9271,pt pt bd pa pk an qa pa pk pk pa qa pk pa pk ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca
-uni:unila-pti,UNILA – Itaipu Parquetec,uni,prédio no ponto,2,5038,pt pt bd an pk pa pk ca ca ca ca ca ca
+uni:unila-pti,UNILA – Itaipu Parquetec,uni,prédio no ponto,2,5038,bd an pk pa pk ca ca ca ca ca ca
 uni:unila-almada,UNILA – Campus Almada,uni,lote OSM osm,1,480,pt pt bd
 uni:unila-vila-a,UNILA – Unidade Vila A,uni,lote OSM osm,3,740,pt bd
 uni:unioeste,UNIOESTE – Campus Foz do Iguaçu,uni,lote OSM osm,34,13756,pt pt bd pa pk an qa pa pk pk pa qa pk pa pk ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca
-uni:unioeste-pti,UNIOESTE – Itaipu Parquetec,uni,prédio no ponto,2,15112,pt pt bd an pk pk pa pk ca
-uni:uab-pti,Universidade Aberta do Brasil – PTI,uni,prédio no ponto,1,2139,pt pt bd
+uni:unioeste-pti,UNIOESTE – Itaipu Parquetec,uni,prédio no ponto,2,15112,bd an pk pk pa pk ca
+uni:uab-pti,Universidade Aberta do Brasil – PTI,uni,prédio no ponto,1,2139,bd
 uni:ifpr,IFPR – Campus Foz do Iguaçu,uni,lote OSM osm,23,11367,pt pt bd pa pk an qa pa pk pk pa qa pk pa pk ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca
-uni:uniamerica,Uniamérica Descomplica,uni,prédio no ponto,1,4576,pt pt bd
-uni:unifoz,Unifoz – Faculdades Unificadas,uni,prédio no ponto,1,1507,pt pt bd an
-uni:udc-centro,UDC – Centro Universitário Dinâmica das Cataratas,uni,prédio no ponto,1,478,pt pt bd an
+uni:uniamerica,Uniamérica Descomplica,uni,prédio no ponto,1,4576,bd
+uni:unifoz,Unifoz – Faculdades Unificadas,uni,prédio no ponto,1,1507,bd an pa
+uni:udc-centro,UDC – Centro Universitário Dinâmica das Cataratas,uni,prédio no ponto,1,478,bd an
 uni:udc-vila-a,UDC Vila A / Faculdade Anglo-Americano,uni,lote OSM osm,40,21524,pt pt bd pa pk an qa pa pk pk pa qa pk pa pk ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca ca
-uni:cesufoz,CESUFOZ – Centro de Ensino Superior de Foz,uni,bloco padrão,1,720,pt pt bd
+uni:cesufoz,CESUFOZ – Centro de Ensino Superior de Foz,uni,bloco padrão,1,720,bd

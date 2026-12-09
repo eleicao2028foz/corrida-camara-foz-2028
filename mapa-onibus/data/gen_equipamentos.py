@@ -304,6 +304,7 @@ for s in sites:
         if kind in [a[0] for a in anexos] and not (t == 'uni' and kind in ('pa', 'pk', 'qa', 'pt')): continue
         minx, miny, maxx, maxy = livre.bounds if not livre.is_empty else (0, 0, 0, 0)
         if livre.is_empty: break
+        if kind == 'pt' and (lot is None or not any(u_.intersects(Polygon([m2ll(0, 0, o)])) for u_ in [])) and lot is None: continue   # sem lote conhecido: sem portal (cairia na rua)
         best = None
         for ang in ((ax, ay), (-ay, ax)):
             ex, ey = ang
