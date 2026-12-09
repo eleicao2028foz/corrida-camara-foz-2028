@@ -1,8 +1,8 @@
 /* Marcos de Foz em modelo próprio (low-poly feito aqui no código, sem arquivo e sem licença de terceiros):
    - Marco das Três Fronteiras (obelisco verde e amarelo, na ponta do Brasil)
    - Mesquita Omar Ibn Al-Khattab (prédio branco, cúpula e minarete)
-   - Templo Budista Chen Tien (salão com telhados em dois andares e o Buda dourado)
-   - Parque das Aves (viveiro em cúpula de tela e a casa da entrada)
+   O Templo Budista Chen Tien e o Parque das Aves têm modelo detalhado próprio em js/parque-templo-3d.js, que este arquivo só
+   baixa quando a vista chega a ~6 km de um deles (zoom 13,5 ou no voo); ?parquetemplo=0 desliga.
    Coordenadas do OpenStreetMap (© colaboradores do OpenStreetMap, ODbL). Tamanho um pouco exagerado, como o resto
    do mapa (árvores de 15 m), para aparecer de longe. Uma camada WebGL só, desenhada a partir do zoom 13,5 ou no voo,
    e só os marcos a menos de ~7 km do centro da vista. Nada a baixar (a malha é gerada na hora, ~40 KB de memória).
@@ -338,41 +338,9 @@
     g.cilindro(17, 15, 35.3, 0.18, 0.05, 1.6, 5, ouro);
     return g;
   }
-  function templo() {
-    const g = new Malha(), parede = hex('#e7d8b8'), coluna = hex('#a8302a'), telha = hex('#c2552b'), telha2 = hex('#8f3b22'), ouro = hex('#e2b13c'), ouro2 = hex('#c18f22'), piso = hex('#bdb6a6');
-    const a = 8 * DEG;
-    g.caixa(0, 0, 0, 40, 30, 1.6, piso, a);                              // plataforma
-    g.caixa(0, 0, 1.6, 30, 20, 8, parede, a);
-    for (let i = -3; i <= 3; i++) { const p = rot(i * 4.6, -10.6, a); g.caixa(p[0], p[1], 1.6, 0.9, 0.9, 8, coluna, a); }
-    g.telhadoTemplo(0, 0, 9.6, 36, 26, 5.5, telha, a);
-    g.caixa(0, 0, 13.4, 18, 12, 3.2, parede, a);
-    g.telhadoTemplo(0, 0, 16.6, 23, 17, 4.5, telha2, a);
-    // Buda dourado sentado, à frente do salão
-    const b = rot(0, -36, a), bx = b[0], by = b[1];
-    g.caixa(bx, by, 0, 9, 9, 2.2, piso, a);                              // pedestal
-    g.cilindro(bx, by, 2.2, 4.2, 3.6, 1.2, 12, ouro2, ouro2);              // flor de lótus (base)
-    g.cupula(bx, by, 3.4, 3.8, 0.55, 12, 3, ouro);                        // pernas cruzadas
-    g.cilindro(bx, by, 4.2, 2.5, 1.6, 4.4, 12, ouro);                     // corpo
-    g.cupula(bx, by, 8.4, 1.75, 1.0, 12, 4, ouro);                        // cabeça
-    g.cilindro(bx, by, 10.0, 0.6, 0.1, 1.0, 8, ouro2);                    // coque
-    return g;
-  }
-  function parqueDasAves() {
-    const g = new Malha(), tela = hex('#6f9f86'), aro = hex('#3d5a48'), madeira = hex('#8a6440'), teto = hex('#3f7a4a'), verde = hex('#4c8f3a');
-    // viveiro: cúpula de tela (aros + painéis translúcidos marcados com emissivo<0 = transparência)
-    g.cupula(0, 0, 0, 26, 0.62, 18, 5, tela, -0.55);
-    g.cilindro(0, 0, 0, 26.4, 26.4, 1.2, 18, aro);                        // mureta
-    for (let i = 0; i < 6; i++) { const r = rot(14, 0, i * 1.1); g.cilindro(r[0], r[1], 0, 0.6, 0.5, 6, 6, madeira); g.cupula(r[0], r[1], 5, 3.4, 0.8, 8, 2, verde); }   // árvores do viveiro
-    // casa da entrada (telhado verde), a sudeste do viveiro
-    g.caixa(44, -30, 0, 22, 12, 4.5, madeira, 20 * DEG);
-    g.piramide(44, -30, 4.5, 25, 15, 4, teto, 20 * DEG);
-    return g;
-  }
   const MARCOS = [
     { nome: 'Marco das Três Fronteiras', ll: [-54.5902488, -25.5901531], ang: 0, fn: marcoTresFronteiras },
-    { nome: 'Mesquita Omar Ibn Al-Khattab', ll: [-54.578628, -25.520605], ang: 0, fn: mesquita },
-    { nome: 'Templo Budista Chen Tien', ll: [-54.598813, -25.474282], ang: 0, fn: templo },
-    { nome: 'Parque das Aves', ll: [-54.483812, -25.614646], ang: 0, fn: parqueDasAves }
+    { nome: 'Mesquita Omar Ibn Al-Khattab', ll: [-54.578628, -25.520605], ang: 0, fn: mesquita }
   ];
 
   const VS = '#version 300 es\nin vec3 a_p;in vec3 a_n;in vec3 a_c;in float a_e;uniform mat4 u_m;uniform float u_noite;out vec3 v_c;out float v_a;' +
@@ -435,6 +403,16 @@
       }
     };
   }
+  /* carregador do Parque das Aves e do Templo Budista (js/parque-templo-3d.js, ~17 KB com gzip): só quando a vista chega perto */
+  function carregaParqueTemplo() {
+    if (carregaParqueTemplo.feito || !map || /[?&]parquetemplo=0\b/.test(location.search)) return;
+    const V = window.__VOO__, voo = !!(V && V.ativo);
+    if (!voo && map.getZoom() < MIN_Z) return;
+    const c = map.getCenter(), mx = 111320 * Math.cos(c.lat * DEG);
+    if (![[-54.4838, -25.6146], [-54.5988, -25.4743]].some((a) => Math.hypot((a[0] - c.lng) * mx, (a[1] - c.lat) * 110574) < 6000)) return;
+    carregaParqueTemplo.feito = true; clearInterval(carregaParqueTemplo.t);
+    const sc = document.createElement('script'); sc.src = 'js/parque-templo-3d.js?v=parque-templo-v1'; sc.async = true; document.head.appendChild(sc);
+  }
   function boot() {
     const s = window.__FOZ_CITY_SIM__;
     if (!(s && s.ready && s.map && window.maplibregl)) { setTimeout(boot, 300); return; }
@@ -444,6 +422,7 @@
       const L = map.getStyle().layers, sym = L.find((l) => l.type === 'symbol');
       map.addLayer(camada(), map.getLayer('arvores-3d') ? 'arvores-3d' : (sym ? sym.id : undefined));
     } catch (e) { console.warn('marcos-foz', e); }
+    map.on('moveend', carregaParqueTemplo); carregaParqueTemplo.t = setInterval(carregaParqueTemplo, 4000); carregaParqueTemplo();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
