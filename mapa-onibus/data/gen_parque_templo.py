@@ -31,12 +31,12 @@ p0 = (E[0] + nx * 15, E[1] + ny * 15); q0 = (212 - math.cos(-34 * D) * 12, 40 - 
 caminho = LineString([p0, q0]).buffer(3.5)
 lote_aves = unary_union([ZOO, praca, portico, estac, caminho])
 elems_aves = {'portico': portico, 'praca': praca, 'estacionamento': estac, 'caminho': caminho, 'entrada': rect(E[0], E[1], 30, 18, E[2])}
-TA = -130 * D
+TA = -40 * D
 def gira(p, a=TA, dx=0, dy=0): return transform(lambda x, y, z=None: (x * math.cos(a) - y * math.sin(a) + dx, x * math.sin(a) + y * math.cos(a) + dy), p)
-templo_eixo = gira(Polygon([(-36, -24), (36, -24), (36, 110), (-36, 110)]))
-secundario = gira(rect(0, 0, 30, 40, 0), -92 * D, -75, -17)
+templo_eixo = gira(Polygon([(86, -40), (-86, -40), (-86, 166.8), (-27, 216), (86, 216)]))
+secundario = gira(rect(0, 0, 34, 46, 0), -92 * D, -70, -17)
 lote_templo = unary_union([templo_eixo, secundario])
-elems_templo = {'portico': gira(rect(0, 106, 22, 6, 0)), 'estatuas_fim': gira(rect(0, 96, 24, 10, 0)), 'pagode': gira(rect(27, 64, 11, 11, 0)), 'secundario': secundario, 'salao': gira(rect(0, 0, 40, 30, 0))}
+elems_templo = {'conjunto': templo_eixo, 'secundario': secundario, 'portico': gira(rect(0, 209, 36, 8, 0)), 'salao': gira(rect(0, 0, 60, 42, 0)), 'guanyin': gira(rect(58, 150, 30, 30, 0)), 'reclinado': gira(rect(-58, 160, 22, 52, 0))}
 
 LARG = {'secondary': 10, 'secondary_link': 7, 'residential': 7, 'service': 5, 'tertiary': 8, 'primary': 12, 'unclassified': 6}
 def vias(arq, o):
@@ -48,6 +48,12 @@ def vias(arq, o):
             pts = [ll2m(*nodes[x.get('ref')], o) for x in w.iter('nd') if x.get('ref') in nodes]
             if len(pts) > 1: out.append((tg.get('highway'), tg.get('name') or '', LineString(pts).buffer(LARG[tg['highway']] / 2)))
     return out
+def lote_osm(arq, wid, o):
+    t = ET.parse(arq).getroot(); nodes = {n.get('id'): (float(n.get('lon')), float(n.get('lat'))) for n in t.iter('node')}
+    for w in t.iter('way'):
+        if w.get('id') == wid: return Polygon([ll2m(*nodes[x.get('ref')], o) for x in w.iter('nd') if x.get('ref') in nodes])
+LOTE_T = lote_osm('/workspace/marcos-osm/templo.osm', '434625569', TEMPLO)
+print('templo: fora do lote do OSM (m2):', round(lote_templo.difference(LOTE_T).area), 'de', round(lote_templo.area))
 for nome, o, elems, arq in (('aves', AVES, elems_aves, '/workspace/marcos-osm/aves.osm'), ('templo', TEMPLO, elems_templo, '/workspace/marcos-osm/templo.osm')):
     V = vias(arq, o)
     for k, g in elems.items():
