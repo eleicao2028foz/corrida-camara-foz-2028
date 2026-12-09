@@ -39,10 +39,10 @@
     {
       id: 'parque-aves',
       nome: 'Parque das Aves',
-      sub: 'Viveiro e casa da entrada',
+      sub: 'Viveiros, trilhas e flamingos',
       icon: '🦜',
       ll: [-54.483812, -25.614646],
-      camera: { center: [-54.4846, -25.6154], zoom: 17.0, pitch: 58, bearing: -30 },
+      camera: { center: [-54.4840, -25.6150], zoom: 17.2, pitch: 60, bearing: -35 },
       voo: { dist: 450, alt: 160 }
     },
     {
@@ -57,10 +57,10 @@
     {
       id: 'templo',
       nome: 'Templo Budista Chen Tien',
-      sub: 'Salão e Buda dourado',
+      sub: 'Buda dourado e 120 estátuas',
       icon: '🏯',
       ll: [-54.598813, -25.474282],
-      camera: { center: [-54.59935, -25.47495], zoom: 17.3, pitch: 60, bearing: -35 },
+      camera: { center: [-54.5985, -25.4746], zoom: 17.8, pitch: 62, bearing: -50 },
       voo: { dist: 420, alt: 160 }
     },
     {

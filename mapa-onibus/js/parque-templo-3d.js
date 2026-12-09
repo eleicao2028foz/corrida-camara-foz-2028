@@ -436,7 +436,7 @@
     g.e = 0.35; g.cilindro(x, y, 2.66, 0.2, 0.04, 0.32, 6, ouro); g.e = 0;   // coroa dourada
   }
   function buda(g, x, y) {
-    const ouro = hex('#e3b23c'), ouro2 = hex('#c8962a'), pedra = hex('#bdb5a3'), pedra2 = hex('#d8d0be');
+    const ouro = hex('#f2c445'), ouro2 = hex('#dba634'), pedra = hex('#bdb5a3'), pedra2 = hex('#d8d0be');
     g.cilindro(x, y, 0, 6.2, 6.0, 0.9, 8, pedra, pedra2);
     g.cilindro(x, y, 0.9, 4.6, 4.4, 2.3, 8, pedra, pedra2);
     g.e = 0.4;
