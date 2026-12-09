@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   if (/[?&]equip=0\b/.test(location.search)) return;
-  const URL_DADOS = 'data/equipamentos/equipamentos.json.gz?v=equip-v1', Z_LOAD = 13.5, Z_DRAW = 14, ID = 'equipamentos-3d';
+  const URL_DADOS = 'data/equipamentos/equipamentos.json.gz?v=equip-v2', Z_LOAD = 13.5, Z_DRAW = 14, ID = 'equipamentos-3d';
   const BLOCO = 1500, LONGE = 2600, APAGA = 6000;
   const S = { equipamentos: 0, predios: 0, blocos: 0, montados: 0, tris: 0, desenhados: 0, escondidos: 0, erro: null };
   window.__EQUIP3D__ = S;
@@ -87,6 +87,15 @@
     this.quad(Z(b, z0), Z(c, z0), Z(c, z1), Z(b, z1), col, mat);
     this.quad(Z(e, z0), Z(a, z0), Z(a, z1), Z(e, z1), col, mat);
     this.quad(Z(a, z1), Z(b, z1), Z(c, z1), Z(e, z1), topo || col, mat === 0 ? 4 : mat);
+  };
+  Malha.prototype.cil = function (x, y, r, z0, z1, col, mat, n) {
+    n = n || 12;
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+      const p0 = [x + Math.cos(a0) * r, y + Math.sin(a0) * r], p1 = [x + Math.cos(a1) * r, y + Math.sin(a1) * r];
+      this.quad([p0[0], p0[1], z0], [p1[0], p1[1], z0], [p1[0], p1[1], z1], [p0[0], p0[1], z1], col, mat);
+      this.tri([x, y, z1], [p0[0], p0[1], z1], [p1[0], p1[1], z1], col, mat === 0 ? 4 : mat);
+    }
   };
   // laje fina só com o topo (pisos de quadra, parquinho)
   Malha.prototype.piso = function (x, y, ex, ey, w, d, z, col, mat) {
@@ -165,6 +174,11 @@
         const A = ring[T[k]], B = ring[T[k + 1]], Cc = ring[T[k + 2]];
         M.tri([A[0], A[1], h + 0.05], [B[0], B[1], h + 0.05], [Cc[0], Cc[1], h + 0.05], tel, 4);
       }
+      if (tipo === 'uni' && fi >= 0 && n >= 4) {   // coroa envidraçada no prédio principal do campus
+        const [ux, uy] = eixo(ring, fi), kk = caixaDe(ring, ux, uy);
+        M.caixa(kk.cx, kk.cy, ux, uy, kk.w * 0.56, kk.d * 0.5, h, h + 4.4, C('#a9c1cd'), E.jan);
+        M.caixa(kk.cx, kk.cy, ux, uy, kk.w * 0.56 + 0.4, kk.d * 0.5 + 0.4, h + 4.4, h + 4.9, fx, 2);
+      }
       if (n >= 4 && ring.length) {   // caixa d'água / máquinas no telhado
         const q = semente % 3;
         if (tipo !== 'uni' || q) M.caixa(cx, cy, 1, 0, 2.2, 2.2, h + 0.05, h + 1.5, C('#9ea4a8'), 6);
@@ -197,7 +211,7 @@
     if (fi < 0) return;
     const a = ring[fi], b = ring[(fi + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const ex = (b[0] - a[0]) / L, ey = (b[1] - a[1]) / L, nx = ey, ny = -ex;
-    const base = tipo === 'uni' ? 22 : tipo === 'upa' ? 14 : tipo === 'ee' || tipo === 'em' ? 12 : 9;
+    const base = tipo === 'uni' ? 30 : tipo === 'upa' ? 14 : tipo === 'ee' || tipo === 'em' ? 12 : 9;
     const sw = Math.max(3.2, Math.min(L * 0.78, base)), sh = sw * CH / CW;
     const mx = (a[0] + b[0]) / 2 + nx * 0.22, my = (a[1] + b[1]) / 2 + ny * 0.22;
     const z0 = gab ? h - 0.55 - sh : tipo === 'uni' ? h + 0.5 : h - 0.35;
@@ -309,6 +323,65 @@
         M.caixa(f[0], f[1], ex, ey, 0.7, 0.07, 6.75, 7.2, C(fl[i][1]), 6);
       }
       const b = at(0, 0); M.caixa(b[0], b[1], ex, ey, w, d * 0.6, 0, 0.25, CONCRETO, 6);
+    } else if (k === 'pa') {   // praça de convivência: piso de pedra, fonte, bancos, árvores e postes
+      const sh = hash(String(Math.round(cx * 10) + ',' + Math.round(cy * 10)));
+      const c = at(0, 0); M.caixa(c[0], c[1], ex, ey, w, d, 0, 0.1, C('#cdc5b3'), 6);
+      M.piso(c[0], c[1], ex, ey, w - 1.6, d - 1.6, 0.11, C('#e4ddcd'), 6);
+      for (const t of [-1, 1]) { const p = at(0, t * (d / 2 - 2.9)); M.caixa(p[0], p[1], ex, ey, w - 3, 0.6, 0.11, 0.13, C('#b9ae98'), 6); }
+      if (w >= 18 && d >= 14) {
+        const f = at(0, 0), r0 = Math.min(2.8, d / 5);
+        M.cil(f[0], f[1], r0, 0, 0.7, CONCRETO, 6, 14); M.cil(f[0], f[1], r0 - 0.35, 0.65, 0.72, C('#5fb7d6'), 6, 14);
+        M.cil(f[0], f[1], 0.4, 0.7, 2.2, CONCRETO, 6, 8); M.cil(f[0], f[1], 0.18, 2.2, 3.0, C('#bfe6f2'), 6, 8);
+      }
+      for (const t of [-1, 1]) for (let s = -w / 2 + 4; s <= w / 2 - 3.9; s += 6.5) {
+        if (Math.abs(s) < 3.6 && d < 18) continue;
+        const b = at(s, t * (d / 2 - 1.4)), bk = at(s, t * (d / 2 - 0.85));
+        M.caixa(b[0], b[1], ex, ey, 1.8, 0.5, 0.35, 0.48, C('#8a5a35'), 6);
+        M.caixa(bk[0], bk[1], ex, ey, 1.8, 0.1, 0.48, 1.0, C('#8a5a35'), 6);
+        for (const u of [-0.7, 0.7]) { const l = at(s + u, t * (d / 2 - 1.4)); M.caixa(l[0], l[1], ex, ey, 0.12, 0.4, 0, 0.35, ACO, 6); }
+      }
+      for (const s of [-1, 1]) for (const t of [-1, 1]) {
+        const p = at(s * (w / 2 - 1.5), t * (d / 2 - 1.2)), g = (sh + (s + 2) * 3 + (t + 2)) % 3;
+        M.caixa(p[0], p[1], ex, ey, 0.3, 0.3, 0.1, 2.0, C('#6b4a2f'), 6);
+        M.cil(p[0], p[1], 1.5 - g * 0.12, 1.8, 3.4 + g * 0.3, C(['#3f8f4a', '#4fa356', '#2f7d45'][g]), 6, 8);
+        M.cil(p[0], p[1], 1.0, 3.3 + g * 0.3, 4.4 + g * 0.3, C('#58b062'), 6, 8);
+      }
+      for (const s of [-0.28, 0.28]) { const p = at(s * w, 0); M.caixa(p[0], p[1], ex, ey, 0.12, 0.12, 0.1, 3.8, ACO, 6); M.caixa(p[0], p[1], ex, ey, 0.55, 0.55, 3.8, 3.95, LUZ, 7); }
+    } else if (k === 'pk') {   // estacionamento com carros
+      const c = at(0, 0); M.caixa(c[0], c[1], ex, ey, w, d, 0, 0.06, C('#4a4d52'), 6);
+      const cores = ['#d9d9d6', '#2c3e50', '#9b2d30', '#7a8288', '#1f4d7a', '#e8e4d8', '#3b3f44', '#c9a227'];
+      const sh = hash(String(Math.round(cx * 10) + ',' + Math.round(cy * 10)));
+      const fil = d >= 11 ? [-d / 2 + 2.6, d / 2 - 2.6] : [0];
+      const comp = d >= 11 ? 4.6 : Math.min(4.6, d - 1);
+      fil.forEach((t, fj) => {
+        let n = 0;
+        for (let s = -w / 2 + 1.6; s <= w / 2 - 1.5; s += 2.6, n++) {
+          const l = at(s - 1.3, t); M.caixa(l[0], l[1], ex, ey, 0.1, comp, 0.06, 0.075, LINHA, 6);
+          if ((sh + n * 7 + fj * 5) % 10 < 3) continue;
+          const p = at(s, t), co = C(cores[(sh + n * 3 + fj) % cores.length]);
+          M.caixa(p[0], p[1], ex, ey, 1.8, 4.2, 0.2, 0.85, co, 6);
+          const q = at(s, t - 0.2); M.caixa(q[0], q[1], ex, ey, 1.6, 2.4, 0.85, 1.45, C('#27323c'), 6);
+        }
+      });
+      for (const s of [-1, 1]) { const p = at(s * (w / 2 - 0.6), 0); M.caixa(p[0], p[1], ex, ey, 0.12, 0.12, 0, 4.2, ACO, 6); M.caixa(p[0], p[1], ex, ey, 0.6, 0.6, 4.2, 4.35, LUZ, 7); }
+    } else if (k === 'an') {   // anfiteatro: palco e arquibancada em semicírculo
+      const base = at(0, -d / 2 + 3.0);
+      M.cil(base[0], base[1], 2.9, 0, 0.5, C('#a8825a'), 6, 14);
+      for (let i = 0; i < 4; i++) {
+        const r = 4.6 + 1.35 * i, nseg = 10;
+        for (let j = 0; j < nseg; j++) {
+          const th = (j + 0.5) / nseg * Math.PI, u = Math.cos(th) * r, v = Math.sin(th) * r;
+          const p = at(u, -d / 2 + 3.0 + v), dx = ex * -Math.sin(th) + R.nx * Math.cos(th), dy = ey * -Math.sin(th) + R.ny * Math.cos(th);
+          M.caixa(p[0], p[1], dx, dy, r * Math.PI / nseg * 1.03, 1.2, 0, 0.28 * (i + 1) + 0.15, i % 2 ? C('#cfc7b4') : C('#bdb5a2'), 6);
+        }
+      }
+      for (const s of [-1, 1]) { const p = at(s * 3.6, -d / 2 + 1.0); M.caixa(p[0], p[1], ex, ey, 0.14, 0.14, 0, 3.6, ACO, 6); M.caixa(p[0], p[1], ex, ey, 0.6, 0.6, 3.6, 3.75, LUZ, 7); }
+    } else if (k === 'ca') {   // calçadão entre blocos
+      const c = at(0, 0); M.caixa(c[0], c[1], ex, ey, w, d, 0, 0.07, C('#d6cfbf'), 6);
+      const m = at(0, 0); M.caixa(m[0], m[1], ex, ey, w - 0.6, 0.12, 0.07, 0.085, C('#c0b8a5'), 6);
+      if (w > 18) for (let s = -w / 2 + 6; s < w / 2 - 3; s += 14) {
+        const p = at(s, d / 2 + 0.3); M.caixa(p[0], p[1], ex, ey, 0.1, 0.1, 0, 3.4, ACO, 6); M.caixa(p[0], p[1], ex, ey, 0.5, 0.5, 3.4, 3.55, LUZ, 7);
+      }
     } else if (k === 'pt' && uvPortal) {   // portal da universidade com o nome
       const cc = C(cor), H = 6.4, bh = Math.min(1.6, (w - 1) * CH / CW + 0.3);
       for (const s of [-1, 1]) { const p = at(s * (w / 2 - 0.5), 0); M.caixa(p[0], p[1], ex, ey, 1.0, 1.0, 0, H, cc, 6); M.caixa(p[0], p[1], ex, ey, 0.5, 1.05, 0.6, H - 1, LUZ, 7); }
