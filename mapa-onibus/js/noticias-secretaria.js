@@ -390,6 +390,7 @@
     show: show,
     close: closeStrip,
     id: function () { return openId; },
+    item: function (id) { const s = data && data.secretarias && data.secretarias[id]; return (s && s.item) || null; },
     humorFromItem: humorFromItem,
     forcedHumor: forcedHumor,
   };
