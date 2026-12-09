@@ -1,0 +1,48 @@
+id,nome,rede,W,D,como,sobra_na_via,obs,dist_via_m
+w439263681,Idaza,b,26,20,completo,0.0,,15
+n5761771973,Maxsul,b,34,26,completo,0.0,,13
+w307968100,Posto Petro Foz,b,33,32,completo,0.0,,25
+n4202746598,,b,34,26,completo,0.0,perto de farmácia,25
+n4202757790,Shell,s,34,26,completo,0.0,,17
+w306210583,Bouro branco,b,54,34,completo,0.0,,30
+w306044125,,i,45,34,completo,0.003,,22
+n3131166068,,s,34,26,completo,0.0,,29
+n4943226916,Posto Prisma,i,34,26,completo,0.0,,25
+w306865331,Posto Schimmelpfeng,i,29,25,completo,0.0,,15
+w241298903,Ipiranga,i,32,26,completo,0.005,perto de farmácia,19
+n3131166067,,i,34,26,completo,0.0,,25
+w503887830,Posto Uruçuí,p,41,20,completo,0.0,perto de farmácia,23
+n5375596946,Posto Ibiza,b,34,26,completo,0.0,perto de farmácia,10
+n10580211134,Posto Delta,b,34,26,completo,0.0,,14
+n13897670803,Auto Posto Duro Verde,b,34,26,completo,0.0,,24
+n11300153795,Posto Petrobras - Vila C,p,34,26,completo,0.0,,17
+n5375596945,Posto Azteca,b,34,26,completo,0.0,,11
+w306950223,Posto Formula Foz,s,49,34,completo,0.0,,21
+w307092874,Posto Via Sul,b,42,30,completo,0.022,,14
+n3136115175,Shell,s,34,26,completo,0.0,,5
+n10580385681,Posto Terra,i,34,26,completo,0.0,,15
+w439957865,Posto Damo,b,32,21,completo,0.0,,22
+n7058716286,Posto Via Sul,b,34,26,completo,0.0,,20
+n13897670802,Auto Posto Safira,b,34,26,completo,0.0,,19
+w585015079,Posto Boneti,p,26,29,completo,0.0,,22
+w609053152,,b,26,29,completo,0.0,,28
+n13233697402,Viasul,b,34,26,completo,0.0,,12
+w440507749,Posto Oklahoma,i,54,34,completo,0.0,,41
+n1471276235,Maxsul,b,34,26,completo,0.0,,35
+n6388332139,RodoFoz,b,34,26,completo,0.0,,28
+n13238149107,Auto Posto América,b,26,18,completo,0.002,perto de farmácia,13
+n11301165576,Posto Consalter,b,34,26,completo,0.0,,22
+n7138923185,Posto formulafoz,b,34,26,completo,0.0,,18
+n11382607681,Auto Posto Ipiranga - Cézar,i,34,26,completo,0.002,,20
+n11294599057,Beto Auto Posto,b,34,26,completo,0.0,,21
+n6943527986,Posto Damo,b,34,26,completo,0.002,,27
+w614630653,,p,26,21,completo,0.0,,27
+w689163731,Auto Posto Shell - Rota Vila,s,47,31,completo,0.003,,23
+n5303217171,Auto Posto Petrobras,p,34,26,completo,0.0,,19
+n13189097807,Prosto consalter,b,34,26,completo,0.004,,26
+n11382593548,Auto Posto Beto,b,34,26,completo,0.0,,20
+w566459224,Shell,s,26,34,completo,0.0,,45
+w651844165,,b,26,20,completo,0.0,,15
+n2958079327,Shell,s,34,26,completo,0.0,,40
+n2956751131,Posto Acaray,p,34,26,totem,0.0,,51
+n5339986845,Posto Gasparin,i,34,26,totem,0.0,,54
