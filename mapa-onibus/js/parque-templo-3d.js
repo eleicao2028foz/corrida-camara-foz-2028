@@ -117,6 +117,7 @@
     }
   };
   M.n = function () { return this.v.length / 10; };
+  M.escala = function (i0, k, cx, cy) { const v = this.v; for (let i = i0 * 10; i < v.length; i += 10) { v[i] = cx + (v[i] - cx) * k; v[i + 1] = cy + (v[i + 1] - cy) * k; v[i + 2] *= k; } };
 
   const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
   const rnd = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -152,11 +153,10 @@
   const VERDES = ['#2f6b2a', '#3b7a30', '#28602b', '#4a8a36', '#356f2e', '#1f5a28', '#55923a'].map(hex);
   function arvore(g, x, y, h, R, r, flor) {
     const cor = flor ? hex(flor) : VERDES[Math.floor(r() * VERDES.length)], cor2 = flor ? cor.map((c) => c * 0.82) : VERDES[Math.floor(r() * VERDES.length)];
-    g.caixa(x, y, 0, 0.55, 0.55, h * 0.55, hex('#5b4330'), r() * 3);
-    const zb = h * 0.42, hb = h * 0.22;
-    g.cilindro(x, y, zb, R * 0.35, R, hb, 6, cor);
-    g.cilindro(x, y, zb + hb, R, 0, h - zb - hb, 6, cor2);
-    if (r() < 0.3) { const a = r() * 6.3, d = R * 0.55; g.cilindro(x + Math.cos(a) * d, y + Math.sin(a) * d, zb + hb * 0.4, R * 0.25, R * 0.62, hb * 0.8, 5, cor2); g.cilindro(x + Math.cos(a) * d, y + Math.sin(a) * d, zb + hb * 1.2, R * 0.62, 0, h * 0.28, 5, cor); }
+    g.cilindro(x, y, 0, 0.36, 0.28, h * 0.6, 4, hex('#5b4330'));
+    const rz = (h * 0.62) / 2, zc = h - rz;   // copa redonda (mata atlântica), às vezes com uma segunda copa ao lado
+    g.ovo(x, y, zc, R, R * (0.85 + r() * 0.3), rz, 5, 3, cor, r() * 3);
+    if (r() < 0.22) { const a = r() * 6.3, d = R * 0.7; g.ovo(x + Math.cos(a) * d, y + Math.sin(a) * d, zc - rz * 0.35, R * 0.65, R * 0.65, rz * 0.7, 5, 3, cor2); }
   }
   function palmeira(g, x, y, h, r) {
     g.cilindro(x, y, 0, 0.3, 0.2, h, 5, hex('#7a6a4f'));
@@ -248,8 +248,8 @@
       const k = Math.max(1, Math.round(len / 5));
       for (let j = 0; j < k; j++) {
         const t = j / k, x = a[0] + dx * t, y = a[1] + dy * t;
-        if ((s + j) % 2 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg * 0.8, y + ny * sg * 0.8, 0], [x + nx * sg * 0.8, y + ny * sg * 0.8, H], 0.18, escura);
-        for (const sg of [-1, 1]) g.barra([x + nx * sg, y + ny * sg, H + 0.2], [x + nx * sg, y + ny * sg, H + 1.0], 0.09, escura);
+        if ((s + j) % 3 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg * 0.8, y + ny * sg * 0.8, 0], [x + nx * sg * 0.8, y + ny * sg * 0.8, H], 0.2, escura);
+        if ((s + j) % 2 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg, y + ny * sg, H + 0.2], [x + nx * sg, y + ny * sg, H + 1.0], 0.1, escura);
       }
       s += k;
     }
@@ -427,8 +427,8 @@
     g.piramide(x, y, 4.5, 1.25, 1.25, 0.65, verm); g.cilindro(x, y, 5.1, 0.1, 0.02, 0.4, 4, ouro);
   }
   function estatua(g, x, y, a, k) {
-    const branco = hex('#f3f0e7'), ouro = hex('#d9a92e'), pedra = hex('#a9a396'), sombra = hex('#d8d2c3');
-    g.caixa(x, y, 0, 0.95, 0.95, 0.75, pedra, a, 1, hex('#bdb6a8'));
+    const branco = hex('#fbf9f3'), ouro = hex('#e0ad2c'), pedra = hex('#cfc8b8'), sombra = hex('#ece7dc');
+    g.caixa(x, y, 0, 0.95, 0.95, 0.75, pedra, a, 1, hex('#ddd6c6'));
     g.cilindro(x, y, 0.75, 0.44, 0.34, 0.5, 6, branco);
     g.cilindro(x, y, 1.25, 0.34, 0.26, 1.0, 6, k % 2 ? branco : sombra);
     g.barra([x + Math.cos(a) * 0.3, y + Math.sin(a) * 0.3, 1.6], [x + Math.cos(a) * 0.3, y + Math.sin(a) * 0.3, 1.95], 0.16, ouro);   // mãos juntas
@@ -512,11 +512,11 @@
     g.telhado(0, 24, 2.4, 2.6, 2.6, 1.1, 0.4, hex('#6e5a3a'), 0, null, 2, 2);
     pavilhao(g, -16, 28, true); pavilhao(g, 16, 28, false);
     // o Buda dourado no fim do pátio, de frente para quem chega
-    buda(g, 0, 42);
+    let i1 = g.n(); buda(g, 0, 42); g.escala(i1, 1.3, 0, 42);
     for (const sg of [-1, 1]) for (const v of [36, 48]) poste(g, sg * 8, v);
     // avenida com as 120 estátuas: quatro fileiras de 30
     let k = 0;
-    for (const u of [-10.5, -7.3, 7.3, 10.5]) for (let i = 0; i < 30; i++) { const v = 52 + i * 1.82; estatua(g, u, v, u < 0 ? 0 : Math.PI, k++); }
+    for (const u of [-10.5, -7.3, 7.3, 10.5]) for (let i = 0; i < 30; i++) { const v = 52 + i * 1.82; i1 = g.n(); estatua(g, u, v, u < 0 ? 0 : Math.PI, k++); g.escala(i1, 1.3, u, v); }
     S.estatuas = k;
     for (const sg of [-1, 1]) for (let i = 0; i < 6; i++) poste(g, sg * 5.0, 54 + i * 10.4);
     // pagode de sete andares ao lado da avenida e jardins
