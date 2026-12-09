@@ -352,6 +352,22 @@ for s in sites:
                 feitos_pares.add(frozenset((ka, kb)))
                 caminhos.append(['ca', round((p1.x + p2.x) / 2, 1), round((p1.y + p2.y) / 2, 1), round(math.degrees(math.atan2(p2.y - p1.y, p2.x - p1.x))), round(seg.length + 0.8, 1), 2.6])
         anexos += caminhos[:28]
+    patios = []
+    if t == 'uni':   # pátio central: buracos fechados entre os prédios do campus (fechamento morfológico), preenchidos por uma praça contínua
+        U_ = unary_union([p for _, p in pred])
+        vistos = []
+        for Rc in (6, 8, 10, 12, 14, 16, 18, 20, 22):
+            Cc = U_.buffer(Rc, join_style=1).buffer(-Rc, join_style=1)
+            for g_ in (Cc.geoms if Cc.geom_type == 'MultiPolygon' else [Cc]):
+                for h_ in g_.interiors:
+                    H_ = Polygon(h_).buffer(0)
+                    if H_.area < 600: continue
+                    if any(H_.intersection(v).area > 0.3 * min(H_.area, v.area) for v in vistos): continue
+                    H_ = H_.difference(vias).difference(U_)
+                    if H_.geom_type != 'Polygon': H_ = max(H_.geoms, key=lambda z: z.area)
+                    if H_.area < 600: continue
+                    H_ = H_.simplify(1.5)
+                    vistos.append(H_); patios.append(H_)
     # ---- saída ----
     h0, lv0 = ALT[t]
     B = []
@@ -388,6 +404,9 @@ for s in sites:
             if g.area > 0 and (g.intersection(E).area / g.area >= 0.3 or E.contains(g.centroid)): esconder.add(int(bid[k2])); claimed.add(bid[k2])
     tp, tx = placas(s)
     site = {'t': t, 'c': [round(o[0], 6), round(o[1], 6)], 'p': [tidx(tp), tidx(tx)], 'b': B, 'x': anexos}
+    if patios:
+        site['q'] = [[v for x, y in list(shapely.geometry.polygon.orient(H_, 1.0).exterior.coords)[:-1] for v in (round(x * 5), round(y * 5))] for H_ in patios]
+        for H_ in patios: novos_m.append(to_ll(H_, o))
     if t == 'uni': site['cor'] = s['cor']
     if s['ref'][0] != 'uni': site['r'] = [0 if s['ref'][0] == 'saude' else 1, s['ref'][1]]
     S.append(site)
