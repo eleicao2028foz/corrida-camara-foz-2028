@@ -1,0 +1,174 @@
+ref,nome,tipo,como,predios,area_m2,anexos
+saude:0,CRAS Leste,cras,prédio no ponto,1,191,mq
+saude:1,CRAS Nordeste,cras,prédio no ponto,1,214,mq
+saude:2,CRAS Norte,cras,prédio no ponto,1,327,mq
+saude:3,CRAS Oeste,cras,prédio no ponto,1,300,mq
+saude:4,CRAS Sul,cras,bloco padrão,1,240,
+saude:5,Núcleo de Saúde AKLP,ubs,prédio no ponto,1,572,mq
+saude:6,Núcleo de Saúde Profilurb II,ubs,prédio no ponto,1,517,mq
+saude:7,Núcleo de Saúde São João,ubs,prédio no ponto,1,706,mq
+saude:8,UBS CAIC Porto Meira,ubs,prédio no ponto,1,1008,mq
+saude:9,UBS Campos do Iguaçu,ubs,prédio no ponto,1,545,mq
+saude:10,UBS Carimã,ubs,prédio no ponto,1,1313,mq
+saude:11,UBS Cidade Nova,ubs,prédio no ponto,1,729,mq
+saude:12,UBS Jardim América,ubs,prédio no ponto,1,492,mq
+saude:13,UBS Jardim Curitibano,ubs,prédio no ponto,1,570,mq
+saude:14,UBS Jardim Jupira,ubs,bloco padrão,1,165,
+saude:15,UBS Jardim São Paulo,ubs,prédio no ponto,1,602,mq
+saude:16,UBS Jardim São Paulo II,ubs,prédio no ponto,1,485,mq
+saude:17,UBS Maracanã,ubs,prédio no ponto,1,571,mq
+saude:18,UBS Morumbi II,ubs,prédio no ponto,1,258,mq
+saude:19,UBS Morumbi III,ubs,prédio no ponto,1,498,mq
+saude:20,UBS Ouro Verde,ubs,prédio no ponto,1,559,
+saude:21,UBS Padre Monti,ubs,bloco padrão,1,165,
+saude:22,UBS Portal da Foz,ubs,prédio no ponto,1,483,mq
+saude:23,UBS Porto Belo,ubs,prédio no ponto,1,863,mq
+saude:24,UBS Profilurb I,ubs,prédio no ponto,1,131,mq
+saude:25,UBS Sol de Maio,ubs,prédio no ponto,1,130,mq
+saude:26,UBS Três Bandeiras,ubs,prédio no ponto,1,356,mq
+saude:27,UBS Três Lagoas,ubs,prédio no ponto,1,237,
+saude:28,UBS Vila Adriana,ubs,prédio no ponto,1,150,mq
+saude:29,UBS Vila C,ubs,prédio no ponto,1,444,mq
+saude:30,UBS Vila C Nova,ubs,prédio no ponto,1,482,mq
+saude:31,UBS Vila Yolanda,ubs,prédio no ponto,1,716,mq
+saude:32,UPA Dr. Walter Cavalcanti Barbosa,upa,prédio no ponto,1,488,mq ab
+saude:33,UPA João Samek,upa,bloco padrão,1,535,ab
+educacao:0,CEEBJA Helena Kolody,ee,prédio no ponto,1,311,mq bd
+educacao:1,CEEBJA Professor Orides Balotin Guerra,ee,prédio no ponto,1,2253,mq bd
+educacao:2,CMEI Amina Barakat,cmei,prédio no ponto,1,191,pq
+educacao:3,CMEI Amor Perfeito,cmei,prédio no ponto,1,255,mq pq
+educacao:4,CMEI Antônio Ferreira Damião Neto,cmei,prédio no ponto,1,176,mq pq
+educacao:5,CMEI Ariano Vilar Suassuna,cmei,prédio no ponto,1,2000,mq pq
+educacao:6,CMEI Braiz de Moura,cmei,lote OSM w1490195823,3,1708,mq pq
+educacao:7,CMEI Bárbara Mattos Januário,cmei,prédio no ponto,1,161,mq pq
+educacao:8,CMEI Campos do Iguaçu,cmei,prédio no ponto,1,422,mq pq
+educacao:9,CMEI Carlos Gauto,cmei,prédio no ponto,1,473,pq
+educacao:10,CMEI Celeste Sottomaior,cmei,lote OSM w1053100122,1,1542,mq pq
+educacao:11,CMEI Cláudio da Silva Lourenço,cmei,prédio no ponto,1,409,pq
+educacao:12,CMEI Comendador Pedro Jacob Lakus,cmei,prédio no ponto,1,369,mq pq
+educacao:13,CMEI Dom Olívio Aurélio Fazza,cmei,prédio no ponto,1,1898,mq pq
+educacao:14,CMEI Elfrida Keller,cmei,prédio no ponto,1,171,mq pq
+educacao:15,CMEI Flor de Acácia,cmei,prédio no ponto,1,241,mq pq
+educacao:16,CMEI Flor de Lis,cmei,bloco padrão,1,220,pq
+educacao:17,CMEI Guilherme Augusto Terres dos Santos,cmei,lote OSM w1053393904,4,3140,mq pq
+educacao:18,CMEI Inácia Menezes dos Santos,cmei,lote OSM w1053062004,12,6923,mq pq
+educacao:19,CMEI José Bento Vidal,cmei,lote OSM w244853799,11,8628,mq pq
+educacao:20,CMEI João de Aquino,cmei,prédio no ponto,1,414,pq
+educacao:21,CMEI Julia Ferrais,cmei,prédio no ponto,1,476,mq pq
+educacao:22,CMEI Lindóia,cmei,prédio no ponto,1,662,mq pq
+educacao:23,CMEI Mamãe Agenora,cmei,prédio no ponto,1,326,mq pq
+educacao:24,CMEI Maricota Basso,cmei,prédio no ponto,1,666,mq pq
+educacao:25,CMEI Novo Horizonte,cmei,prédio no ponto,1,632,mq pq
+educacao:26,CMEI Ouro Verde,cmei,prédio no ponto,1,152,mq pq
+educacao:27,CMEI Ozires Santos,cmei,prédio no ponto,1,179,mq pq
+educacao:28,CMEI Pingo de Gente,cmei,prédio no ponto,1,416,mq pq
+educacao:29,CMEI Profª Elaine Bernardes Ribeiro,cmei,lote OSM w1490200921,6,1538,mq pq
+educacao:30,CMEI Profª Gemara Coelho,cmei,prédio no ponto,1,312,mq pq
+educacao:31,CMEI Profª Heley de Abreu Silva Batista,cmei,prédio no ponto,1,636,mq pq
+educacao:32,CMEI Profª Nilva de Jesus,cmei,prédio no ponto,1,674,mq pq
+educacao:33,CMEI Profª Nídia Benitez,cmei,prédio no ponto,1,811,mq pq
+educacao:34,CMEI Profª Onira Caprini Paiz,cmei,prédio no ponto,1,422,mq pq
+educacao:35,CMEI Profª Simone Walquiria Grignet,cmei,prédio no ponto,1,694,mq pq
+educacao:36,CMEI Profª Vanderli Bertacchini Moreira,cmei,prédio no ponto,1,1012,mq pq
+educacao:37,CMEI Profª Viviane Jara Benitez,cmei,prédio no ponto,1,1772,mq pq
+educacao:38,CMEI Ramona Rodrigues Dotto,cmei,prédio no ponto,1,525,mq pq
+educacao:39,CMEI Rosa Cirilo de Castro,cmei,prédio no ponto,1,627,mq pq
+educacao:40,CMEI Rubem Azevedo Alves,cmei,prédio no ponto,1,2703,mq pq
+educacao:41,CMEI Shalon - Osvaldo Goch,cmei,prédio no ponto,1,460,pq
+educacao:42,CMEI Soldadinho de Chumbo,cmei,prédio no ponto,1,806,mq pq
+educacao:43,CMEI São Francisco,cmei,prédio no ponto,1,1666,pq
+educacao:44,CMEI Três Lagoas,cmei,prédio no ponto,1,502,mq pq
+educacao:45,CMEI Victório Basso,cmei,prédio no ponto,1,1896,mq pq
+educacao:46,CMEI Vila Esmeralda,cmei,prédio no ponto,1,221,pq
+educacao:47,CMEI Zilda Arns Neumann,cmei,prédio no ponto,1,2855,mq pq
+educacao:48,Colégio Cívico Militar Carlos Drummond de Andrade,ee,prédio no ponto,1,337,mq bd
+educacao:49,Colégio Estadual Almirante Tamandaré,ee,prédio no ponto,1,403,mq bd
+educacao:50,Colégio Estadual Almiro Sartori,ee,prédio no ponto,1,634,mq bd
+educacao:51,Colégio Estadual Ayrton Senna da Silva,ee,lote OSM w712353189,9,2997,mq qa bd
+educacao:52,Colégio Estadual Bartolomeu Mitre (5º Colégio da Polícia Militar),ee,lote OSM w308744610,9,4157,mq qa bd
+educacao:53,Colégio Estadual Barão do Rio Branco,ee,lote OSM w386688872,8,4345,mq qa bd
+educacao:54,Colégio Estadual Cataratas do Iguaçu,ee,lote OSM w289915515,8,2785,mq qa bd
+educacao:55,Colégio Estadual Cívico Militar Ipê Roxo,ee,prédio no ponto,1,414,mq bd
+educacao:56,Colégio Estadual Cívico Militar Presidente Castelo Branco,ee,lote OSM w306678708,8,2584,mq bd
+educacao:57,Colégio Estadual Cívico Militar Presidente Costa e Silva,ee,lote OSM w709004815,9,3316,mq qa bd
+educacao:58,Colégio Estadual Cívico Militar Professora Carmelita de Souza Dias,ee,prédio no ponto,1,273,mq bd
+educacao:59,Colégio Estadual Cívico Militar Sol de Maio,ee,prédio no ponto,1,536,mq bd
+educacao:60,Colégio Estadual Cívico Militar Tarquínio Santos,ee,lote OSM w440507742,11,3127,mq qa bd
+educacao:61,Colégio Estadual Cívico-militar Tancredo de Almeida Neves,ee,lote OSM w712363795,11,2383,mq qa bd
+educacao:62,Colégio Estadual Dom Pedro II,ee,lote OSM w677335297,12,3159,mq qa bd
+educacao:63,Colégio Estadual Dr. Arnaldo Busatto,ee,lote OSM w712334386,9,3623,mq qa bd
+educacao:64,Colégio Estadual Gustavo Dobrandino da Silva,ee,prédio no ponto,1,411,mq bd
+educacao:65,Colégio Estadual Jorge Schimmelpfeng,ee,lote OSM w708997648,12,2902,mq qa bd
+educacao:66,Colégio Estadual Juscelino Kubitschek de Oliveira,ee,prédio no ponto,1,532,mq bd
+educacao:67,Colégio Estadual Manoel Moreira Pena (Colégio Agrícola),ee,prédio no ponto,1,592,mq bd
+educacao:68,Colégio Estadual Monsenhor Guilherme,ee,prédio no ponto,1,369,mq bd
+educacao:69,Colégio Estadual Paulo Freire,ee,prédio no ponto,1,535,mq bd
+educacao:70,Colégio Estadual Pioneiros,ee,prédio no ponto,1,417,mq bd
+educacao:71,Colégio Estadual Professor Flávio Warken,ee,lote OSM w709007904,12,3454,mq bd
+educacao:72,Colégio Estadual Professor Mariano Camilo Paganoto,ee,lote OSM w712359600,1,708,mq qa bd
+educacao:73,Colégio Estadual Santa Rita,ee,prédio no ponto,1,300,mq bd
+educacao:74,Colégio Estadual Três Fronteiras,ee,prédio no ponto,1,536,mq bd
+educacao:75,Colégio Estadual Ulysses Guimarães,ee,prédio no ponto,1,286,mq bd
+educacao:76,Escola Municipal Acácio Pedroso,em,prédio no ponto,1,307,mq bd
+educacao:77,Escola Municipal Adele Zanotto Scalco (CAIC Porto Meira),em,prédio no ponto,1,1175,mq bd
+educacao:78,Escola Municipal Ademar Marques Curvo,em,prédio no ponto,1,443,mq bd
+educacao:79,Escola Municipal Altair Ferrais da Silva “Zizo”,em,prédio no ponto,1,1637,mq bd
+educacao:80,Escola Municipal Antônio Gonçalves Dias,em,prédio no ponto,1,638,mq bd
+educacao:81,Escola Municipal Augusto Werner,em,pulado: dentro de outro equipamento,0,0,
+educacao:82,Escola Municipal Belvedere,em,prédio no ponto,1,1148,mq bd
+educacao:83,Escola Municipal Brigadeiro Antonio Sampaio,em,prédio no ponto,1,146,mq bd
+educacao:84,Escola Municipal Carlos Gomes,em,prédio no ponto,1,1464,mq bd
+educacao:85,Escola Municipal Cecília Meireles,em,prédio no ponto,1,872,mq bd
+educacao:86,Escola Municipal Ceres de Ferrante,em,prédio no ponto,1,275,mq bd
+educacao:87,Escola Municipal Cora Coralina,em,prédio no ponto,1,1528,mq bd
+educacao:88,Escola Municipal Cândido Portinari,em,prédio no ponto,1,454,mq bd
+educacao:89,Escola Municipal Dr. Dirceu Lopes,em,prédio no ponto,1,680,mq bd
+educacao:90,Escola Municipal Duque de Caxias,em,prédio no ponto,1,940,mq bd
+educacao:91,Escola Municipal Eleodoro Ébano Pereira,em,prédio no ponto,1,337,mq bd
+educacao:92,Escola Municipal Eloi Lohmann,em,prédio no ponto,1,861,mq bd
+educacao:93,Escola Municipal Emílio de Menezes,em,prédio no ponto,1,2274,mq bd
+educacao:94,Escola Municipal Frederico Engel,em,prédio no ponto,1,881,mq bd
+educacao:95,Escola Municipal Gabriela Mistral,em,prédio no ponto,1,2379,mq bd
+educacao:96,Escola Municipal Irio Manganelli,em,lote OSM w1053062004,2,71,qc bd
+educacao:97,Escola Municipal Jardim Naipi,em,prédio no ponto,1,511,mq bd
+educacao:98,Escola Municipal Jorge Amado,em,lote OSM w1051128318,9,3967,mq qc bd
+educacao:99,Escola Municipal João Adão da Silva,em,prédio no ponto,1,3573,mq bd
+educacao:100,Escola Municipal João XXIII,em,prédio no ponto,1,734,mq bd
+educacao:101,Escola Municipal João da Costa Viana,em,lote OSM w1053087293,12,6132,mq qc bd
+educacao:102,Escola Municipal Julio Pasa,em,prédio no ponto,1,516,mq bd
+educacao:103,Escola Municipal Monteiro Lobato,em,prédio no ponto,1,640,mq bd
+educacao:104,Escola Municipal Najla Barakat,em,prédio no ponto,1,573,mq bd
+educacao:105,Escola Municipal Olavo Bilac,em,prédio no ponto,1,1609,mq bd
+educacao:106,Escola Municipal Olímpio Rafagnin,em,prédio no ponto,1,505,mq bd
+educacao:107,Escola Municipal Osvaldo Cruz,em,prédio no ponto,1,696,mq bd
+educacao:108,Escola Municipal Padre Luigi Salvucci,em,prédio no ponto,1,703,mq bd
+educacao:109,Escola Municipal Papa João Paulo I,em,prédio no ponto,1,443,mq bd
+educacao:110,Escola Municipal Ponte da Amizade,em,prédio no ponto,1,769,mq bd
+educacao:111,Escola Municipal Presidente Getúlio Vargas,em,prédio no ponto,1,368,mq bd
+educacao:112,Escola Municipal Princesa Isabel,em,prédio no ponto,1,420,mq bd
+educacao:113,Escola Municipal Professor Benedicto João Cordeiro,em,prédio no ponto,1,1163,mq bd
+educacao:114,Escola Municipal Professor Pedro Viriato Parigot de Souza,em,prédio no ponto,1,1052,mq bd
+educacao:115,Escola Municipal Professora Elenice Milhorança,em,prédio no ponto,1,328,mq bd
+educacao:116,Escola Municipal Professora Josinete Holler dos Santos,em,bloco padrão,1,576,mq qc bd
+educacao:117,Escola Municipal Professora Lúcia Marlene Pena Nieradka,em,prédio no ponto,1,286,mq bd
+educacao:118,Escola Municipal Professora Rosália de Amorim Silva,em,prédio no ponto,1,962,mq bd
+educacao:119,Escola Municipal Professora Suzana Moraes Balem,em,prédio no ponto,1,1029,mq bd
+educacao:120,Escola Municipal Santa Rita de Cássia,em,prédio no ponto,1,608,mq bd
+educacao:121,Escola Municipal Três Bandeiras,em,prédio no ponto,1,1406,mq bd
+educacao:122,Escola Municipal Vila Shalon,em,prédio no ponto,1,732,mq bd
+educacao:123,Escola Municipal Vinícius de Moraes,em,prédio no ponto,1,320,mq bd
+educacao:124,Escola Municipal e Centro Escola-bairro Arnaldo Isidoro de Lima,em,pulado: dentro de outro equipamento,0,0,
+educacao:125,Escola Municipal Érico Veríssimo,em,prédio no ponto,1,4471,mq bd
+uni:unila-ju,UNILA – Campus Jardim Universitário,uni,lote OSM osm,18,8985,pt bd
+uni:unila-pti,UNILA – Itaipu Parquetec,uni,prédio no ponto,2,3773,pt bd
+uni:unila-almada,UNILA – Campus Almada,uni,lote OSM osm,1,301,pt bd
+uni:unila-vila-a,UNILA – Unidade Vila A,uni,lote OSM osm,3,740,pt bd
+uni:unioeste,UNIOESTE – Campus Foz do Iguaçu,uni,lote OSM osm,34,13756,pt bd
+uni:unioeste-pti,UNIOESTE – Itaipu Parquetec,uni,prédio no ponto,2,11387,pt bd
+uni:uab-pti,Universidade Aberta do Brasil – PTI,uni,prédio no ponto,1,1803,pt bd
+uni:ifpr,IFPR – Campus Foz do Iguaçu,uni,lote OSM osm,23,11014,pt bd
+uni:uniamerica,Uniamérica Descomplica,uni,prédio no ponto,1,4038,pt bd
+uni:unifoz,Unifoz – Faculdades Unificadas,uni,prédio no ponto,1,1195,pt bd
+uni:udc-centro,UDC – Centro Universitário Dinâmica das Cataratas,uni,prédio no ponto,1,318,pt bd
+uni:udc-vila-a,UDC Vila A / Faculdade Anglo-Americano,uni,lote OSM osm,40,21450,pt bd
+uni:cesufoz,CESUFOZ – Centro de Ensino Superior de Foz,uni,bloco padrão,1,720,pt bd

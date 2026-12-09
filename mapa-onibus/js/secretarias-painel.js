@@ -49,8 +49,10 @@
     else {
       map.addSource(SRC, { type: 'geojson', data: gj });
       const r = (a, b, c, d) => ['interpolate', ['linear'], ['zoom'], 11, a, 14, b, 17, c, 19, d];
-      map.addLayer({ id: L_HALO, type: 'circle', source: SRC, paint: { 'circle-radius': r(7, 9.5, 13.5, 16.5), 'circle-color': '#ffffff', 'circle-opacity': 0.92, 'circle-pitch-alignment': 'viewport' } });
-      map.addLayer({ id: L_DOT, type: 'circle', source: SRC, paint: { 'circle-radius': r(4.6, 6.8, 10, 12.5), 'circle-color': ['get', 'cor'], 'circle-stroke-color': 'rgba(42,49,56,.55)', 'circle-stroke-width': 1 } });
+      // a partir do zoom 15,5 os prédios 3D do equipamentos-3d.js aparecem: os pontos ficam translúcidos (o selecionado continua cheio)
+      const SOME = (a, b) => ['interpolate', ['linear'], ['zoom'], 15.5, a, 17, b];
+      map.addLayer({ id: L_HALO, type: 'circle', source: SRC, paint: { 'circle-radius': r(7, 9.5, 13.5, 16.5), 'circle-color': '#ffffff', 'circle-opacity': SOME(0.92, 0.4), 'circle-pitch-alignment': 'viewport' } });
+      map.addLayer({ id: L_DOT, type: 'circle', source: SRC, paint: { 'circle-radius': r(4.6, 6.8, 10, 12.5), 'circle-color': ['get', 'cor'], 'circle-opacity': SOME(1, 0.5), 'circle-stroke-color': 'rgba(42,49,56,.55)', 'circle-stroke-width': 1, 'circle-stroke-opacity': SOME(1, 0.5) } });
       map.addLayer({ id: L_SELH, type: 'circle', source: SRC, filter: ['==', ['get', 'i'], -1], paint: { 'circle-radius': r(13, 17, 23, 29), 'circle-color': ['get', 'cor'], 'circle-opacity': 0.28 } });
       map.addLayer({ id: L_SEL, type: 'circle', source: SRC, filter: ['==', ['get', 'i'], -1], paint: { 'circle-radius': r(8, 10.5, 14.5, 17.5), 'circle-color': ['get', 'cor'], 'circle-stroke-color': '#2a3138', 'circle-stroke-width': 3 } });
       map.on('click', L_DOT, aoClicarPonto);

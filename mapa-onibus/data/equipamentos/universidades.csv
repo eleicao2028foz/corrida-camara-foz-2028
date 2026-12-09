@@ -1,0 +1,14 @@
+id,nome,sigla,placa_topo,cor,osm,lon,lat,fonte
+unila-ju,UNILA – Campus Jardim Universitário,UNILA,UNIVERSIDADE FEDERAL DA INTEGRAÇÃO LATINO-AMERICANA,#0b6e4f,w700173959,,,OSM way 700173959 (amenity=university; Av. Tarquínio Joslin dos Santos 1000; site portal.unila.edu.br)
+unila-pti,UNILA – Itaipu Parquetec,UNILA,UNILA · ITAIPU PARQUETEC,#0b6e4f,w186805988;w186805991,,,OSM ways 186805988 e 186805991 (amenity=university; building; Av. Tancredo Neves 6731)
+unila-almada,UNILA – Campus Almada,UNILA,UNIVERSIDADE FEDERAL DA INTEGRAÇÃO LATINO-AMERICANA,#0b6e4f,w440860671,,,OSM way 440860671 (amenity=university; Av. Tancredo Neves 3838)
+unila-vila-a,UNILA – Unidade Vila A,UNILA,UNILA · UNIDADE ADMINISTRATIVA,#0b6e4f,w440860987,,,OSM way 440860987 (amenity=university; Av. Sílvio Américo Sasdelli 1842)
+unioeste,UNIOESTE – Campus Foz do Iguaçu,UNIOESTE,UNIVERSIDADE ESTADUAL DO OESTE DO PARANÁ,#1f5aa6,w361347444,,,OSM way 361347444 (amenity=university; Av. Tarquínio Joslin dos Santos)
+unioeste-pti,UNIOESTE – Itaipu Parquetec,UNIOESTE,UNIOESTE · ITAIPU PARQUETEC,#1f5aa6,w186805998;w556062577,,,OSM ways 186805998 e 556062577 (building=university)
+uab-pti,Universidade Aberta do Brasil – PTI,UAB,UNIVERSIDADE ABERTA DO BRASIL,#2a6fb0,w186805987,,,OSM way 186805987 (amenity=university; building)
+ifpr,IFPR – Campus Foz do Iguaçu,IFPR,INSTITUTO FEDERAL DO PARANÁ,#2f9e41,w472444241,,,OSM way 472444241 (amenity=university); endereço oficial Av. Araucária 780 – Vila A
+uniamerica,Uniamérica Descomplica,UNIAMÉRICA,CENTRO UNIVERSITÁRIO,#00a36c,w188413196,,,OSM way 188413196 (building=university; Av. das Cataratas 1118); endereço oficial uniamerica.br
+unifoz,Unifoz – Faculdades Unificadas,UNIFOZ,FACULDADES UNIFICADAS DE FOZ,#1d4f91,w483769649,,,OSM way 483769649 (amenity=university; Rua Tiradentes 469); INEP: Rua Tiradentes 460
+udc-centro,UDC – Centro Universitário Dinâmica das Cataratas,UDC,CENTRO UNIVERSITÁRIO DINÂMICA DAS CATARATAS,#c8102e,,-54.578659,-25.541054,Coordenada do Apontador para Rua Castelo Branco 349 (endereço oficial udc.edu.br); confere com a rua no OSM
+udc-vila-a,UDC Vila A / Faculdade Anglo-Americano,UDC,UDC VILA A · ANGLO-AMERICANO,#c8102e,w473378427,,,OSM way 473378427 (lote do Colégio Anglo Americano; Av. Paraná 5661 – Vila A = endereço da UDC Vila A no udc.edu.br e da FAA no e-MEC)
+cesufoz,CESUFOZ – Centro de Ensino Superior de Foz,CESUFOZ,CENTRO DE ENSINO SUPERIOR DE FOZ DO IGUAÇU,#243c7a,,-54.5747231,-25.5150313,Coordenada do diretório misterwhat para Av. Paraná 3695 (endereço da UNIP/Waze); confere com a Av. Paraná no OSM
