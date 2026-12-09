@@ -60,7 +60,7 @@
       sub: 'Buda dourado e 120 estátuas',
       icon: '🏯',
       ll: [-54.598813, -25.474282],
-      camera: { center: [-54.5985, -25.4746], zoom: 17.8, pitch: 62, bearing: -50 },
+      camera: { center: [-54.5985, -25.4746], zoom: 18.2, pitch: 62, bearing: -50 },
       voo: { dist: 420, alt: 160 }
     },
     {

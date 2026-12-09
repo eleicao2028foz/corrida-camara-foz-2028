@@ -350,7 +350,7 @@
       g.cilindro(x, y, 0.5, 0.05, 0.05, 2.2, 4, madEsc); g.cilindro(x, y, 2.7, 1.5, 0, 0.7, 8, hex('#e8e0c8')); }
     livres.push([RS.x, RS.y, 15], [E.x, E.y, 14], [P(0, 11)[0], P(0, 11)[1], 8]);
     // ---- a mata ----
-    const forte = ['#e9c537', '#d77ab4', '#f2f0ea'];   // ipê amarelo, ipê rosa e embaúba clara, poucos
+    const forte = ['#e9c537', '#d77ab4', '#e9c537'];   // ipê amarelo e ipê rosa, poucos
     let arvores = 0;
     for (let y = -250; y < 130; y += 10.2) for (let x = -250; x < 190; x += 10.2) {
       const px = x + (r() - 0.5) * 7.5, py = y + (r() - 0.5) * 7.5;
