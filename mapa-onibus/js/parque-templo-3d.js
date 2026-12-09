@@ -461,13 +461,13 @@
     const azulc = hex('#1b2a6b');
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.ovo(x + Math.cos(a) * 0.95, y - 0.25 + Math.sin(a) * 1.0, 11.8 + (i % 2) * 0.2, 0.26, 0.26, 0.26, 4, 2, azulc); }   // cachos do cabelo
     // auréola (mandorla) dourada atrás do Buda
-    g.e = 0.55;
+    g.e = 0.9;
     const cz = 8.3, ry = y - 3.4;
     for (let i = 0; i < 24; i++) {
       const a0 = i / 24 * 6.283, a1 = (i + 1) / 24 * 6.283, R = 5.6, r2 = 4.5;
-      g.tri([x, ry, cz], [x + Math.cos(a0) * r2, ry, cz + Math.sin(a0) * r2 * 1.05], [x + Math.cos(a1) * r2, ry, cz + Math.sin(a1) * r2 * 1.05], hex('#f9d96a'));
-      g.quad([x + Math.cos(a0) * r2, ry - 0.05, cz + Math.sin(a0) * r2 * 1.05], [x + Math.cos(a1) * r2, ry - 0.05, cz + Math.sin(a1) * r2 * 1.05], [x + Math.cos(a1) * R, ry - 0.05, cz + Math.sin(a1) * R * 1.05], [x + Math.cos(a0) * R, ry - 0.05, cz + Math.sin(a0) * R * 1.05], hex('#e0a52e'));
-      if (i % 2 === 0) g.tri([x + Math.cos(a0) * R, ry - 0.05, cz + Math.sin(a0) * R * 1.05], [x + Math.cos(a1 + 0.0) * R * 1.0, ry - 0.05, cz + Math.sin(a1) * R * 1.05], [x + Math.cos((a0 + a1) / 2) * (R + 1.1), ry - 0.05, cz + Math.sin((a0 + a1) / 2) * (R + 1.1) * 1.05], hex('#f2c445'));
+      g.tri([x, ry, cz], [x + Math.cos(a1) * r2, ry, cz + Math.sin(a1) * r2 * 1.05], [x + Math.cos(a0) * r2, ry, cz + Math.sin(a0) * r2 * 1.05], hex('#f9d96a'));
+      g.quad([x + Math.cos(a0) * R, ry - 0.05, cz + Math.sin(a0) * R * 1.05], [x + Math.cos(a1) * R, ry - 0.05, cz + Math.sin(a1) * R * 1.05], [x + Math.cos(a1) * r2, ry - 0.05, cz + Math.sin(a1) * r2 * 1.05], [x + Math.cos(a0) * r2, ry - 0.05, cz + Math.sin(a0) * r2 * 1.05], hex('#e8b030'));
+      if (i % 2 === 0) g.tri([x + Math.cos(a1) * R, ry - 0.05, cz + Math.sin(a1) * R * 1.05], [x + Math.cos(a0) * R, ry - 0.05, cz + Math.sin(a0) * R * 1.05], [x + Math.cos((a0 + a1) / 2) * (R + 1.1), ry - 0.05, cz + Math.sin((a0 + a1) / 2) * (R + 1.1) * 1.05], hex('#f2c445'));
     }
     g.e = 0;
   }
