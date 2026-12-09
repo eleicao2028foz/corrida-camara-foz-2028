@@ -456,6 +456,20 @@
     g.ovo(x, y - 0.25, 12.05, 0.55, 0.55, 0.45, 8, 3, ouro2);    // coque
     g.cilindro(x, y - 0.25, 12.4, 0.2, 0.02, 0.5, 6, ouro);
     g.e = 0;
+    g.caixa(x - 0.42, y + 0.94, 10.95, 0.5, 0.12, 0.13, hex('#3a2a1a')); g.caixa(x + 0.42, y + 0.94, 10.95, 0.5, 0.12, 0.13, hex('#3a2a1a'));   // olhos
+    g.caixa(x, y + 1.0, 10.45, 0.22, 0.2, 0.4, ouro2); g.caixa(x, y + 0.95, 9.95, 0.55, 0.1, 0.12, hex('#b3262b'));                               // nariz e boca
+    const azulc = hex('#1b2a6b');
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.ovo(x + Math.cos(a) * 0.95, y - 0.25 + Math.sin(a) * 1.0, 11.8 + (i % 2) * 0.2, 0.26, 0.26, 0.26, 4, 2, azulc); }   // cachos do cabelo
+    // auréola (mandorla) dourada atrás do Buda
+    g.e = 0.55;
+    const cz = 8.3, ry = y - 3.4;
+    for (let i = 0; i < 24; i++) {
+      const a0 = i / 24 * 6.283, a1 = (i + 1) / 24 * 6.283, R = 5.6, r2 = 4.5;
+      g.tri([x, ry, cz], [x + Math.cos(a0) * r2, ry, cz + Math.sin(a0) * r2 * 1.05], [x + Math.cos(a1) * r2, ry, cz + Math.sin(a1) * r2 * 1.05], hex('#f9d96a'));
+      g.quad([x + Math.cos(a0) * r2, ry - 0.05, cz + Math.sin(a0) * r2 * 1.05], [x + Math.cos(a1) * r2, ry - 0.05, cz + Math.sin(a1) * r2 * 1.05], [x + Math.cos(a1) * R, ry - 0.05, cz + Math.sin(a1) * R * 1.05], [x + Math.cos(a0) * R, ry - 0.05, cz + Math.sin(a0) * R * 1.05], hex('#e0a52e'));
+      if (i % 2 === 0) g.tri([x + Math.cos(a0) * R, ry - 0.05, cz + Math.sin(a0) * R * 1.05], [x + Math.cos(a1 + 0.0) * R * 1.0, ry - 0.05, cz + Math.sin(a1) * R * 1.05], [x + Math.cos((a0 + a1) / 2) * (R + 1.1), ry - 0.05, cz + Math.sin((a0 + a1) / 2) * (R + 1.1) * 1.05], hex('#f2c445'));
+    }
+    g.e = 0;
   }
   function pagode(g, x, y, andares) {
     const parede = hex('#efe4c9'), coluna = hex('#a8262a'), telha = hex('#b8382a'), ouro = hex('#e2b13c'), pedra = hex('#c9c1ae');
@@ -582,37 +596,45 @@
     for (let i = 0; i < 16; i++) { const a = r() * 6.283, f = 0.3 + r() * 0.6, kx = x + Math.cos(a) * rx * f, ky = y + Math.sin(a) * ry * f; g.ovo(kx, ky, 0.3, 0.7, 0.28, 0.12, 5, 2, KC[i % 4], r() * 3); }
     for (let i = 0; i < 12; i++) { const a = r() * 6.283, f = 0.2 + r() * 0.7, lx = x + Math.cos(a) * rx * f, ly = y + Math.sin(a) * ry * f; g.elipse(lx, ly, 0.24, 0.9, 0.9, 0, 6, hex('#3f8a3a')); if (i % 3 === 0) g.ovo(lx, ly, 0.45, 0.28, 0.28, 0.2, 5, 2, hex('#f48fb1')); }
   }
-  function reclinado(g, x, y) {   // Buda reclinado dourado sob um pavilhão aberto, deitado ao longo de v, cabeça para +v
-    const ouro = hex('#f0c040'), ouro2 = hex('#d9a52e'), pedra = hex('#cbc3b0'), verm = hex('#a8262a'), telha = hex('#b8382a'), sobreNome = hex('#e2b13c');
-    g.caixa(x, y, 0, 16, 46, 1.2, pedra, 0, 1, hex('#ddd5c2'));
-    for (const sg of [-1, 1]) for (let i = 0; i < 5; i++) g.cilindro(x + sg * 7, y - 18 + i * 9, 1.2, 0.42, 0.38, 6.8, 8, verm);
-    g.caixa(x, y, 8.0, 16.6, 46.6, 0.6, verm, 0, 1, sobreNome);
-    g.telhado(x, y, 8.6, 22, 52, 4.6, 1.6, telha, 0, sobreNome, 5, 4);
+  function reclinado(g, x, y) {   // Buda reclinado dourado ao ar livre, deitado ao longo de v, cabeça para +v
+    const ouro = hex('#f6cb4a'), ouro2 = hex('#dba634'), pedra = hex('#cbc3b0'), verm = hex('#a8262a'), azul = hex('#27408b');
+    g.caixa(x, y, 0, 20, 52, 0.7, pedra, 0, 1, hex('#ddd5c2'));
+    g.caixa(x, y, 0.7, 15, 46, 0.7, hex('#d4cab4'), 0, 1, hex('#e9e2d0'));
+    for (let i = 0; i < 7; i++) for (const sg of [-1, 1]) { g.cilindro(x + sg * 8.8, y - 21 + i * 7, 0.7, 0.4, 0.36, 3.2, 6, verm); lanterna(g, x + sg * 8.8, y - 21 + i * 7, 4.2, 0.9); }
     const i0 = g.n();
-    g.e = 0.45;
-    g.caixa(x, y, 1.2, 5.5, 31, 0.9, hex('#b04a2a'), 0, 0.9, hex('#c9582f'));   // almofada
-    g.ovo(x, y - 1.5, 3.9, 2.0, 12, 2.0, 8, 4, ouro);             // corpo deitado
-    g.ovo(x, y - 14.5, 3.1, 1.5, 4.2, 1.2, 6, 3, ouro2);            // pés
-    g.ovo(x, y + 11.5, 4.1, 1.7, 1.9, 1.9, 8, 4, ouro);            // cabeça
-    g.ovo(x - 0.1, y + 12.9, 5.8, 0.75, 0.75, 0.6, 6, 3, ouro2);   // coque
-    g.barra([x + 1.3, y + 8.5, 4.9], [x + 1.4, y + 11.4, 5.3], 0.9, ouro);    // braço dobrado
-    g.ovo(x + 1.8, y + 3, 4.1, 0.9, 6.5, 0.9, 6, 3, ouro2);        // braço sobre o corpo
+    g.e = 0.5;
+    g.caixa(x, y + 2, 1.4, 7.4, 34, 1.2, hex('#b04a2a'), 0, 0.92, hex('#c9582f'));   // almofada de lótus
+    g.ovo(x, y - 1.5, 4.6, 2.5, 13.5, 2.5, 8, 4, ouro);                 // corpo deitado de lado
+    g.ovo(x, y - 15.5, 3.6, 1.8, 4.8, 1.4, 6, 3, ouro2);                 // pés
+    g.ovo(x, y + 12.8, 5.1, 2.1, 2.3, 2.3, 8, 4, ouro);                 // cabeça
+    g.ovo(x, y + 14.4, 7.0, 0.9, 0.9, 0.7, 6, 3, ouro2);                // coque
+    g.barra([x + 1.6, y + 9.2, 6.1], [x + 1.6, y + 12.6, 6.6], 1.2, ouro);   // braço dobrado sob a cabeça
+    g.ovo(x + 2.1, y + 2.5, 5.0, 1.0, 7.0, 1.0, 6, 3, ouro2);           // braço sobre o corpo
+    g.caixa(x + 1.9, y + 14.7, 5.35, 0.9, 0.14, 0.16, hex('#3a2a1a'));  // olhos
     g.e = 0;
+    g.escala(i0, 1.25, x, y);
   }
   function guanyin(g, x, y) {   // Guanyin em pé sobre a flor de lótus, em um terraço com escadas
-    const branco = hex('#fbf9f3'), ouro = hex('#f0c040'), pedra = hex('#cbc3b0'), pedra2 = hex('#ddd5c2'), azul = hex('#bfd7e8');
+    const branco = hex('#fbf9f3'), ouro = hex('#f0c040'), pedra = hex('#cbc3b0'), pedra2 = hex('#ddd5c2'), azul = hex('#9ec4e0'), rosa = hex('#f7c6da');
     g.caixa(x, y, 0, 30, 30, 0.8, pedra2); g.caixa(x, y, 0.8, 24, 24, 0.8, pedra); g.caixa(x, y, 1.6, 18, 18, 0.8, pedra2);
     escada(g, x, y - 15, y - 12, 0, 0.8, 12, pedra, 3); escada(g, x, y - 12, y - 9, 0.8, 1.6, 10, pedra, 3);
-    g.e = 0.35; g.cilindro(x, y, 2.4, 6.8, 7.4, 0.9, 12, hex('#e9a3c0'), hex('#f6c3d8'));
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.piramide(x + Math.cos(a) * 6.8, y + Math.sin(a) * 6.8, 2.6, 2.4, 2.4, 2.2, hex('#f7c6da'), a); } g.e = 0;
-    g.cilindro(x, y, 3.3, 4.4, 2.0, 18, 10, branco);                      // manto
-    g.cilindro(x, y, 21.3, 2.0, 1.7, 2.6, 10, branco);                    // busto
-    g.barra([x - 1.7, y, 22.8], [x - 2.4, y + 2.0, 19.0], 0.9, branco); g.barra([x + 1.7, y, 22.8], [x + 2.2, y + 1.8, 20.5], 0.9, branco);   // braços
-    g.e = 0.25; g.ovo(x + 2.2, y + 2.4, 20.9, 0.62, 0.62, 0.9, 6, 3, ouro); g.e = 0;                // vaso
-    g.ovo(x, y + 0.2, 25.6, 1.35, 1.4, 1.7, 8, 4, branco);                // cabeça
-    g.e = 0.45; g.cilindro(x, y, 27.2, 1.5, 1.2, 0.9, 8, ouro); g.cilindro(x, y, 28.1, 0.5, 0.05, 1.0, 6, ouro);
-    let pa = null;                                                         // auréola dourada atrás da cabeça
-    for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283, p = [x + Math.cos(a) * 3.4, y - 1.0, 25.6 + Math.sin(a) * 3.4]; if (pa) g.barra(pa, p, 0.38, ouro); pa = p; }
+    g.e = 0.35; g.cilindro(x, y, 2.4, 6.8, 7.4, 0.9, 12, hex('#e9a3c0'), rosa);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; g.piramide(x + Math.cos(a) * 6.8, y + Math.sin(a) * 6.8, 2.6, 2.4, 2.4, 2.2, rosa, a); }
+    g.e = 0.45;
+    g.cilindro(x, y, 3.3, 5.6, 2.9, 14, 12, branco);                              // manto longo
+    g.cilindro(x, y, 12.2, 2.95, 2.95, 0.6, 12, azul);                            // faixa
+    g.cilindro(x, y, 17.3, 2.9, 2.5, 2.4, 10, branco);                            // torso
+    g.ovo(x, y, 19.7, 3.2, 1.9, 1.4, 8, 3, branco);                               // ombros
+    g.barra([x - 3.0, y, 19.5], [x - 4.0, y + 0.9, 13.0], 1.5, branco);           // manga caída
+    g.barra([x + 3.0, y, 19.5], [x + 3.8, y + 2.4, 17.2], 1.4, branco);           // braço dobrado com o vaso
+    g.e = 0.3; g.ovo(x + 3.8, y + 3.4, 17.4, 0.8, 0.8, 1.2, 6, 3, ouro); g.e = 0.45;
+    g.cilindro(x, y, 20.6, 0.7, 0.6, 1.0, 6, branco);
+    g.ovo(x, y + 0.2, 22.6, 1.55, 1.6, 1.9, 8, 4, branco);                        // cabeça
+    g.caixa(x, y + 1.7, 22.9, 1.1, 0.12, 0.14, hex('#3a2a1a'));
+    g.cilindro(x, y, 24.2, 1.7, 1.3, 1.1, 8, ouro); g.cilindro(x, y, 25.3, 0.6, 0.05, 1.2, 6, ouro);   // coroa
+    g.e = 0.55;
+    let pa = null;                                                                 // auréola dourada atrás da cabeça
+    for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.283, p = [x + Math.cos(a) * 3.8, y - 1.6, 22.8 + Math.sin(a) * 3.8]; if (pa) g.barra(pa, p, 0.45, ouro); pa = p; }
     g.e = 0;
     for (const sg of [-1, 1]) for (const sv of [-1, 1]) { const px = x + sg * 12.6, py = y + sv * 12.6; g.cilindro(px, py, 0, 0.45, 0.4, 3.0, 6, hex('#a8262a')); lanterna(g, px, py, 3.4, 0.9); }
   }
@@ -676,10 +698,15 @@
     // as estátuas: quatro fileiras junto à avenida e quatro nas alamedas laterais (26 por fileira)
     let k = 0; const NE = 26, DV = 2.9;
     for (const u of [-11.5, -7, 7, 11.5, -26.5, -22, 22, 26.5]) for (let i = 0; i < NE; i++) {
-      const v = VC + 6 + i * DV; i1 = g.n(); estatua(g, u, v, u < 0 ? 0 : Math.PI, k++); g.escala(i1, 1.65, u, v);
+      const v = VC + 6 + i * DV; i1 = g.n(); estatua(g, u, v, u < 0 ? 0 : Math.PI, k++); g.escala(i1, 1.9, u, v);
     }
     // estátuas ao longo do terraço do salão
     for (let i = 0; i < 9; i++) for (const sg of [-1, 1]) { i1 = g.n(); estatua(g, sg * (14 + i * 2.7), 63.8, sg > 0 ? Math.PI : 0, k++); g.escala(i1, 1.45, sg * (14 + i * 2.7), 63.8); g.sobe(i1, 0.8); }
+    // estátuas nos jardins: anel no lago koi, anel na praça da Guanyin e fileiras junto ao Buda reclinado
+    const EST = (x, y, a, sc) => { i1 = g.n(); estatua(g, x, y, a, k++); g.escala(i1, sc, x, y); };
+    for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283; if (Math.abs(Math.sin(a)) < 0.12 || Math.hypot(-58 + Math.cos(a) * 28 + 58, 92 + Math.sin(a) * 19.5 - 114) < 9) continue; EST(-58 + Math.cos(a) * 28, 92 + Math.sin(a) * 19.5, a + Math.PI, 1.6); }
+    for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283 + 0.13; EST(58 + Math.cos(a) * 19.5, 150 + Math.sin(a) * 19.5, a + Math.PI, 1.7); }
+    for (let i = 0; i < 9; i++) for (const sg of [-1, 1]) EST(-58 + sg * 13.6, 150 - 22 + i * 5.5, sg > 0 ? Math.PI : 0, 1.7);
     S.estatuas = k;
     for (const sg of [-1, 1]) for (let i = 0; i < 8; i++) poste(g, sg * 3.4, VC + 8 + i * 11);
     for (const v of [135, 165, 195]) arcoLanternas(g, v, 15.5);
