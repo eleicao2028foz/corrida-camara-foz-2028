@@ -14,7 +14,7 @@
 import csv, json, gzip, math, struct, os, io, re
 import shapely
 from shapely.geometry import shape, Point, Polygon, MultiPolygon, LineString
-from shapely.ops import unary_union, transform
+from shapely.ops import unary_union, transform, nearest_points
 from shapely.strtree import STRtree
 from shapely.prepared import prep
 from pmtiles.reader import Reader, MmapSource
@@ -135,7 +135,7 @@ def rect(cx, cy, ex, ey, W, D):
 ALT = {'ubs': (4.4, 1), 'upa': (6.2, 1), 'cras': (3.8, 1), 'em': (4.2, 1), 'ee': (7.6, 2), 'cmei': (3.7, 1), 'uni': (11.4, 3)}
 PADRAO = {'ubs': (24, 14), 'upa': (42, 26), 'cras': (20, 12), 'em': (36, 16), 'ee': (40, 16), 'cmei': (30, 15), 'uni': (40, 18)}
 ANEXOS = {'em': [('qc', 28, 16), ('qc', 24, 14), ('bd', 4, 1.6)], 'ee': [('qa', 30, 17), ('qa', 26, 15), ('bd', 4, 1.6)],
-          'cmei': [('pq', 11, 8), ('pq', 8, 6.5)], 'upa': [('ab', 12, 9), ('ab', 10, 8)], 'uni': [('pt', 12, 3), ('pt', 9, 2.5), ('bd', 4, 1.6)],
+          'cmei': [('pq', 11, 8), ('pq', 8, 6.5)], 'upa': [('ab', 12, 9), ('ab', 10, 8)], 'uni': [('pt', 12, 3), ('pt', 9, 2.5), ('bd', 4, 1.6), ('pa', 30, 22), ('pk', 36, 15), ('an', 20, 14), ('qa', 30, 17), ('pa', 24, 18), ('pk', 30, 14), ('pk', 40, 16), ('pa', 22, 16), ('qa', 28, 16), ('pk', 26, 12), ('pa', 18, 14), ('pk', 24, 12)],
           'ubs': [], 'cras': []}
 
 def placas(s):
@@ -248,6 +248,18 @@ for s in sites:
         pred.append((c[0], Pm))
     if not pred:
         relat.append((s['ref'], s['nome'], t, 'pulado', '', 0, '')); continue
+    if t == 'uni':   # campus grande: engorda 2 m a pegada dentro do lote e fora das vias
+        novo = []
+        for k_, p_ in pred:
+            outros_ = unary_union([q_ for kk, q_ in pred if q_ is not p_]) if len(pred) > 1 else Polygon()
+            try:
+                g_ = p_.buffer(2.0, join_style=2).intersection(lotm.buffer(0.5)).difference(vias).difference(outros_.buffer(1.0))
+                if g_.geom_type != 'Polygon': g_ = max(g_.geoms, key=lambda z: z.area)
+                g_ = polyring(Polygon(g_.exterior))
+                if g_.area >= p_.area * 0.95: p_ = g_
+            except Exception: pass
+            novo.append((k_, p_))
+        pred = novo
     main = pred[0][1]
     if sintetico or t == 'uni' and lot is None: lotm = unary_union([p for _, p in pred]).buffer(16, join_style=2)
     else: lotm = to_m(lot, o).buffer(0) if lot is not None else main.buffer(14, join_style=2)
@@ -289,7 +301,7 @@ for s in sites:
             anexos.append(['mq', round(mcx, 1), round(mcy, 1), round(math.degrees(math.atan2(fey, fex))), round(mw, 1), md])
     usados = []
     for kind, w0, d0 in ANEXOS[t]:
-        if kind in [a[0] for a in anexos]: continue
+        if kind in [a[0] for a in anexos] and not (t == 'uni' and kind in ('pa', 'pk', 'qa', 'pt')): continue
         minx, miny, maxx, maxy = livre.bounds if not livre.is_empty else (0, 0, 0, 0)
         if livre.is_empty: break
         best = None
@@ -304,6 +316,10 @@ for s in sites:
                     if livreP.contains(R) and not any(R.intersects(u) for u in usados):
                         if kind == 'pt':   # portal: perto da via, longe do prédio
                             sc = vias.distance(R) * 3 - main.distance(R) * 0.2
+                        elif kind in ('pa', 'an', 'qa') and t == 'uni':   # miolo do campus
+                            sc = Point(xx, yy).distance(main.centroid) * 0.5 + main.distance(R) * 0.8
+                        elif kind == 'pk':   # estacionamento: perto da via
+                            sc = vias.distance(R) * 1.2 + main.distance(R) * 0.3
                         elif kind == 'bd':
                             sc = Point(xx, yy).distance(Point((fa[0] + fb[0]) / 2 + fnx * 6, (fa[1] + fb[1]) / 2 + fny * 6))
                         else:
@@ -317,6 +333,24 @@ for s in sites:
                 R = rect(xx, yy, ex, ey, w0, d0); nb = vias.exterior if False else None
             anexos.append([kind, round(xx, 1), round(yy, 1), round(math.degrees(math.atan2(ey, ex))), w0, d0])
             usados.append(rect(xx, yy, ex, ey, w0 + 1, d0 + 1))
+    if t == 'uni':   # calçadões: ligam blocos vizinhos, praças e estacionamentos pelo menor trecho livre
+        nos = [(('b', i), p) for i, (_, p) in enumerate(pred)]
+        for ai, a in enumerate(anexos):
+            if a[0] in ('pa', 'pk', 'an', 'qa'):
+                A_ = math.radians(a[3]); nos.append((('x', ai), rect(a[1], a[2], math.cos(A_), math.sin(A_), a[4], a[5])))
+        feitos_pares = set(); caminhos = []
+        for ia, (ka, pa_) in enumerate(nos):
+            cs = sorted([(pa_.distance(pb_), kb, pb_) for kb, pb_ in nos if kb != ka], key=lambda z: z[0])[:2]
+            for dist_, kb, pb_ in cs:
+                if dist_ < 2.5 or dist_ > 70 or frozenset((ka, kb)) in feitos_pares: continue
+                p1, p2 = nearest_points(pa_, pb_)
+                seg = LineString([(p1.x, p1.y), (p2.x, p2.y)])
+                if seg.length < 2.5: continue
+                if vias.intersection(seg.buffer(1.2)).area > 0.5: continue
+                if any(q_.intersection(seg.buffer(0.9)).area > 1.5 for kk, q_ in nos if kk not in (ka, kb)): continue
+                feitos_pares.add(frozenset((ka, kb)))
+                caminhos.append(['ca', round((p1.x + p2.x) / 2, 1), round((p1.y + p2.y) / 2, 1), round(math.degrees(math.atan2(p2.y - p1.y, p2.x - p1.x))), round(seg.length + 0.8, 1), 2.6])
+        anexos += caminhos[:28]
     # ---- saída ----
     h0, lv0 = ALT[t]
     B = []
@@ -326,9 +360,9 @@ for s in sites:
         if t == 'em' and A > 1600 and j == 0: h, lv = 7.6, 2
         if t == 'ee' and A < 260: h, lv = 4.2, 1
         if t == 'uni':
-            lv = 2 if A < 450 else 4 if A > 2600 else 3
-            if k != 'sint' and k != 'osm': pass
-            h = lv * 3.8
+            lv = 4 if A < 450 else 5 if A < 1200 else 6 if A < 2600 else 8
+            if j == 0: lv += 1
+            h = lv * 4.2
         if j > 0 and t in ('ubs', 'cras', 'cmei', 'upa'): h, lv = min(h, 3.6), 1
         if j > 0 and A < 90: h, lv = 3.0, 1
         rg, tr = tris_of(Pm)
