@@ -83,6 +83,7 @@ for k, (o, arq, polys, extras, folga) in SITES.items():
     else: corte = 0
     if L.geom_type == 'MultiPolygon': L = max(L.geoms, key=lambda g: g.area) if k in ('nadai', 'wyndham', 'vialetower') else L
     L = L.buffer(0)
+    G['lote'] = [[[round(x, 1), round(y, 1)] for x, y in q.simplify(0.6).exterior.coords][:-1] for q in (list(L.geoms) if L.geom_type == 'MultiPolygon' else [L]) if q.area > 300]
     geo[k] = G; lotes[k] = (o, L)
     print('%-10s lote %6d m2 (via cortou %d m2)' % (k, L.area, corte))
 
