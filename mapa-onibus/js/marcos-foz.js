@@ -413,6 +413,16 @@
     carregaParqueTemplo.feito = true; clearInterval(carregaParqueTemplo.t);
     const sc = document.createElement('script'); sc.src = 'js/parque-templo-3d.js?v=parque-templo-v2'; sc.async = true; document.head.appendChild(sc);
   }
+  /* carregador dos grandes hotéis (js/hoteis-3d.js): só quando a vista chega perto de algum deles */
+  function carregaHoteis() {
+    if (carregaHoteis.feito || !map || /[?&]hoteis=0\b/.test(location.search)) return;
+    const V = window.__VOO__, voo = !!(V && V.ativo);
+    if (!voo && map.getZoom() < MIN_Z) return;
+    const c = map.getCenter(), mx = 111320 * Math.cos(c.lat * DEG);
+    if (![[-54.5545, -25.5672], [-54.5612, -25.5605], [-54.4385, -25.684], [-54.5197, -25.5805], [-54.5484, -25.5118], [-54.529, -25.5824], [-54.539, -25.5015], [-54.5813, -25.5346], [-54.5892, -25.5386], [-54.586, -25.5473]].some((a) => Math.hypot((a[0] - c.lng) * mx, (a[1] - c.lat) * 110574) < 5000)) return;
+    carregaHoteis.feito = true; clearInterval(carregaHoteis.t);
+    const sc = document.createElement('script'); sc.src = 'js/hoteis-3d.js?v=hoteis-v1'; sc.async = true; document.head.appendChild(sc);
+  }
   function boot() {
     const s = window.__FOZ_CITY_SIM__;
     if (!(s && s.ready && s.map && window.maplibregl)) { setTimeout(boot, 300); return; }
@@ -423,6 +433,7 @@
       map.addLayer(camada(), map.getLayer('arvores-3d') ? 'arvores-3d' : (sym ? sym.id : undefined));
     } catch (e) { console.warn('marcos-foz', e); }
     map.on('moveend', carregaParqueTemplo); carregaParqueTemplo.t = setInterval(carregaParqueTemplo, 4000); carregaParqueTemplo();
+    map.on('moveend', carregaHoteis); carregaHoteis.t = setInterval(carregaHoteis, 4000); carregaHoteis();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
