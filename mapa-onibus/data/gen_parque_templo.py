@@ -24,13 +24,61 @@ def rect(cx, cy, w, d, ang):
 D = math.pi / 180
 ZOO = Polygon([(77, 127), (127, 88.5), (179, 53), (183, 32), (-103, -244), (-127.5, -245), (-242.5, -144), (-243, -131), (5, 122), (19, 120), (49, 94)])
 E = (153, 73, -34 * D); ex, ey = math.cos(E[2]), math.sin(E[2]); nx, ny = -ey, ex
-portico = rect(E[0] + nx * 11, E[1] + ny * 11, 24, 6, E[2])
-praca = rect(E[0] + nx * 13, E[1] + ny * 13, 28, 10, E[2])
+portico = rect(E[0] + nx * 15, E[1] + ny * 15, 36, 8, E[2])
+praca = rect(E[0] + nx * 12, E[1] + ny * 12, 44, 12, E[2])
 estac = rect(212, 40, 41, 23, -34 * D)
-p0 = (E[0] + nx * 15, E[1] + ny * 15); q0 = (212 - math.cos(-34 * D) * 12, 40 - math.sin(-34 * D) * 12)
+p0 = (E[0] + nx * 18, E[1] + ny * 18); q0 = (212 - math.cos(-34 * D) * 12, 40 - math.sin(-34 * D) * 12)
 caminho = LineString([p0, q0]).buffer(3.5)
-lote_aves = unary_union([ZOO, praca, portico, estac, caminho])
-elems_aves = {'portico': portico, 'praca': praca, 'estacionamento': estac, 'caminho': caminho, 'entrada': rect(E[0], E[1], 30, 18, E[2])}
+def ampliar_aves():
+    """Amplia o lote do zoo (OSM) para as áreas livres ao lado: até ~60 m para noroeste e 22 m ao redor, sem pisar em via
+    (OSM e mapa) nem em prédio real fora do zoo. Devolve o polígono maior (com buracos onde há prédio real)."""
+    from shapely import affinity
+    o = AVES
+    def vias_osm():
+        t = ET.parse('/workspace/marcos-osm/aves.osm').getroot(); nodes = {n.get('id'): (float(n.get('lon')), float(n.get('lat'))) for n in t.iter('node')}
+        W = {'secondary': 14, 'secondary_link': 9, 'service': 6}; out = []
+        for w in t.iter('way'):
+            tg = {x.get('k'): x.get('v') for x in w.iter('tag')}
+            if tg.get('highway') in W:
+                pts = [ll2m(*nodes[x.get('ref')], o) for x in w.iter('nd') if x.get('ref') in nodes]
+                if len(pts) > 1: out.append(LineString(pts).buffer(W[tg['highway']] / 2 + 2))
+        return out
+    rr = Reader(MmapSource(open('data/tiles-usuario.pmtiles', 'rb'))); Z = 15; N = 2 ** Z; EXT = 8192
+    x0 = (o[0] + 180) / 360 * N; y0 = (1 - math.asinh(math.tan(math.radians(o[1]))) / math.pi) / 2 * N
+    CW = {'estrutural': 6, 'arterial': 5, 'especial': 4, 'conectora': 3.5, 'coletora': 3, 'binario': 3, 'local': 1.5}
+    vias, preds = vias_osm(), []
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            tx, ty = int(x0) + dx, int(y0) + dy; d = rr.get(Z, tx, ty)
+            if not d: continue
+            tt = mvt.decode(gzip.decompress(d), default_options={'y_coord_down': True})
+            def tf(px, py, zz=None, tx=tx, ty=ty):
+                lo = (tx + px / EXT) / N * 360 - 180; la = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (ty + py / EXT) / N))))
+                return ((lo - o[0]) * mx(o), (la - o[1]) * MY)
+            for f in tt.get('roads', {}).get('features', []):
+                g = transform(tf, shape(f['geometry']))
+                if g.distance(Point(0, 0)) < 500: vias.append(g.buffer(CW.get(f['properties'].get('cls'), 1.5) + 3))
+            for f in tt.get('buildings', {}).get('features', []):
+                g = transform(tf, shape(f['geometry'])).buffer(0)
+                if g.area > 15 and not ZOO.contains(g.centroid) and g.distance(ZOO) < 120: preds.append(g.buffer(4))
+    # prédios reais do OSM (nome ou building) fora do zoo
+    t = ET.parse('/workspace/marcos-osm/aves.osm').getroot(); nodes = {n.get('id'): (float(n.get('lon')), float(n.get('lat'))) for n in t.iter('node')}
+    for w in t.iter('way'):
+        tg = {x.get('k'): x.get('v') for x in w.iter('tag')}
+        if ('building' in tg or tg.get('amenity') == 'parking' or tg.get('leisure') in ('swimming_pool', 'pitch')) and w.get('id') != '201172980':
+            pts = [ll2m(*nodes[x.get('ref')], o) for x in w.iter('nd') if x.get('ref') in nodes]
+            if len(pts) > 3:
+                pg = Polygon(pts).buffer(0)
+                if not ZOO.contains(pg.centroid) and pg.distance(ZOO) < 120: preds.append(pg.buffer(4))
+    NO = (-0.69, 0.72)
+    cand = unary_union([ZOO.buffer(22)] + [affinity.translate(ZOO, NO[0] * d, NO[1] * d).buffer(8) for d in (25, 50, 70)])
+    cand = cand.difference(unary_union(vias + preds)).buffer(-3).buffer(3)
+    comps = sorted(getattr(cand, 'geoms', [cand]), key=lambda p: -p.area)
+    return comps[0].simplify(2.5)
+ZOO_X = ampliar_aves()
+print('aves: lote ampliado', round(ZOO_X.area), 'm2 (zoo do OSM', round(ZOO.area), ')', 'buracos', len(ZOO_X.interiors))
+lote_aves = unary_union([ZOO_X, praca, portico, estac, caminho])
+elems_aves = {'portico': portico, 'praca': praca, 'estacionamento': estac, 'caminho': caminho, 'entrada': rect(E[0], E[1], 50, 22, E[2])}
 TA = -40 * D
 def gira(p, a=TA, dx=0, dy=0): return transform(lambda x, y, z=None: (x * math.cos(a) - y * math.sin(a) + dx, x * math.sin(a) + y * math.cos(a) + dy), p)
 templo_eixo = gira(Polygon([(86, -40), (-86, -40), (-86, 166.8), (-27, 216), (86, 216)]))
@@ -116,5 +164,8 @@ for L in lotes_ll:
 dados = json.dumps({'esconder': sorted(esconder), 'lotes': polys}, separators=(',', ':'))
 js = open('js/parque-templo-3d.js', encoding='utf-8').read()
 js2 = re.sub(r'const DADOS = \{.*?\};', lambda m: 'const DADOS = ' + dados + ';', js, count=1, flags=re.S)
+def pts(c): return [[round(x), round(y)] for x, y in c.coords][:-1]
+js2 = re.sub(r'const ZOO = \[.*?\];', lambda m: 'const ZOO = ' + json.dumps(pts(ZOO_X.exterior), separators=(',', ':')) + ';', js2, count=1)
+js2 = re.sub(r'const BURACOS = \[.*?\];', lambda m: 'const BURACOS = ' + json.dumps([pts(h) for h in ZOO_X.interiors], separators=(',', ':')) + ';', js2, count=1)
 open('js/parque-templo-3d.js', 'w', encoding='utf-8').write(js2)
 print('DADOS', len(dados), 'bytes')

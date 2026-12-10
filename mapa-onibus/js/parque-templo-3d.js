@@ -18,7 +18,7 @@
   const S = { montados: 0, tris: 0, desenhados: 0, ms: 0, escondidos: 0, erro: null };
   window.__PARQUE_TEMPLO__ = S;
   // gerado por data/gen_parque_templo.py: ids de prédios genéricos a esconder e lotes (lon/lat) sem árvores ilustrativas
-  const DADOS = {"esconder":[13916,18589,20409,22716,24002,25569,27506,40558,44133,55670,72687,75778,91410,97956,104473,112256,113316,114526,137516,144581,158074,160363,161612,163880,165872,169583,172591,175673,177438],"lotes":[[[[-54.482029,-25.614167],[-54.481989,-25.614357],[-54.484838,-25.616853],[-54.485082,-25.616862],[-54.486228,-25.615948],[-54.486233,-25.615831],[-54.483762,-25.613543],[-54.483623,-25.613561],[-54.483324,-25.613796],[-54.483045,-25.613497],[-54.482547,-25.613846],[-54.482029,-25.614167]]],[[[-54.481467,-25.614302],[-54.481595,-25.614474],[-54.481933,-25.614267],[-54.481881,-25.614196],[-54.482122,-25.613989],[-54.482128,-25.613997],[-54.482359,-25.613855],[-54.482303,-25.61378],[-54.482072,-25.613922],[-54.482082,-25.613935],[-54.481842,-25.614143],[-54.481805,-25.614094],[-54.481467,-25.614302]]],[[[-54.599284,-25.474595],[-54.599741,-25.47458],[-54.599729,-25.474273],[-54.599426,-25.474282],[-54.599721,-25.474057],[-54.598399,-25.472624],[-54.597634,-25.472627],[-54.596773,-25.473284],[-54.59841,-25.475057],[-54.599276,-25.474397],[-54.599284,-25.474595]]]]};
+  const DADOS = {"esconder":[13916,18589,20409,22716,24002,25569,27506,40558,43003,44133,55670,72687,75778,91410,97956,104473,112256,113316,114526,137516,144581,158074,160363,161612,163880,165872,169583,172591,175673,177438],"lotes":[[[[-54.48678,-25.615525],[-54.48678,-25.615335],[-54.485599,-25.614239],[-54.485504,-25.614214],[-54.485323,-25.614457],[-54.48523,-25.614428],[-54.48524,-25.61428],[-54.485367,-25.614091],[-54.485238,-25.613941],[-54.485196,-25.613946],[-54.484961,-25.61425],[-54.48452,-25.613998],[-54.484555,-25.613868],[-54.484216,-25.613656],[-54.4845,-25.613235],[-54.48427,-25.613019],[-54.484063,-25.613043],[-54.484005,-25.61309],[-54.484003,-25.613161],[-54.483837,-25.613271],[-54.483838,-25.613306],[-54.483959,-25.61339],[-54.483871,-25.613499],[-54.483735,-25.613424],[-54.483773,-25.613322],[-54.483658,-25.613184],[-54.483689,-25.613107],[-54.483569,-25.613008],[-54.482765,-25.613456],[-54.482599,-25.613636],[-54.482336,-25.613759],[-54.482331,-25.613752],[-54.482201,-25.613822],[-54.482167,-25.613825],[-54.48212,-25.613869],[-54.481887,-25.614015],[-54.481818,-25.614112],[-54.481805,-25.614094],[-54.481467,-25.614302],[-54.481595,-25.614474],[-54.481773,-25.614365],[-54.481823,-25.614486],[-54.484764,-25.61704],[-54.485096,-25.61706],[-54.485227,-25.617011],[-54.486389,-25.616083],[-54.486441,-25.615994],[-54.486452,-25.61584],[-54.486573,-25.615712],[-54.486526,-25.615591],[-54.486599,-25.615561],[-54.486683,-25.615609],[-54.48678,-25.615525]]],[[[-54.599284,-25.474595],[-54.599741,-25.47458],[-54.599729,-25.474273],[-54.599426,-25.474282],[-54.599721,-25.474057],[-54.598399,-25.472624],[-54.597634,-25.472627],[-54.596773,-25.473284],[-54.59841,-25.475057],[-54.599276,-25.474397],[-54.599284,-25.474595]]]]};
   let map = null;
 
   /* ---------- construtor de malha (flat shading): pos(3) normal(3) cor(3) emissivo(1); emissivo < 0 = translúcido ---------- */
@@ -185,7 +185,8 @@
   }
 
   /* ================= PARQUE DAS AVES ================= (metros a partir do nó do OSM; x leste, y norte) */
-  const ZOO = [[77, 127], [127, 88.5], [179, 53], [183, 32], [-103, -244], [-127.5, -245], [-242.5, -144], [-243, -131], [5, 122], [19, 120], [49, 94]];
+  const ZOO = [[-280,-101],[-288,-106],[-298,-97],[-298,-76],[-179,45],[-170,48],[-152,21],[-142,24],[-143,40],[-156,61],[-143,78],[-139,77],[-115,44],[-71,72],[-75,86],[-41,109],[-69,156],[-46,180],[-25,177],[-19,172],[-19,164],[-2,152],[-3,148],[-15,139],[-6,127],[8,135],[4,146],[15,162],[12,170],[24,181],[105,132],[122,112],[164,90],[193,70],[200,59],[205,32],[200,18],[-96,-265],[-129,-267],[-142,-261],[-259,-159],[-264,-149],[-265,-132],[-277,-118],[-272,-105]];
+  const BURACOS = [[[192,58],[180,60],[177,42],[189,41]],[[27,135],[31,122],[50,116],[60,129],[52,144],[31,145]]];
   const TRILHAS = [
     [-147, -138, -136, -146, -132, -146, -124, -138, -123, -134, -124, -130, -140, -112, -142, -106, -141, -99, -128, -86, -122, -84, -112, -87, -97, -112, -92, -117, -87, -118, -73, -114, -61, -109, -60, -105, -69, -89, -68, -86, -65, -85, -54, -92, -46, -97, -42, -96, -38, -87, -38, -83, -37, -77, -39, -74, -47, -72, -52, -67, -53, -63, -51, -57, -52, -52, -56, -50, -63, -54, -69, -53, -74, -51, -84, -48, -94, -42, -98, -39, -98, -33, -94, -27, -86, -26, -79, -31, -70, -37, -64, -40, -54, -41, -47, -37, -39, -36, -31, -36, -25, -33, -22, -25, -20, -14, -15, -5, -5, 0, 6, 3, 18, 3, 26, 2, 35, -1, 42, -1, 45, 1, 48, 6, 48, 11, 49, 20, 51, 25, 56, 28, 60, 29, 66, 31, 67, 37, 69, 48, 74, 64, 80, 78, 88, 89, 94, 90, 104, 89, 114, 87, 124, 84],
     [124, 84, 134, 76, 140, 71, 144, 66, 140, 60, 137, 53, 135, 47, 127, 28, 113, 6, 100, -3, 96, -3, 91, -2, 85, 1, 80, 5, 73, 11, 68, 11, 63, 9, 61, 4, 61, -1, 62, -7, 65, -12, 67, -17, 68, -21, 64, -25, 59, -25, 55, -28, 55, -33, 54, -38, 50, -41, 41, -40, 27, -35, 22, -35, 18, -38, 10, -46, 6, -48, 3, -47, -2, -44, -6, -42, -10, -44, -12, -46, -13, -50, -9, -66, -10, -76],
@@ -196,14 +197,6 @@
     [149, 102, 135, 93, 127, 89, 124, 84],
     [-56, -50, -56, -47, -55, -44, -54, -41]
   ].map(pares);
-  // viveiros: tenda de tela em mastros (rx, ry, ang, mastros [x, y, altura]) ou cúpula (r, altura)
-  const VIVEIROS = [
-    { t: 'tenda', x: 22, y: -16, rx: 25, ry: 20, ang: 35 * DEG, mastros: [[13, -9, 21], [31, -25, 19], [32, -3, 16]], aves: 'vvaamt' },
-    { t: 'cupula', x: -86, y: -44, r: 15, h: 13, aves: 'aavvm' },
-    { t: 'tenda', x: -108, y: -116, rx: 25, ry: 14, ang: 45 * DEG, mastros: [[-118, -126, 18], [-98, -106, 18]], aves: 'ttvmm' },
-    { t: 'cupula', x: -121, y: -184, r: 14, h: 12, aves: 'vtat' },
-    { t: 'tenda', x: 125, y: 13, rx: 14, ry: 14, ang: 0, mastros: [[125, 13, 17]], aves: 'vvvaa' }
-  ];
   const LAGO = { x: -42, y: -55, rx: 11, ry: 15, ang: -10 * DEG };
   const ENTRADA = { x: 153, y: 73, ang: -34 * DEG };          // casa da entrada, frente para nordeste (rodovia)
   const ESTAC = { x: 212, y: 40, w: 40, d: 22, ang: -34 * DEG };
@@ -224,6 +217,7 @@
       g.quad([b0[0], b0[1], 0], [b1[0], b1[1], 0], [b1[0], b1[1], hw], [b0[0], b0[1], hw], tela, -0.62);   // parede de tela
       g.caixa((b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2, 0, Math.hypot(b1[0] - b0[0], b1[1] - b0[1]) + 0.2, 0.4, 0.7, muro, Math.atan2(b1[1] - b0[1], b1[0] - b0[0]));
       if (i % 2 === 0) g.barra([b0[0], b0[1], 0], [b0[0], b0[1], hw + 0.2], 0.18, aco);
+      if (i % 4 === 0) { g.e = 1.2; g.ovo(b0[0], b0[1], hw + 0.7, 0.34, 0.34, 0.34, 4, 2, hex('#ffe3a3')); g.e = 0; }
       for (let j = 0; j < m; j++) g.quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), tela, -0.55);
     }
     for (let i = 0; i < n; i += 4) for (let j = 0; j < m - 1; j++) g.barra(P(i, j), P(i, j + 1), 0.1, aco);   // cabos
@@ -251,7 +245,7 @@
         const t = j / k, x = a[0] + dx * t, y = a[1] + dy * t;
         if ((s + j) % 3 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg * 0.8, y + ny * sg * 0.8, 0], [x + nx * sg * 0.8, y + ny * sg * 0.8, H], 0.2, escura);
         if ((s + j) % 2 === 0) for (const sg of [-1, 1]) g.barra([x + nx * sg, y + ny * sg, H + 0.2], [x + nx * sg, y + ny * sg, H + 1.0], 0.1, escura);
-        if ((s + j) % 6 === 0) { g.e = 1.0; g.caixa(x + nx, y + ny, H + 1.0, 0.3, 0.3, 0.22, luz); g.e = 0; }   // luminária baixa no corrimão
+        if ((s + j) % 4 === 0) { g.e = 1.2; g.caixa(x + nx, y + ny, H + 1.0, 0.4, 0.4, 0.3, luz); g.e = 0; }   // luminária baixa no corrimão
       }
       s += k;
     }
@@ -271,69 +265,251 @@
     g.barra([p3[0], p3[1], p3[2]], [p3[0] + dx * 0.25 * s, p3[1] + dy * 0.25 * s, p3[2] - 0.12 * s], 0.07 * s, hex('#222222'));
   }
 
+  /* ---- layout do parque: viveiros, prédios, praças e ligações, achados uma vez (determinístico) ---- */
+  let LAY = null;
+  const EIXO = 44 * DEG;
+  function layout() {
+    if (LAY) return LAY;
+    const r = rnd(4242), ocup = [], preds = [], vivs = [], pracas = [], lig = [];
+    const noLote = (x, y) => dentro(ZOO, x, y) && !BURACOS.some((h) => dentro(h, x, y));
+    const dTr = (x, y) => { let m = 1e9; for (const L of TRILHAS) m = Math.min(m, distLinha(x, y, L)); return m; };
+    const livreC = (x, y, R) => { for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; if (!noLote(x + Math.cos(a) * R, y + Math.sin(a) * R)) return false; } return noLote(x, y) && ocup.every(([a, b, c]) => Math.hypot(x - a, y - b) >= R + c + 1.2); };
+    const retOk = (x, y, w, d, ang) => {
+      const R = Math.hypot(w, d) / 2 + 0.5;
+      if (!ocup.every(([a, b, c]) => Math.hypot(x - a, y - b) >= R + c)) return false;
+      for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]]) {
+        const p = rot((w / 2 + 3) * i, (d / 2 + 4) * j, ang), px = x + p[0], py = y + p[1];
+        if (!noLote(px, py) || dTr(px, py) < 2.8) return false;
+      }
+      return true;
+    };
+    const acha = (alvo, ok, passo) => {
+      for (let rad = 0; rad < 190; rad += passo || 7) { const n = rad ? Math.max(8, Math.round(rad / 4)) : 1; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + rad * 0.37, x = alvo[0] + Math.cos(a) * rad, y = alvo[1] + Math.sin(a) * rad; if (ok(x, y)) return [x, y]; } }
+      return null;
+    };
+    const front = (x, y) => {   // vira a frente do prédio para o ponto mais próximo das trilhas
+      let best = [x + 1, y], bd = 1e9;
+      for (const L of TRILHAS) for (const p of L) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = p; } }
+      const a1 = EIXO, f1 = [-Math.sin(a1), Math.cos(a1)];
+      return (f1[0] * (best[0] - x) + f1[1] * (best[1] - y)) >= 0 ? a1 : a1 + Math.PI;
+    };
+    // fixos: entrada, estacionamento, restaurante, lago
+    ocup.push([ENTRADA.x, ENTRADA.y, 27], [ENTRADA.x + 13, ENTRADA.y + 17, 20], [ESTAC.x, ESTAC.y, 30], [RESTAURANTE.x, RESTAURANTE.y, 21], [LAGO.x, LAGO.y, 24]);
+    // viveiros: os cinco do parque (aumentados) e mais sete
+    const tent = (x, y, rx, ry, ang, H) => ({ t: 'tenda', x, y, rx, ry, ang, h: H, R: Math.max(rx, ry), mastros: [[x, y, H], [x + Math.cos(ang) * rx * 0.55, y + Math.sin(ang) * rx * 0.55, H - 9], [x - Math.cos(ang) * rx * 0.55, y - Math.sin(ang) * rx * 0.55, H - 9]] });
+    const cup = (x, y, rr, H) => ({ t: 'cupula', x, y, r: rr, h: H, R: rr });
+    const V0 = [tent(22, -16, 36, 28, 35 * DEG, 36), cup(-86, -44, 20, 19), tent(-108, -116, 34, 20, 45 * DEG, 32), cup(-121, -184, 19, 18), tent(125, 13, 18, 16, 0, 28)];
+    const AV = ['vvaamt', 'aavvm', 'ttvmm', 'vtat', 'vvvaa', 'vamtv', 'ttaav', 'mmvta', 'vvtta', 'avmtv', 'tavvm', 'vmaat'];
+    V0.forEach((V, i) => { V.aves = AV[i]; vivs.push(V); ocup.push([V.x, V.y, V.R + 1.5]); });
+    const alvosV = [[-170, -70, 'tenda', 32, 22], [-60, -130, 'tenda', 30, 22], [60, -75, 'tenda', 28, 22], [-30, -190, 'cupula', 21], [-225, -25, 'tenda', 30, 20], [-250, -125, 'cupula', 18], [100, -10, 'cupula', 17]];
+    alvosV.forEach(([ax, ay, t, a, b], k) => {
+      const R = t === 'tenda' ? Math.max(a, b) : a, p = acha([ax, ay], (x, y) => livreC(x, y, R + 2), 8); if (!p) return;
+      const V = t === 'tenda' ? tent(p[0], p[1], a, b, (30 + r() * 30) * DEG, 31 + r() * 4) : cup(p[0], p[1], a, 17 + r() * 3); V.aves = AV[5 + k]; vivs.push(V); ocup.push([V.x, V.y, V.R + 1.5]);
+    });
+    // prédios: [tipo, largura, profundidade, alvo]
+    const PL = [['loja', 26, 14, [118, 48]], ['borbo', 38, 22, [62, 78]], ['rept', 30, 16, [32, 42]], ['educ', 38, 18, [-30, 28]], ['cafe', 18, 12, [-70, -8]], ['cafe', 18, 12, [-150, -75]],
+      ['torre', 12, 12, [-5, -62]], ['staff', 20, 11, [-255, -92]], ['staff', 20, 11, [-150, 12]], ['staff', 20, 11, [-45, -150]], ['galpao', 26, 14, [-200, -135]], ['sanit', 10, 7, [140, 40]], ['sanit', 10, 7, [4, 2]], ['sanit', 10, 7, [-100, -92]]];
+    for (const [t, w, d, alvo] of PL) {
+      const p = acha(alvo, (x, y) => retOk(x, y, w, d, EIXO), 6); if (!p) continue;
+      const ang = front(p[0], p[1]); preds.push({ t, x: p[0], y: p[1], w, d, ang }); ocup.push([p[0], p[1], Math.hypot(w, d) / 2 + 1]);
+    }
+    // praças nos cruzamentos de trilha
+    for (const [jx, jy] of [[45, 1], [73, 11], [-56, -50], [-10, -76], [-63, -109], [124, 84], [-27, -118]]) { if (livreC(jx, jy, 11)) { pracas.push([jx, jy]); ocup.push([jx, jy, 11]); } }
+    // ligações (passarelas) de cada prédio e viveiro novo até a trilha mais próxima
+    const pontos = []; for (const L of TRILHAS) for (const p of L) pontos.push(p);
+    const liga = (x, y, dono) => {
+      let b = null, bd = 1e9; for (const p of pontos) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; b = p; } }
+      if (!b || bd < 4 || bd > 70) return;
+      for (const [a, c, rr] of ocup) { if (a === dono[0] && c === dono[1]) continue; if (distSeg(a, c, [x, y], b) < rr + 0.5) return; }
+      if (!noLote(b[0] * 0.5 + x * 0.5, b[1] * 0.5 + y * 0.5)) return;
+      lig.push([[x, y], b]);
+    };
+    for (const P of preds) { const f = rot(0, P.d / 2 + 5, P.ang); liga(P.x + f[0], P.y + f[1], [P.x, P.y]); }
+    vivs.slice(5).forEach((V) => liga(V.x, V.y, [V.x, V.y]));
+    LAY = { vivs, preds, pracas, lig, ocup, noLote, dTr };
+    S.predios = preds.length; S.viveiros = vivs.length;
+    return LAY;
+  }
+
+  /* ---- prédios do parque: construídos em torno da origem (largura em x, frente em +y) e depois girados para o lugar ---- */
+  const PQ = { mad: hex('#8a5a34'), madE: hex('#5e3b22'), teto: hex('#3e6b3a'), teto2: hex('#2f5a33'), branco: hex('#f6f3ea'), vidro: hex('#6f9fae'), pedra: hex('#a79d8c'), piso: hex('#c9b996'), creme: hex('#e9dfc4'), cinza: hex('#8d9296'), verm: hex('#c0392b'), amar: hex('#f2c230') };
+  function placa(g, txt, y, z0, px, fundo, cor) {
+    const w = txt.length * 6 * px + 1.4;
+    g.caixa(0, y, z0 - 0.5, w, 0.5, 7 * px + 1.0, fundo);
+    g.e = 0.8; letreiro(g, txt, 0, y + 0.25, z0, px, -1, 0, 0, 1, cor); g.e = 0;
+  }
+  function janelas(g, n, w, y, z0, h, lado) { g.e = 0.75; for (let i = 0; i < n; i++) g.caixa((i + 0.5) * w / n - w / 2, y, z0, w / n * 0.55, 0.2, h, PQ.vidro); g.e = 0; }
+  function bVisit(g, w, d) {
+    const { mad, madE, teto, branco, vidro, pedra } = PQ;
+    g.caixa(0, 0, 0, w + 4, d + 4, 0.6, pedra);
+    g.caixa(0, 0, 0.6, w, d, 4.8, mad);
+    g.caixa(0, d / 2 + 0.1, 0.6, w * 0.34, 0.8, 7.0, vidro, 0, 1, null);   // átrio de vidro
+    g.e = -0.5; g.caixa(0, d / 2 + 0.2, 0.9, w * 0.3, 0.2, 6.2, vidro); g.e = 0;
+    g.telhado(0, 0, 5.4, w + 5, d + 5, 4.4, 0.7, teto, 0, null, 6, 3);
+    g.telhado(0, d * 0.28, 7.0, w * 0.4, d * 0.6, 3.6, 0.5, PQ.teto2, 0, null, 3, 3);
+    for (let i = -4; i <= 4; i++) g.cilindro(i * w / 8.5, d / 2 + 2.2, 0.6, 0.38, 0.34, 4.6, 6, madE);
+    janelas(g, 9, w * 0.9, d / 2 + 0.05, 1.6, 2.6);
+  }
+  function bLoja(g, w, d) {
+    const { mad, madE, teto, branco, verm } = PQ;
+    g.caixa(0, 0, 0, w + 3, d + 3, 0.4, PQ.pedra);
+    g.caixa(0, 0, 0.4, w, d, 4.0, PQ.creme);
+    g.telhado(0, 0, 4.4, w + 3.4, d + 3.4, 3.4, 0.5, PQ.teto2, 0, null, 5, 3);
+    for (let i = 0; i < 10; i++) g.caixa(-w / 2 + (i + 0.5) * w / 10, d / 2 + 1.4, 3.1, w / 10, 2.6, 0.25, i % 2 ? branco : verm, 0, 1, null);   // toldo listrado
+    janelas(g, 5, w * 0.85, d / 2 + 0.05, 1.0, 1.9);
+    g.caixa(0, d / 2 + 0.1, 0.4, 3.2, 0.2, 2.6, PQ.madE);
+    placa(g, 'LOJA', 0, 8.4 + 0.2, 0.34, PQ.madE, hex('#ffd24a'));
+    avePousada(g, w * 0.3, 0, 8.0, 'v', 1.2); avePousada(g, -w * 0.3, 0, 8.0, 't', 1.9);
+  }
+  function bBorbo(g, w, d) {
+    const { madE, branco } = PQ, vid = hex('#a9d7c7'), aco = hex('#3f5a4c');
+    g.caixa(0, 0, 0, w + 2, d + 2, 0.5, PQ.pedra);
+    g.caixa(0, 0, 0.5, w, d, 1.0, PQ.creme);
+    for (const [sx, sy, ww, dd] of [[0, d / 2, w, 0.2], [0, -d / 2, w, 0.2], [w / 2, 0, 0.2, d], [-w / 2, 0, 0.2, d]]) { g.e = -0.6; g.caixa(sx, sy, 1.5, ww, dd, 4.0, vid); g.e = 0; }
+    const n = 8;
+    for (let i = 0; i < n; i++) {   // teto em arco (meio cilindro) de vidro ao longo de x
+      const a0 = i / n * Math.PI, a1 = (i + 1) / n * Math.PI, P = (a, x) => [x, Math.cos(a) * d / 2, 5.5 + Math.sin(a) * 4.2];
+      g.quad(P(a0, -w / 2), P(a0, w / 2), P(a1, w / 2), P(a1, -w / 2), vid, -0.6);
+      for (let k = 0; k <= 8; k++) { const x = -w / 2 + k * w / 8; g.barra(P(a0, x), P(a1, x), 0.16, aco); }
+    }
+    for (const k of [0, 8]) g.e = 0;
+    for (let i = 0; i < 6; i++) g.cilindro(-w / 2 + (i + 0.5) * w / 6, 0, 0.5, 2.3, 2.1, 0.6, 8, hex('#7a7266'), hex(['#e76f9b', '#f2a31f', '#9b5de5', '#f4f0e6', '#e84545', '#4cc3d9'][i]));   // canteiros de flores
+    for (let i = 0; i < 6; i++) arvore(g, -w / 2 + 4 + i * (w - 8) / 5, (i % 2 ? 4 : -4), 6.2, 2.0, rnd(i + 3), i % 2 ? '#e76f9b' : null);
+    const C = ['#f2a31f', '#2f8bd9', '#f4f0e6', '#e84545'].map(hex);   // borboletas
+    const rb = rnd(11); g.e = 0.4; for (let i = 0; i < 26; i++) { const x = (rb() - 0.5) * w * 0.8, y = (rb() - 0.5) * d * 0.7, z = 1.8 + rb() * 5, c = C[i % 4]; g.tri([x, y, z], [x + 0.55, y + 0.2, z + 0.3], [x + 0.55, y - 0.2, z + 0.3], c); g.tri([x, y, z], [x - 0.55, y + 0.2, z + 0.3], [x - 0.55, y - 0.2, z + 0.3], c); } g.e = 0;
+    g.caixa(0, d / 2 + 0.2, 0.5, 3.6, 0.3, 3.2, PQ.madE);
+    placa(g, 'BORBOLETARIO', d / 2 + 2.2, 8.6, 0.27, PQ.madE, hex('#ffd24a'));
+    g.cilindro(-3, d / 2 + 2.2, 0, 0.2, 0.2, 8.0, 5, madE); g.cilindro(3, d / 2 + 2.2, 0, 0.2, 0.2, 8.0, 5, madE);
+  }
+  function bRept(g, w, d) {
+    const pedra = hex('#7b7567'), tel = hex('#5a4a3a');
+    g.caixa(0, 0, 0, w, d, 4.6, pedra, 0, 1, hex('#8b8576'));
+    g.telhado(0, 0, 4.6, w + 3, d + 3, 3.6, 0.5, tel, 0, null, 5, 3);
+    g.e = 0.8; for (let i = 0; i < 5; i++) g.caixa(-w / 2 + (i + 0.5) * w / 5, d / 2 + 0.05, 1.0, w / 5 * 0.6, 0.2, 2.2, hex('#7fbf5a')); g.e = 0;
+    for (let i = 0; i < 7; i++) g.ovo(-w / 2 + 2 + i * (w - 4) / 6 + (i % 2) * 0.5, d / 2 + 3.4 + (i % 3), 0.5, 1.4, 1.2, 0.9, 5, 3, hex('#6e6a60'));
+    g.ovo(w * 0.28, d / 2 + 4.6, 1.2, 2.4, 0.7, 0.5, 6, 3, hex('#4f8f3f')); g.ovo(w * 0.28 + 2.6, d / 2 + 4.6, 1.2, 0.8, 0.5, 0.45, 5, 3, hex('#4f8f3f'));   // jacaré de pedra
+    g.caixa(0, d / 2 + 0.1, 0, 3.0, 0.2, 2.8, PQ.madE);
+    placa(g, 'REPTILARIO', d / 2 + 0.7, 5.4, 0.28, PQ.madE, hex('#9be564'));
+  }
+  function bEdu(g, w, d) {
+    const { branco, vidro, madE } = PQ, solar = hex('#1f3a5f');
+    g.caixa(0, 0, 0, w + 2, d + 2, 0.4, PQ.pedra);
+    g.caixa(0, 0, 0.4, w, d, 4.4, branco);
+    g.caixa(-w * 0.1, 0, 4.8, w * 0.7, d * 0.8, 3.4, hex('#d9e3e6'));
+    g.e = 0.7; g.caixa(-w * 0.1, d * 0.4 + 0.05, 5.5, w * 0.6, 0.2, 1.8, vidro); g.caixa(0, d / 2 + 0.05, 1.2, w * 0.8, 0.2, 2.0, vidro); g.e = 0;
+    g.caixa(-w * 0.1, 0, 8.2, w * 0.76, d * 0.86, 0.5, hex('#5b7a5a'));
+    for (let i = 0; i < 6; i++) g.caixa(-w * 0.1 - w * 0.27 + i * w * 0.108, 0, 8.7, w * 0.09, d * 0.6, 0.18, solar, 0, 1, hex('#2d4f80'));   // painéis solares
+    for (const sg of [-1, 1]) g.cilindro(sg * w * 0.38, d / 2 + 1.6, 0.4, 0.4, 0.34, 4.4, 6, madE);
+    g.caixa(0, d / 2 + 1.6, 4.8, w * 0.9, 1.6, 0.35, madE);
+    placa(g, 'EDUCACAO', d / 2 + 1.0, 6.4 - 1.0, 0.3, madE, hex('#bfe9ff'));
+    avePousada(g, w * 0.36, -d * 0.2, 8.8, 'a', 0.5);
+  }
+  function bCafe(g, w, d) {
+    const { madE, mad, verm, branco } = PQ;
+    g.caixa(0, 0, 0, w + 2, d + 2, 0.4, PQ.pedra);
+    g.caixa(0, 0, 0.4, w * 0.7, d * 0.7, 3.4, PQ.creme);
+    g.telhado(0, 0, 3.8, w + 3, d + 3, 3.2, 0.6, verm, 0, null, 4, 3);
+    g.e = 0.8; g.caixa(0, d * 0.35 + 0.05, 1.2, w * 0.5, 0.2, 1.8, hex('#ffd58a')); g.e = 0;
+    placa(g, 'CAFE', d * 0.35 + 0.8, 4.6, 0.3, madE, hex('#ffe9a8'));
+    for (let i = 0; i < 4; i++) { const x = -w * 0.38 + i * w * 0.25, y = d / 2 + 2.6 + (i % 2) * 1.2; g.cilindro(x, y, 0.4, 0.05, 0.05, 2.4, 4, madE); g.cilindro(x, y, 2.8, 1.5, 0.05, 0.8, 8, i % 2 ? verm : branco); g.cilindro(x, y, 0.4, 0.9, 0.9, 0.1, 8, mad); }
+  }
+  function bStaff(g, w, d) {
+    const cinza = hex('#7d8387');
+    g.caixa(0, 0, 0, w + 1, d + 1, 0.3, PQ.pedra);
+    g.caixa(0, 0, 0.3, w, d, 3.4, hex('#e8e2d0'));
+    g.telhado(0, 0, 3.7, w + 2.4, d + 2.4, 2.6, 0.3, cinza, 0, null, 4, 2);
+    janelas(g, 4, w * 0.8, d / 2 + 0.05, 1.4, 1.5);
+    g.caixa(w * 0.34, d / 2 + 0.1, 0.3, 1.6, 0.2, 2.3, PQ.madE);
+    g.caixa(w * 0.62, d * 0.1, 0, 3.4, 2.4, 2.0, hex('#9aa0a4'));   // carrinho de serviço
+  }
+  function bGalpao(g, w, d) {
+    const cinza = hex('#9aa1a6'), tel = hex('#6d767d');
+    g.caixa(0, 0, 0, w, d, 4.8, cinza);
+    g.telhado(0, 0, 4.8, w + 1.6, d + 1.6, 3.0, 0.2, tel, 0, null, 6, 2);
+    g.caixa(-w * 0.2, d / 2 + 0.1, 0, 6, 0.2, 3.8, hex('#4d5a66')); g.caixa(w * 0.2, d / 2 + 0.1, 0, 6, 0.2, 3.8, hex('#4d5a66'));
+    g.caixa(w * 0.62, 0, 0, 3.8, 6.4, 1.6, hex('#c9a14a')); g.caixa(w * 0.62, 0, 1.6, 3.8, 6.4, 0.2, hex('#8a6a28'));
+  }
+  function bSanit(g, w, d) {
+    g.caixa(0, 0, 0, w, d, 3.0, hex('#d6cdb4')); g.telhado(0, 0, 3.0, w + 1.6, d + 1.6, 1.8, 0.2, PQ.teto2, 0, null, 3, 2);
+    g.caixa(-w * 0.2, d / 2 + 0.1, 0, 1.4, 0.2, 2.2, hex('#2f8bd9')); g.caixa(w * 0.2, d / 2 + 0.1, 0, 1.4, 0.2, 2.2, hex('#d94f7a'));
+  }
+  function bTorre(g, w, d) {   // mirante de madeira acima da copa
+    const { madE, mad } = PQ;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.barra([sx * 5, sy * 5, 0], [sx * 2.8, sy * 2.8, 26], 0.55, madE); }
+    for (let z = 5; z < 25; z += 5) { const f = 5 - (5 - 2.8) * z / 26; for (const [a, b, c, e] of [[-f, -f, f, -f], [f, -f, f, f], [f, f, -f, f], [-f, f, -f, -f]]) g.barra([a, b, z], [c, e, z], 0.3, madE); g.barra([-f, -f, z], [f, f, z + 5], 0.2, madE); g.barra([f, -f, z], [-f, f, z + 5], 0.2, madE); }
+    g.caixa(0, 0, 26, 8.6, 8.6, 0.5, mad, 0, 1, hex('#a97a4a'));
+    for (const sx of [-1, 1]) { g.barra([sx * 4.2, -4.2, 26.5], [sx * 4.2, 4.2, 26.5], 0.2, madE); g.barra([-4.2, sx * 4.2, 26.5], [4.2, sx * 4.2, 26.5], 0.2, madE); g.barra([sx * 4.2, -4.2, 27.5], [sx * 4.2, 4.2, 27.5], 0.2, madE); g.barra([-4.2, sx * 4.2, 27.5], [4.2, sx * 4.2, 27.5], 0.2, madE); }
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) g.barra([sx * 4, sy * 4, 26.5], [sx * 4, sy * 4, 31], 0.25, madE);
+    g.piramide(0, 0, 31, 11, 11, 3.2, PQ.teto2, 0);
+    g.e = 1; g.caixa(0, 0, 30.6, 0.5, 0.5, 0.4, hex('#ffd58a')); g.e = 0;
+    g.caixa(0, 6.5, 0.3, 6, 4, 0.3, PQ.pedra);
+  }
+  const BUILDERS = { loja: bLoja, borbo: bBorbo, rept: bRept, educ: bEdu, cafe: bCafe, staff: bStaff, galpao: bGalpao, sanit: bSanit, torre: bTorre };
+  function praca(g, x, y, r) {
+    const piso = hex('#d6c9a4'), pedra = hex('#9b9284'), agua = hex('#4aa3c0'), madE = PQ.madE, i0 = g.n();
+    g.cilindro(0, 0, 0.05, 11, 11, 0.12, 16, piso, hex('#e0d3ae'));
+    g.cilindro(0, 0, 0.17, 3.4, 3.2, 0.7, 12, pedra, pedra);
+    g.e = 0.2; g.cilindro(0, 0, 0.87, 2.9, 2.9, 0.06, 12, agua); g.e = 0.6;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; g.barra([Math.cos(a) * 1.2, Math.sin(a) * 1.2, 0.9], [Math.cos(a) * 0.4, Math.sin(a) * 0.4, 3.4], 0.1, hex('#bfe9ff')); }
+    g.e = 0;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.5, bx = Math.cos(a) * 7.2, by = Math.sin(a) * 7.2; g.caixa(bx, by, 0.15, 2.4, 0.7, 0.5, madE, a + Math.PI / 2); g.caixa(bx, by, 0.65, 2.4, 0.2, 0.7, madE, a + Math.PI / 2); }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + 0.78, lx = Math.cos(a) * 9.6, ly = Math.sin(a) * 9.6; g.barra([lx, ly, 0.1], [lx, ly, 4.2], 0.22, madE); g.e = 1.1; g.ovo(lx, ly, 4.5, 0.42, 0.42, 0.45, 5, 2, hex('#ffe3a3')); g.e = 0; }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + 0.2; g.cilindro(Math.cos(a) * 5.4, Math.sin(a) * 5.4, 0.15, 0.9, 0.85, 0.35, 6, hex('#7a7266'), hex(['#e76f9b', '#f2a31f', '#9b5de5', '#e84545'][i])); }
+    g.gira(i0, 0, x, y);
+  }
   function parqueDasAves() {
-    const g = new Malha(), r = rnd(20261209);
-    // chão: piso das praças e caminhos de terra sob as passarelas não; só as clareiras pavimentadas
-    const piso = hex('#c9b996'), pedra = hex('#9b9284'), agua = hex('#3f8fa8'), areia = hex('#d8c59a'), grama = hex('#5f9a45');
+    const L = layout(), g = new Malha(), r = rnd(20261209);
+    const pedra = hex('#9b9284'), agua = hex('#3f8fa8'), areia = hex('#d8c59a'), grama = hex('#5f9a45');
     // ---- lago dos flamingos ----
     g.elipse(LAGO.x, LAGO.y, 0.06, LAGO.rx + 3.2, LAGO.ry + 3.2, LAGO.ang, 22, grama);
     g.elipse(LAGO.x, LAGO.y, 0.1, LAGO.rx + 1.3, LAGO.ry + 1.3, LAGO.ang, 22, areia);
-    g.elipse(LAGO.x, LAGO.y, 0.16, LAGO.rx, LAGO.ry, LAGO.ang, 22, agua, 0.08);
+    g.e = 0.1; g.elipse(LAGO.x, LAGO.y, 0.16, LAGO.rx, LAGO.ry, LAGO.ang, 22, agua); g.e = 0;
     for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, p = rot(Math.cos(a) * (LAGO.rx + 0.9), Math.sin(a) * (LAGO.ry + 0.9), LAGO.ang); g.ovo(LAGO.x + p[0], LAGO.y + p[1], 0.15, 0.7 + r() * 0.5, 0.6, 0.35, 5, 2, pedra); }
-    g.elipse(LAGO.x + 2, LAGO.y + 3, 0.22, 2.6, 2.0, 0.3, 10, grama);   // ilhota
+    g.elipse(LAGO.x + 2, LAGO.y + 3, 0.22, 2.6, 2.0, 0.3, 10, grama);
     palmeira(g, LAGO.x + 2, LAGO.y + 3, 7, r);
     for (let i = 0; i < 24; i++) {
       const a = r() * 6.283, f = Math.sqrt(r()) * 0.78, p = rot(Math.cos(a) * LAGO.rx * f, Math.sin(a) * LAGO.ry * f, LAGO.ang);
       if (Math.hypot(p[0] - 2, p[1] - 3) < 3.2) continue;
       flamingo(g, LAGO.x + p[0], LAGO.y + p[1], r() * 6.283, r);
     }
-    // ---- viveiros ----
-    const livres = [];   // [x, y, raio] onde a mata não entra
-    for (const V of VIVEIROS) {
-      const R = V.t === 'tenda' ? Math.max(V.rx, V.ry) : V.r; livres.push([V.x, V.y, R + 1.5, V]);
+    // ---- passarelas elevadas: as trilhas do OSM e as ligações novas ----
+    const CAM = [];
+    for (const T of TRILHAS) passarela(g, T);
+    for (const l of L.lig) { passarela(g, l); CAM.push(l); }
+    // ---- viveiros: chão, árvores e poleiros por dentro, aves ----
+    for (const V of L.vivs) {
+      const R = V.R;
       g.elipse(V.x, V.y, 0.05, V.t === 'tenda' ? V.rx : V.r, V.t === 'tenda' ? V.ry : V.r, V.ang || 0, 20, hex('#6e8f4a'));
-      const nt = Math.round(R / 5);
-      for (let k = 0; k < nt; k++) {   // árvores e poleiros dentro, com aves
-        const a = k / nt * 6.283 + r(), d = R * (0.35 + r() * 0.3), x = V.x + Math.cos(a) * d, y = V.y + Math.sin(a) * d;
-        if (TRILHAS.some((L) => distLinha(x, y, L) < 2.6)) continue;
+      const nt = Math.round(R / 4.2);
+      for (let k = 0; k < nt; k++) {
+        const a = k / nt * 6.283 + r(), d = R * (0.3 + r() * 0.4), x = V.x + Math.cos(a) * d, y = V.y + Math.sin(a) * d;
+        if (TRILHAS.some((T) => distLinha(x, y, T) < 2.6) || L.lig.some((l) => distSeg(x, y, l[0], l[1]) < 2.6)) continue;
         const h = 6 + r() * 3; arvore(g, x, y, h, 2.6, r);
         avePousada(g, x + 1.3, y, h * 0.42 + 0.6, V.aves[k % V.aves.length], r() * 6.283);
       }
-      for (let k = 0; k < 3; k++) {
-        const a = k * 2.1 + 0.5, d = R * 0.6, x = V.x + Math.cos(a) * d, y = V.y + Math.sin(a) * d;
-        if (TRILHAS.some((L) => distLinha(x, y, L) < 2.2)) continue;
+      for (let k = 0; k < 4; k++) {
+        const a = k * 1.7 + 0.5, d = R * 0.62, x = V.x + Math.cos(a) * d, y = V.y + Math.sin(a) * d;
+        if (TRILHAS.some((T) => distLinha(x, y, T) < 2.2)) continue;
         poleiro(g, x, y, 3.2 + k * 0.4, a, V.aves.slice(k, k + 2).split(''));
       }
     }
-    // ---- passarelas elevadas ----
-    for (const L of TRILHAS) passarela(g, L);
-    // ---- casa da entrada + pórtico ----
-    const E = ENTRADA, ex = Math.cos(E.ang), ey = Math.sin(E.ang), nx = -ey, ny = ex;   // n = frente (nordeste)
+    // ---- entrada: centro de visitantes, pórtico PARQUE DAS AVES, praça e estacionamento ----
+    const E = ENTRADA, ex = Math.cos(E.ang), ey = Math.sin(E.ang), nx = -ey, ny = ex;
     const P = (u, v) => [E.x + ex * u + nx * v, E.y + ey * u + ny * v];
-    const madeira = hex('#8a5a34'), madEsc = hex('#5e3b22'), teto = hex('#3e6b3a'), placa = hex('#2d5a30'), branco = hex('#f6f3ea'), vidro = hex('#6f9fae');
-    let p = P(0, 0);
-    g.caixa(p[0], p[1], 0, 30, 18, 0.5, pedra, E.ang);
-    g.caixa(p[0], p[1], 0.5, 24, 11, 4.6, madeira, E.ang);
-    g.e = 0.7; for (let i = -2; i <= 2; i++) { const q = P(i * 4.6, 5.6); g.caixa(q[0], q[1], 1.2, 3.2, 0.2, 2.8, vidro, E.ang); } g.e = 0;
-    g.telhado(p[0], p[1], 5.1, 30, 17, 4.2, 0.6, teto, E.ang, null, 4, 3);
-    p = P(0, 0); g.cilindro(p[0], p[1], 9.2, 0.3, 0.05, 1.4, 5, madEsc);
-    // pórtico com troncos e placa
-    for (const u of [-9, 9]) { const q = P(u, 11); g.cilindro(q[0], q[1], 0, 0.6, 0.5, 7.4, 7, madEsc); }
-    p = P(0, 11);
-    g.caixa(p[0], p[1], 7.2, 21, 0.9, 0.5, madEsc, E.ang);
-    g.caixa(p[0], p[1], 4.9, 19, 0.45, 2.2, placa, E.ang);
-    g.e = 0.9; letreiro(g, 'PARQUE DAS AVES', p[0] + nx * 0.22, p[1] + ny * 0.22, 5.35, 0.19, -ex, -ey, nx, ny, branco); g.e = 0;
-    g.e = 0.5; letreiro(g, 'PARQUE DAS AVES', p[0] - nx * 0.22, p[1] - ny * 0.22, 5.35, 0.19, ex, ey, -nx, -ny, branco); g.e = 0;
-    avePousada(g, p[0] + ex * 6, p[1] + ey * 6, 7.7, 'v', E.ang + Math.PI / 2);
-    avePousada(g, p[0] - ex * 6, p[1] - ey * 6, 7.7, 'a', E.ang + Math.PI / 2);
-    avePousada(g, p[0], p[1], 7.7, 't', E.ang + Math.PI / 2);
-    // praça da entrada até o estacionamento
-    const ES = ESTAC, sx = Math.cos(ES.ang), sy = Math.sin(ES.ang);
-    p = P(0, 15); const q2 = [ES.x - sx * ES.w * 0.3, ES.y - sy * ES.w * 0.3];
-    g.caixa((p[0] + q2[0]) / 2, (p[1] + q2[1]) / 2, 0, Math.hypot(q2[0] - p[0], q2[1] - p[1]) + 6, 6, 0.12, piso, Math.atan2(q2[1] - p[1], q2[0] - p[0]));
-    g.caixa(P(0, 13)[0], P(0, 13)[1], 0, 26, 9, 0.12, piso, E.ang);
-    for (const u of [-11, -4, 4, 11]) { const q = P(u, 14); g.cilindro(q[0], q[1], 0.1, 0.9, 0.9, 0.5, 8, pedra, hex('#b7486a')); }   // canteiros
-    // estacionamento
+    const madeira = PQ.mad, madEsc = PQ.madE, placaV = hex('#2d5a30'), branco = PQ.branco, pedraE = hex('#a79d8c'), piso = hex('#c9b996');
+    let i0 = g.n(); bVisit(g, 44, 16); g.gira(i0, E.ang, E.x, E.y);
+    let p = P(0, 17);
+    for (const u of [-14, 14]) { const q = P(u, 15); g.cilindro(q[0], q[1], 0, 0.7, 0.55, 8.4, 7, madEsc); }
+    g.caixa(p[0] - nx * 3, p[1] - ny * 3, 0, 36, 12, 0.12, piso, E.ang);
+    p = P(0, 15);
+    g.caixa(p[0], p[1], 8.2, 31, 1.0, 0.55, madEsc, E.ang);
+    g.caixa(p[0], p[1], 5.6, 28, 0.5, 2.6, placaV, E.ang);
+    g.e = 0.9; letreiro(g, 'PARQUE DAS AVES', p[0] + nx * 0.25, p[1] + ny * 0.25, 5.95, 0.27, -ex, -ey, nx, ny, branco); g.e = 0.5; letreiro(g, 'PARQUE DAS AVES', p[0] - nx * 0.25, p[1] - ny * 0.25, 5.95, 0.27, ex, ey, -nx, -ny, branco); g.e = 0;
+    avePousada(g, p[0] + ex * 9, p[1] + ey * 9, 8.8, 'v', E.ang + Math.PI / 2); avePousada(g, p[0] - ex * 9, p[1] - ey * 9, 8.8, 'a', E.ang + Math.PI / 2); avePousada(g, p[0], p[1], 8.8, 't', E.ang + Math.PI / 2);
+    for (const u of [-16, -9, 9, 16]) { const q = P(u, 12.5); g.cilindro(q[0], q[1], 0.1, 1.2, 1.2, 0.6, 8, pedraE, hex('#b7486a')); }
+    g.caixa(P(0, 11)[0], P(0, 11)[1], 0, 40, 6, 0.12, piso, E.ang);
+    const ES = ESTAC, sx = Math.cos(ES.ang), sy = Math.sin(ES.ang), q2 = [ES.x - sx * ES.w * 0.3, ES.y - sy * ES.w * 0.3], p2 = P(0, 18);
+    g.caixa((p2[0] + q2[0]) / 2, (p2[1] + q2[1]) / 2, 0, Math.hypot(q2[0] - p2[0], q2[1] - p2[1]) + 6, 6, 0.12, piso, Math.atan2(q2[1] - p2[1], q2[0] - p2[0])); CAM.push([p2, q2]);
     g.caixa(ES.x, ES.y, 0, ES.w, ES.d, 0.1, hex('#5c5c5a'), ES.ang);
     const carros = ['#c8c8c8', '#2a2a2a', '#b22a2a', '#f0f0f0', '#3a5fa8', '#8a8a8a', '#e8e2d0'].map(hex);
     for (let i = 0; i < 9; i++) for (const lado of [-1, 1]) {
@@ -342,42 +518,47 @@
       if (r() < 0.7) { const c = carros[Math.floor(r() * carros.length)]; const x2 = x + sx * 2.1, y2 = y + sy * 2.1;
         g.caixa(x2, y2, 0.35, 1.8, 4.2, 0.75, c, ES.ang); g.caixa(x2, y2, 1.1, 1.6, 2.2, 0.55, hex('#36454d'), ES.ang, 0.85); }
     }
-    for (let i = 0; i < 5; i++) { const u = -ES.w / 2 + 4 + i * 8, x = ES.x + sx * u, y = ES.y + sy * u; arvore(g, x, y, 7, 2.6, r); }
-    // restaurante Sabores da Floresta
-    const RS = RESTAURANTE;
-    g.caixa(RS.x, RS.y, 0, RS.w + 6, RS.d + 6, 0.5, piso, RS.ang);
-    g.caixa(RS.x, RS.y, 0.5, RS.w, RS.d, 4.2, madeira, RS.ang);
-    g.telhado(RS.x, RS.y, 4.7, RS.w + 4, RS.d + 4, 3.8, 0.4, teto, RS.ang, null, 4, 3);
-    for (let i = 0; i < 4; i++) { const a = RS.ang, u = -9 + i * 6, x = RS.x + Math.cos(a) * u + Math.sin(a) * (RS.d / 2 + 2), y = RS.y + Math.sin(a) * u - Math.cos(a) * (RS.d / 2 + 2);
-      g.cilindro(x, y, 0.5, 0.05, 0.05, 2.2, 4, madEsc); g.cilindro(x, y, 2.7, 1.5, 0, 0.7, 8, hex('#e8e0c8')); }
-    livres.push([RS.x, RS.y, 15], [E.x, E.y, 14], [P(0, 11)[0], P(0, 11)[1], 8]);
+    for (let i = 0; i < 5; i++) { const u = -ES.w / 2 + 4 + i * 8; arvore(g, ES.x + sx * u, ES.y + sy * u, 7, 2.6, r); }
+    // ---- restaurante Sabores da Floresta ----
+    const RS = RESTAURANTE; i0 = g.n();
+    g.caixa(0, 0, 0, RS.w + 6, RS.d + 6, 0.5, piso);
+    g.caixa(0, 0, 0.5, RS.w, RS.d, 4.2, madeira);
+    g.telhado(0, 0, 4.7, RS.w + 4, RS.d + 4, 3.8, 0.4, PQ.teto, 0, null, 4, 3);
+    janelas(g, 6, RS.w * 0.85, RS.d / 2 + 0.05, 1.3, 2.2);
+    for (let i = 0; i < 4; i++) { const x = -9 + i * 6, y = RS.d / 2 + 4; g.cilindro(x, y, 0.5, 0.05, 0.05, 2.2, 4, madEsc); g.cilindro(x, y, 2.7, 1.5, 0, 0.7, 8, hex('#e8e0c8')); }
+    for (const sx2 of [-1, 1]) g.cilindro(sx2 * 7, RS.d / 2 + 6.8, 0, 0.25, 0.22, 4.6, 5, madEsc);
+    g.caixa(0, RS.d / 2 + 6.8, 4.0, 18, 0.35, 1.6, placaV); g.e = 0.8; letreiro(g, 'SABORES DA FLORESTA', 0, RS.d / 2 + 7.1, 4.25, 0.15, -1, 0, 0, 1, branco); g.e = 0;
+    g.gira(i0, RS.ang, RS.x, RS.y);
+    // ---- prédios novos e praças ----
+    for (const B of L.preds) {
+      i0 = g.n(); g.caixa(0, 3, 0.04, B.w + 8, B.d + 10, 0.1, piso); BUILDERS[B.t](g, B.w, B.d); g.gira(i0, B.ang, B.x, B.y);
+    }
+    for (const [x, y] of L.pracas) praca(g, x, y);
     // ---- a mata ----
-    const forte = ['#e9c537', '#d77ab4', '#e9c537'];   // ipê amarelo e ipê rosa, poucos
+    const forte = ['#e9c537', '#d77ab4', '#e9c537'], inLago = (x, y) => Math.hypot((x - LAGO.x) / (LAGO.rx + 5), (y - LAGO.y) / (LAGO.ry + 5)) < 1;
     let arvores = 0;
-    for (let y = -250; y < 130; y += 10.2) for (let x = -250; x < 190; x += 10.2) {
-      const px = x + (r() - 0.5) * 7.5, py = y + (r() - 0.5) * 7.5;
-      if (!dentro(ZOO, px, py)) continue;
-      if (Math.hypot((px - LAGO.x) / (LAGO.rx + 5), (py - LAGO.y) / (LAGO.ry + 5)) < 1) continue;
-      if (livres.some(([lx, ly, lr]) => Math.hypot(px - lx, py - ly) < lr)) continue;
-      if (TRILHAS.some((L) => distLinha(px, py, L) < 2.4)) continue;
+    for (let y = -285; y < 200; y += 11.2) for (let x = -310; x < 215; x += 11.2) {
+      const px = x + (r() - 0.5) * 8, py = y + (r() - 0.5) * 8;
+      if (!L.noLote(px, py) || !L.noLote(px + 4, py) || !L.noLote(px - 4, py) || !L.noLote(px, py + 4) || !L.noLote(px, py - 4)) continue;
+      if (inLago(px, py) || L.ocup.some(([lx, ly, lr]) => Math.hypot(px - lx, py - ly) < lr)) continue;
+      if (TRILHAS.some((T) => distLinha(px, py, T) < 2.6) || CAM.some((l) => distSeg(px, py, l[0], l[1]) < 3.4)) continue;
       const h = 10 + r() * 7, f = r();
       if (f < 0.1) palmeira(g, px, py, h + 2, r);
       else arvore(g, px, py, h, 4.4 + r() * 2.4, r, f > 0.988 ? forte[Math.floor(r() * 3)] : null);
       arvores++;
     }
     S.arvoresAves = arvores;
-    // tucanos e araras nas copas perto das trilhas
-    for (let k = 0; k < 26; k++) { const L = TRILHAS[k % 3], pt = L[Math.floor(r() * L.length)]; avePousada(g, pt[0] + 3, pt[1] - 2.5, 2.2, 'vatmv'[k % 5], r() * 6.283); }
+    for (let k = 0; k < 44; k++) { const T = TRILHAS[k % 3], pt = T[Math.floor(r() * T.length)]; avePousada(g, pt[0] + 3, pt[1] - 2.5, 2.2, 'vatmv'[k % 5], r() * 6.283); }
     // viveiros por último: a tela translúcida fica por cima
-    for (const V of VIVEIROS) if (V.t === 'tenda') tenda(g, V, r); else cupulaTela(g, V);
+    for (const V of L.vivs) if (V.t === 'tenda') tenda(g, V, r); else cupulaTela(g, V);
     return g;
   }
   // araras voando: x lateral, y frente; animadas no shader em volta de (cx, cy) com raio e fase
   function arasVoando() {
-    const v = [], r = rnd(7);
-    const voltas = [[22, -16, 30, 24], [-90, -70, 42, 30], [-115, -160, 34, 27], [125, 13, 22, 26]];
-    for (const [cx, cy, R, z] of voltas) for (let k = 0; k < 4; k++) {
-      const tipo = 'vvam'[k], C = CORES_AVE[tipo].map(hex), fase = k * 1.57 + r(), rr = R + (r() - 0.5) * 8, zz = z + (r() - 0.5) * 6, s = 1.9;
+    const L = layout(), v = [], r = rnd(7);
+    const voltas = L.vivs.map((V) => [V.x, V.y, V.R * 1.1 + 6, (V.h || 20) + 8]); voltas.push([ENTRADA.x, ENTRADA.y, 40, 30]);
+    for (const [cx, cy, R, z] of voltas) for (let k = 0; k < 3; k++) {
+      const tipo = 'vam'[k], C = CORES_AVE[tipo].map(hex), fase = k * 2.09 + r(), rr = R + (r() - 0.5) * 8, zz = z + (r() - 0.5) * 6, s = 2.2;
       const g = new Malha();
       g.ovo(0, 0, zz, 0.2 * s, 0.6 * s, 0.2 * s, 5, 3, C[0]);
       g.tri([-0.12 * s, -0.5 * s, zz], [0.12 * s, -0.5 * s, zz], [0, -1.7 * s, zz], C[1]);
