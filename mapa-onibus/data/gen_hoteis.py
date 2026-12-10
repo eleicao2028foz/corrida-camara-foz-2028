@@ -72,7 +72,7 @@ for k, (o, arq, polys, extras, folga) in SITES.items():
         lst = ids if isinstance(ids, list) else [ids]
         ps = [poligono(arq, i, o) for i in lst]
         G[nome] = [[[round(x, 1), round(y, 1)] for x, y in p.simplify(0.25).exterior.coords][:-1] for p in ps]
-        if nome != 'parque': partes += [p.buffer(folga, join_style=2) for p in ps]
+        partes += [p.buffer(folga, join_style=2) for p in ps]
     for e in extras: partes.append(Polygon(e))
     L = unary_union(partes)
     V = vias(arq, o)
@@ -110,6 +110,9 @@ for k, (o, lote) in lotes.items():
         g = unary_union(gs).buffer(0)
         if g.area > 0 and (Lll.contains(g.centroid) or g.intersection(Lll).area / g.area >= 0.3): esconder.add(int(i))
     print('%-10s prédios escondidos %d' % (k, len(esconder) - n0))
+
+# polígono genérico grande sobre o estacionamento do Recanto (não é prédio)
+esconder.add(114979)
 
 ANCHOR = tuple(json.load(open('data/modelos/indice.json'))['anchor'])
 EARTH_C = 2 * math.pi * 6371008.8
