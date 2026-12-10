@@ -411,7 +411,7 @@
     const c = map.getCenter(), mx = 111320 * Math.cos(c.lat * DEG);
     if (![[-54.4838, -25.6146], [-54.5988, -25.4743]].some((a) => Math.hypot((a[0] - c.lng) * mx, (a[1] - c.lat) * 110574) < 6000)) return;
     carregaParqueTemplo.feito = true; clearInterval(carregaParqueTemplo.t);
-    const sc = document.createElement('script'); sc.src = 'js/parque-templo-3d.js?v=parque-templo-v1'; sc.async = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/parque-templo-3d.js?v=parque-templo-v2'; sc.async = true; document.head.appendChild(sc);
   }
   function boot() {
     const s = window.__FOZ_CITY_SIM__;
