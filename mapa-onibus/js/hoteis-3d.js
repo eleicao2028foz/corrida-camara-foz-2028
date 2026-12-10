@@ -874,7 +874,7 @@
         for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length]; if (i % 2 === 0) lampada(g, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 3.4); }
       }, arv: { borda: 0.22, interior: 0.025 }
     },
-    bourbon: { calc: ['hotel', 'conv'], feats: [['estac', -10, -5], ['tenis', 112, 5], ['futebol', 140, 102], ['playground', -30, 25], ['gazebo', 80, 98], ['gazebo', 140, 22], ['bar', 128, 78], ['minigolfe', 70, -8], ['praca', 55, 45]], arv: {} },
+    bourbon: { calc: ['hotel', 'conv'], feats: [['estac', 0, 0, 0, 34, 14], ['tenis', 112, 5], ['futebol', 140, 102], ['playground', -30, 25], ['gazebo', 80, 98], ['gazebo', 140, 22], ['bar', 128, 78], ['minigolfe', 70, -8], ['praca', 55, 45]], arv: {} },
     viale: { calc: ['hotel'], feats: [['estac', -148, -70], ['gazebo', -66, -64], ['playground', -150, -128], ['bar', -112, -108]], arv: {} },
     belmond: { calc: ['principal', 'anexo'], feats: [['estac', 62, -102], ['gazebo', 58, 18], ['playground', -30, -105], ['gazebo', 62, -20]], arv: { borda: 0.32, interior: 0.07, faixa: 18, altura: 9 },
       extra: (g, c, r) => { praca(g, 27, 80, 6.2); c.ocupa(27, 80, 14, 14, 0); praca(g, -4, -95, 8); c.ocupa(-4, -95, 18, 18, 0); } },
@@ -898,8 +898,8 @@
     const lig = [];
     if (E.moveis) moveisPraia(g, c, r, E.moveis, [C.azul, C.amarelo, C.verm, C.branco, C.verde, C.laranja]);
     if (E.coqueiros) coqueirosPraia(g, c, r, E.coqueiros);
-    for (const [kind, tx, ty, on] of E.feats) {
-      const [w, d] = TAM[kind], a = c.acha(tx, ty, w, d, { on, m: kind === 'praca' ? 2 : 1.5 }); if (!a) continue;
+    for (const [kind, tx, ty, on, w1, d1] of E.feats) {
+      const w = w1 || TAM[kind][0], d = d1 || TAM[kind][1], a = c.acha(tx, ty, w, d, { on, m: kind === 'praca' ? 2 : 1.5 }); if (!a) continue;
       DESENHA[kind](g, a, w, d, r); c.ocupa(a.x, a.y, a.w + 1.5, a.d + 1.5, 0); if (LIGA[kind]) lig.push([a.x, a.y, kind]);
     }
     if (E.extra) E.extra(g, c, r);
