@@ -436,11 +436,12 @@
       for (let f = 1; f < n; f++) g.prisma(afasta(H, 0.1), 0.8 + f * hA + 0.1, 0.8 + f * hA + 0.4, hex('#8a6a4c'), null, true);
     }
     // piscinas: redonda elevada e a de baixo, com luz azul à noite
-    piscina(g, elipsePoli(-94, -124, 15, 9, 20 * DEG, 18, 0.2, 4), { deck: 4 });
-    piscina(g, elipsePoli(-88, -116, 6.5, 6.5, 0, 16), { z: 1.0, borda: 0.8, corBorda: hex('#d9d2c2') });
-    for (let i = 0; i < 10; i++) espreguicadeira(g, -112 + i * 3, -136 + i * 0.6, 0.2);
+    // 16/12/2026: a piscina, o deck e as espreguicadeiras invadiam a Av. dos Imigrantes; giradas 70 graus e levadas para dentro do lote
+    piscina(g, elipsePoli(-92, -117, 15, 9, -50 * DEG, 18, 0.2, 4), { deck: 4 });
+    piscina(g, elipsePoli(-82.4, -119.9, 6.5, 6.5, 0, 16), { z: 1.0, borda: 0.8, corBorda: hex('#d9d2c2') });
+    for (let i = 0; i < 10; i++) espreguicadeira(g, -109.4 + i * 1.59, -104.2 - i * 2.61, 0.2 - 70 * DEG);
     placa(g, 'VIALE', -60, -48, 1.2, 0.5, 0, C.branco, hex('#5b4632'));
-    palmeiras(g, [[-110, -100], [-118, -112], [-75, -130], [-70, -110], [-105, -140], [-120, -128], [-66, -60], [-66, -80]], r, 8);
+    palmeiras(g, [[-110, -100], [-118, -112], [-75, -130], [-70, -110], [-108, -119], [-113, -111], [-66, -60], [-66, -80]], r, 8);   // duas palmeiras que ficavam na calcada/pista foram para dentro do lote
     return g;
   }
 
@@ -551,6 +552,8 @@
     placa(g, 'VIVAZ', 10, 40, 0.8, 0.5, 90 * DEG, C.branco, hex('#2a6f4a'));
     placa(g, 'AQUAMANIA', 125, 32, 0.8, 0.35, 80 * DEG, C.amarelo, C.azul);
     palmeiras(g, [[-10, -30], [-25, -50], [5, -55], [20, -40], [-40, -20], [-55, 0], [60, 10], [70, -20], [90, 20], [160, 20], [170, -30]], r, 8);
+    // 16/12/2026: quadra de tenis (menor, girada) no jardim ao norte, fora da via de acesso; desenhada antes do paisagismo para ele nao por nada em cima
+    quadra(g, -17, 25, 28.8, 14.4, 5 * DEG, 'tenis', r);
     return g;
   }
 
@@ -880,7 +883,8 @@
       extra: (g, c, r) => { praca(g, 27, 80, 6.2); c.ocupa(27, 80, 14, 14, 0); praca(g, -4, -95, 8); c.ocupa(-4, -95, 18, 18, 0); } },
     wish: { calc: ['predios', 'vilas'], feats: [['playground', -20, 45], ['gazebo', 0, 72], ['minigolfe', -45, -35], ['estac', 0, -92], ['tenis', 100, -90], ['bar', 25, -45]], arv: { borda: 0.16, interior: 0.03 } },
     recanto: { calc: ['conv'], feats: [['estac', 40, 78], ['tenis', 88, 18], ['playground', -52, 48], ['gazebo', 0, 52], ['gazebo', 62, -8], ['minigolfe', 12, 72], ['bar', 32, -28], ['praca', -8, 30]], arv: {} },
-    vivaz: { calc: ['hotel'], regAr: [null], coqueiros: 14, feats: [['volei', 185, -70, 2], ['volei', 185, -35, 2], ['bar', 150, -42, 2], ['estac', -42, -66], ['tenis', 5, -62], ['gazebo', 30, 12], ['gazebo', -62, -28], ['minigolfe', 20, -40], ['playground', -50, 0]], arv: {} },
+    // vivaz: quadra de tenis tirada do posicionamento automatico em 16/12/2026, porque caia sobre a via de acesso ao norte; agora e desenhada a mao dentro de vivaz()
+    vivaz: { calc: ['hotel'], regAr: [null], coqueiros: 14, feats: [['volei', 185, -70, 2], ['volei', 185, -35, 2], ['bar', 150, -42, 2], ['estac', -42, -66], ['gazebo', 30, 12], ['gazebo', -62, -28], ['minigolfe', 20, -40], ['playground', -50, 0]], arv: {} },
     rafain: { calc: ['hotel'], feats: [['estac', 45, 72], ['tenis', -25, -35], ['playground', 38, -62], ['gazebo', 10, 62], ['bar', 20, -38], ['minigolfe', 70, 40]], arv: {} },
     nadai: { calc: [], feats: [], arv: { borda: 0.2, interior: 0.1, flores: 0.1 } },
     wyndham: { calc: [], feats: [], arv: { borda: 0.2, interior: 0.1, flores: 0.1 } },
