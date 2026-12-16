@@ -421,7 +421,7 @@
     const c = map.getCenter(), mx = 111320 * Math.cos(c.lat * DEG);
     if (![[-54.5545, -25.5672], [-54.5612, -25.5605], [-54.4385, -25.684], [-54.5197, -25.5805], [-54.5484, -25.5118], [-54.529, -25.5824], [-54.539, -25.5015], [-54.5813, -25.5346], [-54.5892, -25.5386], [-54.586, -25.5473]].some((a) => Math.hypot((a[0] - c.lng) * mx, (a[1] - c.lat) * 110574) < 5000)) return;
     carregaHoteis.feito = true; clearInterval(carregaHoteis.t);
-    const sc = document.createElement('script'); sc.src = 'js/hoteis-3d.js?v=hoteis-v1'; sc.async = true; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/hoteis-3d.js?v=hoteis-v2'; sc.async = true; document.head.appendChild(sc);
   }
   /* carregador de shoppings, estádio, igrejas, Câmara e condomínios fechados (js/cidade-3d.js): só quando a vista chega perto */
   function carregaCidade() {
