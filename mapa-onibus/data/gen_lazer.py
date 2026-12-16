@@ -1,0 +1,369 @@
+"""Clubes, campos e quadras, cemitérios, canteiros centrais e ciclovias de Foz (js/lazer-3d.js) -> data/lazer/lazer.json.gz
+   Fontes (OpenStreetMap, baixado em 16/12/2026 pelo Overpass, recortes em /workspace/clubes-osm/):
+   - lazer.osm: leisure=pitch (sport=soccer/futsal/multi/basketball/volleyball/tennis/beachvolleyball...), landuse=cemetery,
+     highway=cycleway e cycleway=lane/track, man_made=pier; limite.osm: limite municipal de Foz (só o lado brasileiro entra).
+   - vias.osm: vias do OSM; os canteiros centrais saem do espaço entre as duas pistas das avenidas duplas (oneway com o mesmo nome).
+   - ICLI (Iate Clube Lago de Itaipu): área do OSM (leisure=park w360781829 + píer w825732589, fim da Rua Inácio Reuter Sottomaior);
+     sede/galpão, piscinas, quadra de areia e campo na posição vista na imagem de satélite (Esri World Imagery).
+   Fica de fora o que já é desenhado por outro módulo: campos/quadras dentro dos lotes de hotéis, shoppings/estádio (cidade-3d),
+   parque do templo e perto das quadras das escolas (equipamentos-3d); quadra coberta por prédio do mapa (> 45%) também.
+   Coordenadas em metros a partir de O (x = leste, y = norte, x = (lon - O.lon) * MXO).
+   Rode da pasta mapa-onibus: python3 data/gen_lazer.py"""
+import gzip, json, math, re, os, hashlib
+import xml.etree.ElementTree as ET
+import shapely
+from shapely.geometry import shape, Point, Polygon, LineString, MultiPolygon, MultiLineString, box
+from shapely.ops import unary_union, transform, polygonize, linemerge
+from shapely.strtree import STRtree
+from shapely.prepared import prep
+from shapely.affinity import rotate
+from pmtiles.reader import Reader, MmapSource
+import mapbox_vector_tile as mvt
+
+SRC = '/workspace/clubes-osm/'
+O = (-54.58, -25.52); MXO = 111320 * math.cos(math.radians(O[1])); MY = 110574
+def ll2m(lon, lat): return ((lon - O[0]) * MXO, (lat - O[1]) * MY)
+def m2ll(x, y): return (O[0] + x / MXO, O[1] + y / MY)
+def to_m(g): return transform(lambda x, y, z=None: ll2m(x, y), g)
+def to_ll(g): return transform(lambda x, y, z=None: m2ll(x, y), g)
+def r1(v): return round(v, 1)
+def h01(*a): return int(hashlib.md5(repr(a).encode()).hexdigest()[:8], 16) / 0xffffffff
+
+def load(f):
+    t = ET.parse(SRC + f).getroot(); N, W, R = {}, {}, {}
+    for e in t:
+        tg = {x.get('k'): x.get('v') for x in e.findall('tag')}
+        if e.tag == 'node': N[e.get('id')] = (float(e.get('lon')), float(e.get('lat')), tg)
+        elif e.tag == 'way': W[e.get('id')] = ([n.get('ref') for n in e.findall('nd')], tg)
+        elif e.tag == 'relation': R[e.get('id')] = ([(m.get('type'), m.get('ref'), m.get('role')) for m in e.findall('member')], tg)
+    return N, W, R
+
+# ---------- limite de Foz ----------
+N, W, R = load('limite.osm')
+rid = [k for k, v in R.items() if v[1].get('admin_level') == '8'][0]
+foz = unary_union(list(polygonize(unary_union([LineString([N[n][:2] for n in W[ref][0]]) for t, ref, role in R[rid][0] if t == 'way']))))
+fozp = prep(foz)
+
+N, W, R = load('lazer.osm')
+def wgeom(wid, area=True):
+    nd = W[wid][0]; pts = [N[n][:2] for n in nd if n in N]
+    if area and len(pts) >= 4 and nd[0] == nd[-1]: return Polygon(pts).buffer(0)
+    return LineString(pts) if len(pts) > 1 else None
+
+# ---------- o que já está desenhado por outros módulos ----------
+bloq = []
+for f in ['js/hoteis-3d.js', 'js/cidade-3d.js', 'js/parque-templo-3d.js']:
+    m = re.search(r'const DADOS = (\{.*?\});\n', open(f, encoding='utf-8').read())
+    if m:
+        for poly in json.loads(m.group(1)).get('lotes', []): bloq.append(to_m(Polygon(poly[0])).buffer(0))
+eq = json.load(gzip.open('data/equipamentos/equipamentos.json.gz'))
+for s in eq['s']:
+    cx, cy = ll2m(*s['c'])
+    for x in s.get('x', []):
+        if x[0] in ('qa', 'qc', 'pa', 'an'): bloq.append(Point(cx + x[1], cy + x[2]).buffer(max(x[4], x[5]) / 2 + 12))
+bloqU = prep(unary_union(bloq))
+USADOS = {'1455953201', '620646102', '620650322'}   # gramado/campo/tênis do estádio ABC (cidade-3d)
+
+# ---------- prédios do mapa (tiles-usuario z15) para saber se a quadra é coberta ----------
+pm = Reader(MmapSource(open('data/tiles-usuario.pmtiles', 'rb'))); Z = 15; NT = 2 ** Z; EXT = 8192
+def tiles_of(lon, lat):
+    x = (lon + 180) / 360 * NT; y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * NT; return int(x), int(y)
+_tc = {}
+def blds_near(g_ll):
+    x0, y1 = tiles_of(g_ll.bounds[0], g_ll.bounds[1]); x1, y0 = tiles_of(g_ll.bounds[2], g_ll.bounds[3]); out = []
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            if (x, y) not in _tc:
+                d = pm.get(Z, x, y); L = []
+                if d:
+                    t = mvt.decode(gzip.decompress(d), default_options={'y_coord_down': True})
+                    tf = lambda px, py, zz=None, x=x, y=y: ((x + px / EXT) / NT * 360 - 180, math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + py / EXT) / NT)))))
+                    for f in t.get('buildings', {}).get('features', []):
+                        try: g = to_m(transform(tf, shape(f['geometry']))).buffer(0); L.append((f.get('id'), g))
+                        except Exception: pass
+                _tc[(x, y)] = L
+            out += _tc[(x, y)]
+    return out
+
+def tri_poly(q):
+    tris = shapely.constrained_delaunay_triangles(q)
+    rings = [list(q.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in q.interiors]
+    vid = {}; verts = []
+    for rg in rings:
+        for x, y in rg: vid[(r1(x), r1(y))] = len(verts) // 2; verts += [r1(x), r1(y)]
+    idx = []
+    for t in tris.geoms:
+        ii = [vid.get((r1(x), r1(y))) for x, y in list(t.exterior.coords)[:3]]
+        if None in ii: return None
+        idx += ii
+    return {'v': verts, 'i': idx, 'r': [len(r) for r in rings]}
+ESC = []
+LIMPA = []   # onde as instâncias de modelo (data/modelos/celulas) saem
+
+# ---------- campos e quadras ----------
+# tipo: 0 campo de futebol grande, 1 society (grama sintética + alambrado), 2 quadra poliesportiva/futsal, 3 basquete,
+#       4 vôlei, 5 tênis (saibro), 6 areia (vôlei de praia / beach tennis), 7 skate
+def kind_of(tg, L, Wd):
+    """tipo do campo/quadra pelo esporte e piso do OSM"""
+    sp = (tg.get('sport') or '').split(';')[0]; sf = tg.get('surface', '')
+    if sp in ('beachvolleyball', 'beach_tennis', 'beach_volleyball') or sf == 'sand': return 6
+    if sp == 'tennis' or sp == 'padel': return 8 if sf in ('hard', 'acrylic', 'concrete', 'asphalt') else 5
+    if sp == 'skateboard': return 7
+    if sp == 'basketball': return 3
+    if sp == 'volleyball': return 4
+    if sp in ('futsal', 'multi', 'handball'): return 2
+    if sp == 'soccer':
+        if sf in ('concrete', 'asphalt', 'paved') or L < 34: return 2
+        return 0 if L >= 75 else 1
+    return 0 if L >= 70 else 2
+camp, excl_ll, pitch_rel = [], [], []
+CNT = {}; FORA = {'fora de Foz': 0, 'já desenhado': 0, 'coberta': 0, 'pequena': 0}
+for wid, (nd, tg) in W.items():
+    if tg.get('leisure') != 'pitch' or wid in USADOS: continue
+    g = wgeom(wid)
+    if g is None or g.geom_type != 'Polygon': continue
+    if not fozp.contains(g.centroid): FORA['fora de Foz'] += 1; continue
+    gm = to_m(g)
+    if gm.area < 60: FORA['pequena'] += 1; continue
+    if bloqU.intersects(gm.centroid): FORA['já desenhado'] += 1; continue
+    # prédio do mapa que é quase todo a própria quadra (detecção falsa do Open Buildings sobre a quadra aberta): some;
+    # prédio maior que a quadra (ginásio de verdade) cobrindo mais de 45%: a quadra fica de fora
+    gb = gm.buffer(3); falsos, cob = [], 0
+    for fid, b in blds_near(g):
+        if not b.intersects(gm): continue
+        if b.intersection(gb).area >= 0.5 * b.area: falsos.append(fid)
+        else: cob += b.intersection(gm).area
+    if cob > 0.45 * gm.area: FORA['coberta'] += 1; continue
+    ESC.extend(falsos)
+    rr = gm.minimum_rotated_rectangle; c = list(rr.exterior.coords)
+    e1 = (c[1][0] - c[0][0], c[1][1] - c[0][1]); e2 = (c[2][0] - c[1][0], c[2][1] - c[1][1])
+    l1, l2 = math.hypot(*e1), math.hypot(*e2)
+    if l2 > l1: e1, l1, l2 = e2, l2, l1
+    ang = math.degrees(math.atan2(e1[1], e1[0]))
+    k = kind_of(tg, l1, l2)
+    camp.append([r1(rr.centroid.x), r1(rr.centroid.y), r1(l1), r1(l2), round(ang, 1), k])
+    CNT[k] = CNT.get(k, 0) + 1
+    excl_ll.append(to_ll(rr.buffer(1.5, join_style=2))); LIMPA.append(rr.buffer(1.0, join_style=2))
+    pitch_rel.append((k, gm.centroid, wid))
+print('campos/quadras:', len(camp), CNT, 'descartados', FORA)
+
+# ---------- cemitérios ----------
+VN, VW, _ = load('vias.osm')
+vias = []
+for wid, (nd, tg) in VW.items():
+    pts = [VN[n][:2] for n in nd if n in VN]
+    if len(pts) > 1: vias.append((to_m(LineString(pts)), tg))
+vtree = STRtree([g for g, _ in vias])
+cems = []
+cpolys = {}
+for wid, (nd, tg) in W.items():
+    if tg.get('landuse') == 'cemetery' or tg.get('amenity') == 'grave_yard':
+        g = wgeom(wid)
+        if g is None or g.geom_type != 'Polygon' or not fozp.contains(g.centroid): continue
+        cpolys[wid] = (to_m(g), tg.get('name'))
+grupos = []
+for wid, (g, nm) in cpolys.items():
+    for G in grupos:
+        if G['g'].intersects(g): G['g'] = G['g'].union(g); G['n'] = G['n'] or nm; break
+    else: grupos.append({'g': g, 'n': nm})
+NOMES = {}
+for G in grupos:
+    c = G['g'].centroid; lon, lat = m2ll(c.x, c.y)
+    if not G['n'] and abs(lat + 25.5526) < 0.002 and abs(lon + 54.5878) < 0.002: G['n'] = 'Cemitério Municipal São João Batista'   # Av. Brasil, 2440 (Centro)
+for G in grupos:
+    P = G['g'].buffer(0)
+    if P.geom_type != 'Polygon': P = max(P.geoms, key=lambda q: q.area)
+    P = P.simplify(0.4)
+    rr = P.minimum_rotated_rectangle; c = list(rr.exterior.coords)
+    e1 = (c[1][0] - c[0][0], c[1][1] - c[0][1]); e2 = (c[2][0] - c[1][0], c[2][1] - c[1][1])
+    if math.hypot(*e2) > math.hypot(*e1): e1 = e2
+    a = math.atan2(e1[1], e1[0]); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
+    # portão: ponto do muro mais perto da via mais importante por perto
+    best = None
+    for i in vtree.query(P.buffer(40)):
+        lg, tg = vias[i]
+        if tg.get('highway') in ('service', 'track', 'footway', 'path'): continue
+        d = lg.distance(P.exterior)
+        pri = {'primary': 0, 'secondary': 1, 'tertiary': 2}.get(tg.get('highway'), 3)
+        if best is None or (pri, d) < best[0]: best = ((pri, d), lg)
+    from shapely.ops import nearest_points
+    if best:
+        pg, _ = nearest_points(P.exterior, best[1])
+    else:
+        pg = P.exterior.interpolate(0)
+    # direção do muro no portão
+    s = P.exterior.project(pg); p1 = P.exterior.interpolate(max(0, s - 1)); p2 = P.exterior.interpolate(min(P.exterior.length, s + 1))
+    gang = math.degrees(math.atan2(p2.y - p1.y, p2.x - p1.x))
+    # alameda principal: do portão para dentro, ao longo do eixo mais perpendicular ao muro
+    gx, gy = pg.x, pg.y; cx, cy = P.centroid.x, P.centroid.y
+    di = (ux, uy) if abs((cx - gx) * ux + (cy - gy) * uy) > abs((cx - gx) * vx + (cy - gy) * vy) else (vx, vy)
+    if (cx - gx) * di[0] + (cy - gy) * di[1] < 0: di = (-di[0], -di[1])
+    alameda = LineString([(gx - di[0] * 5, gy - di[1] * 5), (gx + di[0] * 2000, gy + di[1] * 2000)]).buffer(3.2, cap_style=2)
+    cruz = LineString([(cx - di[1] * 2000, cy + di[0] * 2000), (cx + di[1] * 2000, cy - di[0] * 2000)]).buffer(2.6, cap_style=2)
+    inner = P.buffer(-3.2).difference(alameda).difference(cruz)
+    # capela/velório: prédio do OSM com place_of_worship dentro? (não há nos recortes) -> sem capela; usa o prédio do mapa se houver
+    Pll = to_ll(P); grandes = []
+    for fid, b in blds_near(Pll):
+        if P.contains(b.centroid):
+            # prédios detectados sobre o cemitério (no São João Batista cobrem quase todo o terreno): somem.
+            # Só fica um prédio real junto da divisa (mais da metade fora do muro), que pode ser capela/velório.
+            if b.intersection(P).area >= 0.5 * b.area: ESC.append(fid)
+            else: grandes.append(b.buffer(1.2))
+    if grandes: inner = inner.difference(unary_union(grandes))
+    LIMPA.append(P.difference(unary_union(grandes)) if grandes else P)
+    gp = prep(inner)
+    tum, arv = [], []
+    xs = [(px - cx) * ux + (py - cy) * uy for px, py in P.exterior.coords]; ys = [(px - cx) * vx + (py - cy) * vy for px, py in P.exterior.coords]
+    j = 0; v = min(ys) + 2
+    while v < max(ys) - 1:
+        u = min(xs) + 1.5
+        while u < max(xs) - 1:
+            x, y = cx + ux * u + vx * v, cy + uy * u + vy * v
+            if gp.contains(Point(x, y)):
+                hh = h01(round(x), round(y))
+                if hh < 0.06: arv.append([r1(x), r1(y)])
+                else: tum.append([r1(x), r1(y)])
+            u += 1.75
+        j += 1; v += 3.0 + (2.2 if j % 4 == 0 else 0)
+    # algumas árvores ao longo da alameda
+    al = P.intersection(LineString([(gx, gy), (gx + di[0] * 2000, gy + di[1] * 2000)]))
+    if not al.is_empty and al.length > 10:
+        k = 6.0
+        while k < al.length - 4:
+            q = al.interpolate(k)
+            for sgn in (-1, 1): arv.append([r1(q.x + sgn * di[1] * 4.3), r1(q.y - sgn * di[0] * 4.3)])
+            k += 11
+    ring = [[r1(x), r1(y)] for x, y in P.exterior.coords][:-1]
+    segs = []
+    for ln in (al, P.intersection(LineString([(cx - di[1] * 2000, cy + di[0] * 2000), (cx + di[1] * 2000, cy - di[0] * 2000)]))):
+        for q in (getattr(ln, 'geoms', None) or [ln]):
+            if q.geom_type == 'LineString' and q.length > 5: c0, c1 = q.coords[0], q.coords[-1]; segs.append([r1(c0[0]), r1(c0[1]), r1(c1[0]), r1(c1[1])])
+    cems.append({'n': G['n'] or 'Cemitério', 'r': ring, 'm': tri_poly(P), 'al': segs, 'cap': len(grandes), 'g': [r1(gx), r1(gy), round(gang, 1), round(math.degrees(math.atan2(di[1], di[0])), 1)],
+                 'a': round(math.degrees(a), 1), 't': tum, 'arv': arv})
+    excl_ll.append(to_ll(P.buffer(1)))
+    print('cemitério', G['n'], 'área', round(P.area), 'túmulos', len(tum), 'árvores', len(arv))
+
+# ---------- ciclovias ----------
+cic = []; CIC_M = 0
+for wid, (nd, tg) in W.items():
+    isc = tg.get('highway') == 'cycleway'
+    lane = any(k.startswith('cycleway') and v in ('lane', 'track', 'opposite_lane', 'shared_lane') for k, v in tg.items())
+    if not (isc or lane): continue
+    g = wgeom(wid, area=False)
+    if g is None or not fozp.intersects(g): continue
+    gm = to_m(g.intersection(foz))
+    for part in (gm.geoms if hasattr(gm, 'geoms') else [gm]):
+        if part.geom_type != 'LineString' or part.length < 8: continue
+        part = part.simplify(0.4)
+        cic.append([v for xy in part.coords for v in (r1(xy[0]), r1(xy[1]))]); CIC_M += part.length
+print('ciclovias:', len(cic), 'trechos', round(CIC_M / 1000, 1), 'km')
+cicU = unary_union([LineString(list(zip(c[0::2], c[1::2]))) for c in cic]).buffer(1.3, cap_style=2)
+
+# ---------- canteiros centrais (avenidas duplas do OSM) ----------
+HW = {'trunk': 4.6, 'primary': 4.4, 'secondary': 4.0, 'tertiary': 3.8, 'trunk_link': 3.4, 'primary_link': 3.4, 'secondary_link': 3.2, 'tertiary_link': 3.2}
+porNome = {}; todas = []
+for g, tg in vias:
+    hw = tg.get('highway')
+    if tg.get('bridge') == 'yes' or tg.get('tunnel') == 'yes': continue
+    w = HW.get(hw, 3.0 if hw in ('residential', 'unclassified', 'living_street') else 2.4 if hw in ('service',) else 0)
+    if w: todas.append(g.buffer(w, cap_style=2))
+    if hw in ('trunk', 'primary', 'secondary', 'tertiary') and tg.get('oneway') in ('yes', '-1') and tg.get('name') and tg.get('junction') != 'roundabout':
+        porNome.setdefault(tg['name'], []).append((g, HW[hw]))
+pista = unary_union(todas)
+cant = []; CANT_M2 = 0
+for nm, L in porNome.items():
+    if len(L) < 2: continue
+    U = unary_union([g for g, _ in L])
+    fech = U.buffer(16, join_style=2, mitre_limit=3).buffer(-16, join_style=2, mitre_limit=3)
+    med = fech.difference(unary_union([g.buffer(w, cap_style=2) for g, w in L])).difference(pista).difference(cicU)
+    for p in (med.geoms if hasattr(med, 'geoms') else [med]):
+        if p.geom_type != 'Polygon' or p.area < 40: continue
+        p = p.buffer(-0.15).buffer(0.15)
+        if p.is_empty: continue
+        for q in (p.geoms if hasattr(p, 'geoms') else [p]):
+            if q.geom_type != 'Polygon' or q.area < 40: continue
+            larg = 2 * q.area / max(q.length, 1)
+            if larg < 1.0 or larg > 22: continue
+            if q.length / 2 < 30: continue
+            if not fozp.contains(Point(*m2ll(q.centroid.x, q.centroid.y))): continue
+            q = q.simplify(0.35)
+            if q.is_empty or not q.is_valid: continue
+            cant.append((nm, q)); CANT_M2 += q.area
+import pickle; pickle.dump(cant, open(SRC + 'cant.pkl', 'wb'))
+print('canteiros:', len(cant), 'polígonos', round(CANT_M2), 'm²', len({n for n, _ in cant}), 'avenidas')
+CV = []; arvc = []
+for nm, q in cant:
+    tris = shapely.constrained_delaunay_triangles(q)
+    rings = [list(q.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in q.interiors]
+    vid = {}; verts = []
+    for rg in rings:
+        for x, y in rg: vid[(r1(x), r1(y))] = len(verts) // 2; verts += [r1(x), r1(y)]
+    idx = []; ok = True
+    for t in tris.geoms:
+        cc = list(t.exterior.coords)[:3]
+        ii = [vid.get((r1(x), r1(y))) for x, y in cc]
+        if None in ii: ok = False; break
+        idx += ii
+    if not ok or not idx: continue
+    CV.append({'v': verts, 'i': idx, 'r': [len(r) for r in rings]})
+    larg = 2 * q.area / max(q.length, 1)
+    if larg >= 3.0:
+        e = q.buffer(-min(larg / 2 - 0.3, 1.6))
+        for ln in ([e.exterior] if e.geom_type == 'Polygon' else [g.exterior for g in getattr(e, 'geoms', [])]):
+            k = 5.0
+            while k < ln.length:
+                pt = ln.interpolate(k); hh = h01(round(pt.x), round(pt.y))
+                arvc.append([r1(pt.x), r1(pt.y), 0 if hh < 0.55 else 1 if hh < 0.8 else 2]); k += 22 + 8 * hh
+print('canteiros com malha:', len(CV), 'árvores/arbustos nos canteiros:', len(arvc))
+
+# ---------- ICLI ----------
+IN, IW, _ = load('icli.osm')
+def iw(wid): return to_m(Polygon([IN[n][:2] for n in IW[wid][0]]))
+icli_area = iw('360781829'); pier = iw('825732589')
+IA = (-54.5118, -25.4400); ax, ay = ll2m(*IA)
+icli = {'c': [r1(ax), r1(ay)], 'area': [[r1(x - ax), r1(y - ay)] for x, y in icli_area.simplify(0.5).exterior.coords][:-1],
+        'pier': [[r1(x - ax), r1(y - ay)] for x, y in pier.exterior.coords][:-1]}
+excl_ll.append(to_ll(icli_area))
+icli['m'] = tri_poly(Polygon([(x, y) for x, y in icli['area']]))
+# v2: o galpão grande de telhado cinza quadriculado (id 53381) sai e vira um hangar náutico desenhado pelo lazer-3d
+ESC.append(53381)
+icli['hang'] = {'c': [-99.8, 6.0], 'L': 109.3, 'W': 69.8, 'a': -71.1}
+
+
+# ---------- quem está perto de qual clube (só para o relatório) ----------
+clubes = []
+for e in list(W.items()) + list(N.items()):
+    pass
+
+# ---------- tira as instâncias de modelo (casas/prédios do mapa) de dentro dos campos e cemitérios ----------
+import struct, io
+ANCHOR = tuple(json.load(open('data/modelos/indice.json'))['anchor']); EARTH_C = 2 * math.pi * 6371008.8
+def mercxy(lon, lat): return (lon + 180) / 360, (1 - math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)) / math.pi) / 2
+AX, AY = mercxy(*ANCHOR); UNIT = 1 / EARTH_C / math.cos(math.radians(ANCHOR[1]))
+def to_local(lon, lat): x, y = mercxy(lon, lat); return (x - AX) / UNIT, -(y - AY) / UNIT
+PL = prep(unary_union([transform(lambda x, y, z=None: to_local(*m2ll(x, y)), g) for g in LIMPA]))
+tirados = 0
+for kk in sorted(os.listdir('data/modelos/celulas')):
+    fn = 'data/modelos/celulas/' + kk
+    b = gzip.decompress(open(fn, 'rb').read()); keep = bytearray()
+    for i in range(len(b) // 20):
+        x, y = struct.unpack_from('<ff', b, i * 20)
+        if PL.contains(Point(x, y)): continue
+        keep += b[i * 20:(i + 1) * 20]
+    if len(keep) != len(b):
+        tirados += (len(b) - len(keep)) // 20
+        bb = io.BytesIO()
+        with gzip.GzipFile(fileobj=bb, mode='wb', mtime=0, compresslevel=9) as z: z.write(bytes(keep))
+        open(fn, 'wb').write(bb.getvalue()); print('célula', kk)
+print('instâncias de modelo tiradas', tirados)
+
+excl = []
+for g in excl_ll:
+    for q in (g.geoms if hasattr(g, 'geoms') else [g]):
+        if q.geom_type == 'Polygon': excl.append([[[round(x, 6), round(y, 6)] for x, y in q.exterior.coords]])
+out = {'v': 1, 'esc': sorted(set(i for i in ESC if i is not None)), 'o': list(O), 'mxo': round(MXO, 3), 'p': camp, 'cem': cems, 'cic': cic, 'can': CV, 'arvc': arvc, 'icli': icli, 'excl': excl}
+os.makedirs('data/lazer', exist_ok=True)
+raw = json.dumps(out, separators=(',', ':'), ensure_ascii=False).encode()
+with gzip.open('data/lazer/lazer.json.gz', 'wb', compresslevel=9) as f: f.write(raw)
+print('json', len(raw), 'gz', os.path.getsize('data/lazer/lazer.json.gz'))
+json.dump({'pitches': [(k, w) for k, _, w in pitch_rel]}, open(SRC + 'relatorio_pitches.json', 'w'))
