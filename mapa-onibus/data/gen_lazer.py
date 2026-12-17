@@ -243,6 +243,149 @@ for G in grupos:
     excl_ll.append(to_ll(P.buffer(1)))
     print('cemitério', G['n'], 'área', round(P.area), 'túmulos', len(tum), 'árvores', len(arv))
 
+# ---- ciclovias paralelas à pista (17/12/2026) ----
+# As ciclovias do OSM foram traçadas à mão e serpenteiam: afastam-se e aproximam-se da pista, contornam baias,
+# retornos e vias marginais e fazem cortes diagonais. Aqui cada ciclovia é redesenhada a partir do eixo da via
+# que ela acompanha: deslocada de meia largura da pista desenhada + 1,7 m (meia ciclovia de 1,2 m + folga),
+# do lado em que ela está. Onde a ciclovia corre no canteiro central (entre as duas pistas de uma avenida dupla),
+# fica no meio do canteiro. Trechos longe de qualquer via paralela ficam como no OSM.
+_MAIN = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
+_FULL = {'motorway': 20, 'trunk': 20, 'primary': 16, 'secondary': 14, 'tertiary': 12, 'residential': 7, 'unclassified': 7, 'living_street': 7,
+         'motorway_link': 10, 'trunk_link': 10, 'primary_link': 10, 'secondary_link': 9, 'tertiary_link': 9}   # largura desenhada (calcadas.js CLS)
+_RANK = {'motorway': 0, 'trunk': 0, 'primary': 1, 'secondary': 2, 'tertiary': 3, 'residential': 4, 'unclassified': 4, 'living_street': 5}
+_CGAP = 4.6   # fora da calçada (3,2 m) + meia ciclovia (1,2 m)
+_RD = []
+for _g, _t in vias:
+    _hw = _t.get('highway')
+    if _hw in _FULL and _t.get('junction') != 'roundabout' and _g.length > 0:
+        _RD.append({'g': _g, 'hw': _hw, 'name': _t.get('name'), 'id': id(_g), 'main': _hw in _MAIN})
+_RT = STRtree([r['g'] for r in _RD])
+
+def _heading(g, s, w=4):
+    a = g.interpolate(max(0, s - w)); b = g.interpolate(min(g.length, s + w))
+    return math.atan2(b.y - a.y, b.x - a.x)
+def _adiff(a, b):
+    d = abs(a - b) % math.pi
+    return min(d, math.pi - d)
+def _tangent(g, s):
+    a = g.interpolate(max(0, s - 3)); b = g.interpolate(min(g.length, s + 3))
+    dx, dy = b.x - a.x, b.y - a.y; n = math.hypot(dx, dy) or 1
+    return dx / n, dy / n
+def _near_par(pt, h, maxd):
+    out = []
+    for j in _RT.query(pt.buffer(maxd)):
+        r = _RD[j]; d = r['g'].distance(pt)
+        if d > maxd: continue
+        if _adiff(_heading(r['g'], r['g'].project(pt)), h) > math.radians(35): continue
+        out.append((d, r))
+    return out
+
+def _classifica(c):
+    L = c.length; n = max(2, int(L / 4.0)); out = []
+    for k in range(n + 1):
+        s = L * k / n; pt = c.interpolate(s); h = _heading(c, s, 25)
+        mains = [x for x in _near_par(pt, h, 32) if x[1]['main']]
+        rec = {'s': s, 'pt': pt, 'h': h, 'par': None}
+        if mains:
+            mains.sort(key=lambda x: (_RANK[x[1]['hw']], x[0]))
+            d, r = mains[0]; rec['par'] = r
+            if r['name']:
+                for d2, r2 in mains:
+                    if r2 is r or r2['name'] != r['name'] or r2['hw'] != r['hw']: continue
+                    p1 = r['g'].interpolate(r['g'].project(pt)); p2 = r2['g'].interpolate(r2['g'].project(pt))
+                    dot = (p1.x - pt.x) * (p2.x - pt.x) + (p1.y - pt.y) * (p2.y - pt.y)
+                    sep = math.hypot(p1.x - p2.x, p1.y - p2.y)
+                    if dot < 0 and 3 < sep < 45 and d2 < 40:
+                        rec['med'] = (r, r2); break
+        out.append(rec)
+    return out
+
+def _rotulos(c, cl):
+    lab = []
+    for rec in cl:
+        if rec['par'] is None: lab.append(None)
+        elif rec.get('med'): lab.append(('med', rec['par']['name'], rec['par']['hw']))
+        else: lab.append(('side', rec['par']['name'] or rec['par']['id'], rec['par']['hw']))
+    n = len(lab)
+    def runs_of():
+        runs = []
+        for k in range(n):
+            if runs and runs[-1][0] == lab[k]: runs[-1][2] = k
+            else: runs.append([lab[k], k, k])
+        return runs
+    changed = True
+    while changed:
+        changed = False; runs = runs_of()
+        for a, (lb, k0, k1) in enumerate(runs):
+            ln = cl[k1]['s'] - cl[k0]['s']
+            prev = runs[a - 1][0] if a > 0 else None; nxt = runs[a + 1][0] if a < len(runs) - 1 else None
+            if ln < 90 and prev is not None and prev == nxt and lb != prev:
+                for k in range(k0, k1 + 1): lab[k] = prev
+                changed = True; break
+            if ln < 40 and (a == 0 or a == len(runs) - 1) and len(runs) > 1:
+                outro = nxt if a == 0 else prev
+                if outro is not None and lb != outro:
+                    for k in range(k0, k1 + 1): lab[k] = outro
+                    changed = True; break
+    return lab
+
+def _familia(nome, hw):
+    return [q for q in _RD if (q['name'] or q['id']) == nome and q['hw'] == hw]
+
+def paralela(c):
+    """devolve (linha nova, lista de flags por vértice da linha nova?) simplificado: só a linha"""
+    cl = _classifica(c); lab = _rotulos(c, cl); n = len(lab)
+    pts = []; adj = []
+    for k in range(n):
+        lb = lab[k]; rec = cl[k]; pt = rec['pt']; h = rec['h']
+        if lb is None:
+            pts.append((pt.x, pt.y)); adj.append(False); continue
+        if lb[0] == 'med':
+            if rec.get('med'): r, r2 = rec['med']
+            else:
+                ks = [q for q in range(n) if cl[q].get('med')]
+                if not ks: pts.append((pt.x, pt.y)); adj.append(False); continue
+                r, r2 = cl[min(ks, key=lambda q: abs(q - k))]['med']
+            p1 = r['g'].interpolate(r['g'].project(pt)); p2 = r2['g'].interpolate(r2['g'].project(pt))
+            pts.append(((p1.x + p2.x) / 2, (p1.y + p2.y) / 2)); adj.append(True); continue
+        best = None
+        for q in _familia(lb[1], lb[2]):
+            d = q['g'].distance(pt)
+            if d > 40: continue
+            if _adiff(_heading(q['g'], q['g'].project(pt)), h) > math.radians(35): continue
+            if best is None or d < best[0]: best = (d, q)
+        if best is None:
+            pts.append((pt.x, pt.y)); adj.append(False); continue
+        g = best[1]['g']; s = g.project(pt); qq = g.interpolate(s)
+        tx, ty = _tangent(g, s)
+        if tx * math.cos(h) + ty * math.sin(h) < 0: tx, ty = -tx, -ty
+        lx, ly = -ty, tx
+        side = 1 if (pt.x - qq.x) * lx + (pt.y - qq.y) * ly >= 0 else -1
+        ex = 0.0
+        if s <= 0.01 or s >= g.length - 0.01: ex = (pt.x - qq.x) * tx + (pt.y - qq.y) * ty
+        d = _FULL[best[1]['hw']] / 2 + _CGAP
+        pts.append((qq.x + tx * ex + lx * side * d, qq.y + ty * ex + ly * side * d)); adj.append(True)
+    # transição suave (até ~24 m) onde um trecho ajustado encontra um trecho mantido do OSM
+    ss = [rec['s'] for rec in cl]
+    novo = list(pts)
+    for k in range(n):
+        if adj[k]:
+            # distância ao trecho não ajustado mais próximo
+            dist = None
+            for q in range(n):
+                if not adj[q]:
+                    dd = abs(ss[q] - ss[k])
+                    if dist is None or dd < dist: dist = dd
+            if dist is not None and dist < 24:
+                w = dist / 24.0
+                o = cl[k]['pt']
+                novo[k] = (o.x + (pts[k][0] - o.x) * w, o.y + (pts[k][1] - o.y) * w)
+    out = []
+    for p in novo:
+        if not out or math.dist(out[-1], p) > 0.4: out.append(p)
+    if len(out) < 2: return c, False
+    return LineString(out).simplify(0.3), any(adj)
+
 # ---------- ciclovias ----------
 cic = []; CIC_M = 0
 for wid, (nd, tg) in W.items():
@@ -255,9 +398,42 @@ for wid, (nd, tg) in W.items():
     for part in (gm.geoms if hasattr(gm, 'geoms') else [gm]):
         if part.geom_type != 'LineString' or part.length < 8: continue
         part = part.simplify(0.4)
-        cic.append([v for xy in part.coords for v in (r1(xy[0]), r1(xy[1]))]); CIC_M += part.length
-print('ciclovias:', len(cic), 'trechos', round(CIC_M / 1000, 1), 'km')
-cicU = unary_union([LineString(list(zip(c[0::2], c[1::2]))) for c in cic]).buffer(1.3, cap_style=2)
+        cic.append(part)
+# redesenha paralela à pista
+_orig = list(cic); cic = []; _ajust = []
+for part in _orig:
+    novo, aj = paralela(part)
+    cic.append(novo); _ajust.append(aj)
+# pontas que se tocavam no OSM continuam se tocando
+for it in range(2):
+    for i, part in enumerate(cic):
+        if part.length >= 40: continue
+        cs = list(part.coords)
+        for e in (0, -1):
+            pe = Point(_orig[i].coords[e]); melhor = None
+            for j, o in enumerate(_orig):
+                if j == i: continue
+                for f in (0, -1):
+                    if Point(o.coords[f]).distance(pe) < 1.5 and _ajust[j]: melhor = cic[j].coords[f]
+            if melhor is not None: cs[e] = melhor
+        if len(cs) >= 2: cic[i] = LineString([cs[0], cs[-1]])
+    for i, part in enumerate(cic):
+        if part.length < 40: continue
+        cs = list(part.coords)
+        for e in (0, -1):
+            pe = Point(_orig[i].coords[e])
+            for j, o in enumerate(_orig):
+                if j == i: continue
+                for f in (0, -1):
+                    if Point(o.coords[f]).distance(pe) < 1.5:
+                        alvo = cic[j].coords[f]
+                        if 0.05 < math.dist(cs[e], alvo) < 30: cs[e] = alvo
+        cic[i] = LineString(cs)
+CIC_M = sum(p.length for p in cic)
+print('ciclovias:', len(cic), 'trechos', round(CIC_M / 1000, 1), 'km', 'ajustadas', sum(_ajust))
+cic = [[v for xy in part.coords for v in (r1(xy[0]), r1(xy[1]))] for part in cic]
+
+cicU = unary_union(_orig).buffer(1.3, cap_style=2)   # canteiros continuam recortados pela ciclovia original do OSM (sem mudar os canteiros publicados)
 
 # ---------- canteiros centrais (avenidas duplas do OSM) ----------
 HW = {'trunk': 4.6, 'primary': 4.4, 'secondary': 4.0, 'tertiary': 3.8, 'trunk_link': 3.4, 'primary_link': 3.4, 'secondary_link': 3.2, 'tertiary_link': 3.2}
