@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   if (/[?&]lazer=0\b/.test(location.search) || window.__LAZER_3D__) return;
-  const URL_D = 'data/lazer/lazer.json.gz?v=lazer-v3', Z_LOAD = 14.6, MIN_Z = 15, LONGE_M = 1700, PERTO_M = 750, CEL = 400, DEG = Math.PI / 180, MY = 110574;
+  const URL_D = 'data/lazer/lazer.json.gz?v=lazer-v4', Z_LOAD = 14.6, MIN_Z = 15, LONGE_M = 1700, PERTO_M = 750, CEL = 400, DEG = Math.PI / 180, MY = 110574;
   const S = { celulas: 0, montadas: 0, tris: 0, desenhadas: 0, ms: 0, erro: null, campos: 0, cemiterios: 0, canteiros: 0, ciclovias: 0, tumulos: 0 };
   window.__LAZER_3D__ = S;
   let map = null, D = null, pedido = false;

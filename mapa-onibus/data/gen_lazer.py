@@ -13,7 +13,7 @@ import gzip, json, math, re, os, hashlib
 import xml.etree.ElementTree as ET
 import shapely
 from shapely.geometry import shape, Point, Polygon, LineString, MultiPolygon, MultiLineString, box
-from shapely.ops import unary_union, transform, polygonize, linemerge
+from shapely.ops import unary_union, transform, polygonize, linemerge, nearest_points
 from shapely.strtree import STRtree
 from shapely.prepared import prep
 from shapely.affinity import rotate
@@ -429,6 +429,155 @@ for it in range(2):
                         alvo = cic[j].coords[f]
                         if 0.05 < math.dist(cs[e], alvo) < 30: cs[e] = alvo
         cic[i] = LineString(cs)
+# ---- continuidade das ciclovias (pos-processamento) ----
+# 1) degraus laterais dentro de uma linha (saltos onde trecho ajustado encontra trecho mantido, ou mudanca de offset):
+#    troca o degrau por uma curva suave (Hermite cubica) acompanhando as direcoes antes e depois
+# 2) juncoes entre linhas que se tocavam no OSM (ou na saida da paralela) e ficaram separadas (> 0,5 m):
+#    leva a ponta ate a outra linha, diluindo o deslocamento ao longo de ~30 m
+# 3) tocos sobrepostos a outra linha sao removidos
+def _cang(a, b): return math.atan2(b[1] - a[1], b[0] - a[0])
+def _cdd(a, b): return math.degrees((b - a + math.pi) % (2 * math.pi) - math.pi)
+def _ccum(p):
+    s = [0.0]
+    for i in range(1, len(p)): s.append(s[-1] + math.dist(p[i], p[i - 1]))
+    return s
+def _cpt(p, s, t):
+    t = max(0, min(s[-1], t))
+    for k in range(len(p) - 1):
+        if s[k] <= t <= s[k + 1] + 1e-9:
+            f = (t - s[k]) / max(1e-9, s[k + 1] - s[k]); return (p[k][0] + f * (p[k + 1][0] - p[k][0]), p[k][1] + f * (p[k + 1][1] - p[k][1]))
+    return p[-1]
+def _cdegraus(p, W=25, latmin=1.5, dev=30, dmax=40, maxsep=45):
+    s = _ccum(p); n = len(p); out = []; lastj = -1
+    for i in range(n - 1):
+        if i < lastj: continue
+        for j in range(i + 1, n):
+            if s[j] - s[i] > maxsep: break
+            ta = s[i]; tb = s[j]
+            a0 = _cpt(p, s, ta - W); b1 = _cpt(p, s, tb + W)
+            if ta - max(0, ta - W) < 4 or min(s[-1], tb + W) - tb < 4: continue
+            ha = _cang(a0, p[i]); hb = _cang(p[j], b1)
+            if abs(_cdd(ha, hb)) > dmax: continue
+            hm = math.atan2(math.sin(ha) + math.sin(hb), math.cos(ha) + math.cos(hb))
+            dx, dy = math.cos(hm), math.sin(hm)
+            lat = (p[j][0] - p[i][0]) * (-dy) + (p[j][1] - p[i][1]) * dx
+            if abs(lat) < latmin: continue
+            big = max(abs(_cdd(hm, _cang(p[k], p[k + 1]))) for k in range(i, j))
+            if big < dev: continue
+            out.append((i, j, round(lat, 1))); lastj = j; break
+    return out
+def _ctan(p, s, t, W=12.0, before=True):
+    if before: a = _cpt(p, s, max(0.0, t - W)); b = _cpt(p, s, t)
+    else: a = _cpt(p, s, t); b = _cpt(p, s, min(s[-1], t + W))
+    if math.dist(a, b) < 0.5: a = _cpt(p, s, max(0.0, t - 2 * W)); b = _cpt(p, s, min(s[-1], t + 2 * W))
+    return _cang(a, b)
+def _csuaviza(p, ext=30.0, maxit=40):
+    p = [tuple(q) for q in p]; nfix = 0
+    for _ in range(maxit):
+        dg = _cdegraus(p)
+        if not dg: break
+        i, j, lat = dg[0]; s = _ccum(p)
+        ta = max(0.0, s[i] - ext); tb = min(s[-1], s[j] + ext)
+        Pa = _cpt(p, s, ta); Pb = _cpt(p, s, tb); Lc = math.dist(Pa, Pb)
+        if Lc < 1: break
+        ha = _ctan(p, s, ta, before=True) if ta > 0.5 else _cang(Pa, Pb)
+        hb = _ctan(p, s, tb, before=False) if tb < s[-1] - 0.5 else _cang(Pa, Pb)
+        chord = _cang(Pa, Pb)
+        if abs(_cdd(ha, chord)) > 80: ha = chord
+        if abs(_cdd(hb, chord)) > 80: hb = chord
+        m0 = (math.cos(ha) * Lc, math.sin(ha) * Lc); m1 = (math.cos(hb) * Lc, math.sin(hb) * Lc)
+        npts = max(4, int(Lc / 3)); novo = []
+        for k in range(npts + 1):
+            t = k / npts
+            h00 = 2 * t**3 - 3 * t**2 + 1; h10 = t**3 - 2 * t**2 + t; h01 = -2 * t**3 + 3 * t**2; h11 = t**3 - t**2
+            novo.append((h00 * Pa[0] + h10 * m0[0] + h01 * Pb[0] + h11 * m1[0], h00 * Pa[1] + h10 * m0[1] + h01 * Pb[1] + h11 * m1[1]))
+        inside = [k for k in range(len(p)) if ta + 1e-6 < s[k] < tb - 1e-6]
+        if inside: p = p[:inside[0]] + novo + p[inside[-1] + 1:]
+        else:
+            ka = max(k for k in range(len(p)) if s[k] <= ta + 1e-9); p = p[:ka + 1] + novo + p[ka + 1:]
+        nfix += 1
+    out = []
+    for q in p:
+        if not out or math.dist(out[-1], q) > 0.3: out.append(q)
+    return out, nfix
+def _cdesloca(p, e, alvo, L=30.0):
+    p = [tuple(q) for q in p]
+    if e == -1: p = p[::-1]
+    s = _ccum(p); L = min(L, s[-1] * 0.9)
+    dx, dy = alvo[0] - p[0][0], alvo[1] - p[0][1]
+    ts = [s[k] for k in range(len(p)) if s[k] < L - 1e-6]
+    n = max(2, int(L / 3)); ts = sorted(set(ts + [L * k / n for k in range(n + 1)]))
+    novo = []
+    for t in ts:
+        q = _cpt(p, s, t); w = 1 - t / L; w = w * w * (3 - 2 * w)
+        novo.append((q[0] + dx * w, q[1] + dy * w))
+    p = novo + [p[k] for k in range(len(p)) if s[k] > L + 1e-6]
+    if e == -1: p = p[::-1]
+    return p
+def _cjuncoes(refs, B, lim=0.5):
+    # refs: lista de conjuntos de linhas de referencia (ex.: OSM original e saida da paralela)
+    lb = [LineString(p) for p in B]; out = []
+    for i in range(len(B)):
+        for e in (0, -1):
+            for j in range(len(B)):
+                if j == i: continue
+                if any(LineString(R[j]).distance(Point(R[i][e])) <= 3.0 for R in refs):
+                    d = lb[j].distance(Point(B[i][e]))
+                    if d > lim: out.append((i, e, j, round(d, 2)))
+    return out
+def _creliga(refs, B):
+    B = [list(map(tuple, p)) for p in B]; fixed = []
+    for it in range(4):
+        qb = _cjuncoes(refs, B)
+        if not qb: break
+        for i, e, j, d in qb:
+            lj = LineString(B[j]); pe = Point(B[i][e])
+            if lj.distance(pe) <= 0.5: continue
+            j_end = None
+            for R in refs:
+                for f in (0, -1):
+                    if Point(R[j][f]).distance(Point(R[i][e])) <= 3.0: j_end = f
+            if LineString(B[i]).length < 40:
+                q = nearest_points(lj, pe)[0]; B[i][e] = (q.x, q.y)
+            elif j_end is not None and LineString(B[j]).length < 40:
+                q = nearest_points(LineString(B[i]), Point(B[j][j_end]))[0]; B[j][j_end] = (q.x, q.y)
+            elif j_end is not None:
+                a = B[i][e]; b = B[j][j_end]; m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                B[i] = _cdesloca(B[i], e, m); B[j] = _cdesloca(B[j], j_end, m)
+            else:
+                q = nearest_points(lj, pe)[0]; B[i] = _cdesloca(B[i], e, (q.x, q.y))
+            fixed.append((i, e, j, d))
+    return [[q for k, q in enumerate(p) if k == 0 or math.dist(q, p[k - 1]) > 0.05] for p in B], fixed
+def continuidade_ciclovias(orig, pub):
+    O_ = [[tuple(q) for q in p] for p in orig]; P_ = [list(map(tuple, p)) for p in pub]
+    nd = 0; B = []
+    for p in P_:
+        q, n = _csuaviza(p); B.append(q); nd += n
+    refs = [O_, P_]
+    B, f1 = _creliga(refs, B)
+    # tocos sobrepostos a outra linha
+    drop = set()
+    for i in range(len(B)):
+        for j in range(len(B)):
+            if i != j and j not in drop and LineString(B[i]).length < 120 and max(LineString(B[j]).distance(Point(q)) for q in B[i]) < 1.0:
+                drop.add(i)
+    keep = [i for i in range(len(B)) if i not in drop]
+    refs = [[R[i] for i in keep] for R in refs]; B = [B[i] for i in keep]
+    B, f2 = _creliga(refs, B)
+    # encosta de vez pontas que ficaram entre 0,05 e 0,8 m de outra linha, se em alguma referencia estavam a <= 3 m
+    snap = 0
+    for i in range(len(B)):
+        for e in (0, -1):
+            for j in range(len(B)):
+                if j == i: continue
+                d = LineString(B[j]).distance(Point(B[i][e]))
+                if 0.05 < d <= 0.8 and any(LineString(R[j]).distance(Point(R[i][e])) <= 3.0 for R in refs):
+                    q = nearest_points(LineString(B[j]), Point(B[i][e]))[0]; B[i][e] = (q.x, q.y); snap += 1
+    print('continuidade: degraus suavizados', nd, '| juncoes religadas', len(f1) + len(f2), '| tocos sobrepostos removidos', len(drop), '| pontas encostadas', snap)
+    print('  restante: degraus', sum(len(_cdegraus(p)) for p in B), 'juncoes quebradas', len(_cjuncoes(refs, B)))
+    return B
+
+cic = [LineString(p) for p in continuidade_ciclovias([[(r1(x), r1(y)) for x, y in p.coords] for p in _orig], [[(r1(x), r1(y)) for x, y in p.coords] for p in cic])]
 CIC_M = sum(p.length for p in cic)
 print('ciclovias:', len(cic), 'trechos', round(CIC_M / 1000, 1), 'km', 'ajustadas', sum(_ajust))
 cic = [[v for xy in part.coords for v in (r1(xy[0]), r1(xy[1]))] for part in cic]
