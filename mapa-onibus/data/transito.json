@@ -1,124 +1,73 @@
 {
-  "atualizado": "2026-12-24T11:24:20-03:00",
+  "atualizado": "2026-12-24T15:18:29-03:00",
   "fonte": "Google Maps (trânsito)",
   "modo": "navegador-google-maps",
   "obs": "Camada de trânsito do Google Maps lida em navegador headless; amarelo=medio, vermelho/vinho=pesado; sem velocidade (o mapa não exibe km/h).",
   "trechos": [
     {
-      "id": "g-pesado-ponte-da-amizade",
-      "rua": "Ponte da Amizade",
+      "id": "g-pesado-avenida-paran",
+      "rua": "Avenida Paraná",
       "nivel": "pesado",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 198,
+      "comprimento_m": 109,
       "linha": [
         [
-          -54.598511,
-          -25.509491
+          -54.577383,
+          -25.54697
         ],
         [
-          -54.600485,
-          -25.509477
+          -54.577521,
+          -25.546985
+        ],
+        [
+          -54.578319,
+          -25.547002
+        ],
+        [
+          -54.578344,
+          -25.547
         ]
       ],
       "centro": [
-        -54.599498,
-        -25.509484
-      ],
-      "bairro": "PORTES"
-    },
-    {
-      "id": "g-pesado-acesso-br-277",
-      "rua": "Acesso – BR-277",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 112,
-      "linha": [
-        [
-          -54.597953,
-          -25.509616
-        ],
-        [
-          -54.597925,
-          -25.50964
-        ],
-        [
-          -54.597853,
-          -25.509716
-        ],
-        [
-          -54.597678,
-          -25.509949
-        ],
-        [
-          -54.597577,
-          -25.510051
-        ],
-        [
-          -54.597435,
-          -25.510135
-        ],
-        [
-          -54.597402,
-          -25.510145
-        ]
-      ],
-      "centro": [
-        -54.597718,
-        -25.509686
+        -54.578062,
+        -25.547043
       ],
       "partes": [
         [
           [
-            -54.597953,
-            -25.509616
+            -54.577383,
+            -25.54697
           ],
           [
-            -54.597925,
-            -25.50964
+            -54.577521,
+            -25.546985
           ],
           [
-            -54.597853,
-            -25.509716
+            -54.578319,
+            -25.547002
           ],
           [
-            -54.597678,
-            -25.509949
-          ],
-          [
-            -54.597577,
-            -25.510051
-          ],
-          [
-            -54.597435,
-            -25.510135
-          ],
-          [
-            -54.597402,
-            -25.510145
+            -54.578344,
+            -25.547
           ]
         ],
         [
           [
-            -54.597644,
-            -25.50923
+            -54.578341,
+            -25.547115
           ],
           [
-            -54.597719,
-            -25.50929
+            -54.578309,
+            -25.547119
           ],
           [
-            -54.597829,
-            -25.509377
-          ],
-          [
-            -54.597881,
-            -25.509398
+            -54.578214,
+            -25.547112
           ]
         ]
       ],
-      "bairro": "PORTES"
+      "bairro": "CENTRO"
     },
     {
       "id": "g-pesado-avenida-das-cataratas",
@@ -245,31 +194,137 @@
       "bairro": "MONJOLO"
     },
     {
-      "id": "g-pesado-acesso-br-277-2",
+      "id": "g-pesado-acesso-br-277",
       "rua": "Acesso – BR-277",
       "nivel": "pesado",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 72,
+      "comprimento_m": 82,
       "linha": [
         [
-          -54.595635,
-          -25.509388
+          -54.597953,
+          -25.509616
         ],
         [
-          -54.595744,
-          -25.509375
+          -54.597925,
+          -25.50964
         ],
         [
-          -54.59598,
-          -25.509369
+          -54.597853,
+          -25.509716
+        ],
+        [
+          -54.597678,
+          -25.509949
+        ],
+        [
+          -54.597577,
+          -25.510051
+        ],
+        [
+          -54.597435,
+          -25.510135
+        ],
+        [
+          -54.597402,
+          -25.510145
         ]
       ],
       "centro": [
-        -54.595772,
-        -25.509307
+        -54.597689,
+        -25.509893
+      ],
+      "bairro": "PORTES"
+    },
+    {
+      "id": "g-pesado-avenida-juscelino-kubitschek",
+      "rua": "Avenida Juscelino Kubitschek",
+      "nivel": "pesado",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 60,
+      "linha": [
+        [
+          -54.587576,
+          -25.542118
+        ],
+        [
+          -54.587627,
+          -25.54266
+        ]
+      ],
+      "centro": [
+        -54.587601,
+        -25.542389
+      ],
+      "bairro": "CENTRO"
+    },
+    {
+      "id": "g-medio-acesso-br-277",
+      "rua": "Acesso – BR-277",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 272,
+      "linha": [
+        [
+          -54.596134,
+          -25.510165
+        ],
+        [
+          -54.596032,
+          -25.510088
+        ],
+        [
+          -54.595888,
+          -25.509928
+        ],
+        [
+          -54.595816,
+          -25.509816
+        ],
+        [
+          -54.595758,
+          -25.509749
+        ]
+      ],
+      "centro": [
+        -54.595996,
+        -25.509463
       ],
       "partes": [
+        [
+          [
+            -54.596134,
+            -25.510165
+          ],
+          [
+            -54.596032,
+            -25.510088
+          ],
+          [
+            -54.595888,
+            -25.509928
+          ],
+          [
+            -54.595816,
+            -25.509816
+          ],
+          [
+            -54.595758,
+            -25.509749
+          ]
+        ],
+        [
+          [
+            -54.59602,
+            -25.509369
+          ],
+          [
+            -54.596493,
+            -25.509375
+          ]
+        ],
         [
           [
             -54.595635,
@@ -282,6 +337,72 @@
           [
             -54.59598,
             -25.509369
+          ]
+        ],
+        [
+          [
+            -54.596534,
+            -25.509376
+          ],
+          [
+            -54.596595,
+            -25.509381
+          ],
+          [
+            -54.596746,
+            -25.509409
+          ]
+        ],
+        [
+          [
+            -54.596016,
+            -25.509174
+          ],
+          [
+            -54.59623,
+            -25.509159
+          ]
+        ],
+        [
+          [
+            -54.595688,
+            -25.509688
+          ],
+          [
+            -54.595624,
+            -25.509638
+          ],
+          [
+            -54.595559,
+            -25.509601
+          ],
+          [
+            -54.595522,
+            -25.509587
+          ]
+        ],
+        [
+          [
+            -54.596777,
+            -25.509413
+          ],
+          [
+            -54.596964,
+            -25.509438
+          ]
+        ],
+        [
+          [
+            -54.595803,
+            -25.509221
+          ],
+          [
+            -54.595962,
+            -25.50918
+          ],
+          [
+            -54.595965,
+            -25.509179
           ]
         ],
         [
@@ -304,103 +425,16 @@
         ],
         [
           [
-            -54.595831,
-            -25.509213
-          ],
-          [
-            -54.595951,
-            -25.509183
-          ]
-        ],
-        [
-          [
             -54.595621,
             -25.509267
           ],
           [
-            -54.595712,
-            -25.509244
+            -54.595763,
+            -25.509231
           ]
         ]
       ],
       "bairro": "PORTES"
-    },
-    {
-      "id": "g-pesado-avenida-juscelino-kubitschek",
-      "rua": "Avenida Juscelino Kubitschek",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 68,
-      "linha": [
-        [
-          -54.58532,
-          -25.515788
-        ],
-        [
-          -54.585383,
-          -25.516383
-        ],
-        [
-          -54.585385,
-          -25.516404
-        ]
-      ],
-      "centro": [
-        -54.585363,
-        -25.516192
-      ],
-      "bairro": "PORTES"
-    },
-    {
-      "id": "g-pesado-avenida-das-cataratas-2",
-      "rua": "Avenida das Cataratas",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 68,
-      "linha": [
-        [
-          -54.569091,
-          -25.553349
-        ],
-        [
-          -54.56884,
-          -25.553503
-        ],
-        [
-          -54.568536,
-          -25.553704
-        ]
-      ],
-      "centro": [
-        -54.568822,
-        -25.553519
-      ],
-      "bairro": "YOLANDA"
-    },
-    {
-      "id": "g-pesado-avenida-juscelino-kubitschek-2",
-      "rua": "Avenida Juscelino Kubitschek",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 60,
-      "linha": [
-        [
-          -54.587576,
-          -25.542118
-        ],
-        [
-          -54.587627,
-          -25.54266
-        ]
-      ],
-      "centro": [
-        -54.587601,
-        -25.542389
-      ],
-      "bairro": "CENTRO"
     },
     {
       "id": "g-medio-avenida-por-do-sol",
@@ -426,79 +460,6 @@
       "bairro": "PANORAMA"
     },
     {
-      "id": "g-medio-avenida-costa-e-silva",
-      "rua": "Avenida Costa e Silva",
-      "nivel": "medio",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 213,
-      "linha": [
-        [
-          -54.575015,
-          -25.533725
-        ],
-        [
-          -54.574614,
-          -25.533405
-        ],
-        [
-          -54.574174,
-          -25.533005
-        ],
-        [
-          -54.573936,
-          -25.532788
-        ],
-        [
-          -54.573902,
-          -25.532757
-        ]
-      ],
-      "centro": [
-        -54.574367,
-        -25.533127
-      ],
-      "partes": [
-        [
-          [
-            -54.575015,
-            -25.533725
-          ],
-          [
-            -54.574614,
-            -25.533405
-          ],
-          [
-            -54.574174,
-            -25.533005
-          ],
-          [
-            -54.573936,
-            -25.532788
-          ],
-          [
-            -54.573902,
-            -25.532757
-          ]
-        ],
-        [
-          [
-            -54.57427,
-            -25.532968
-          ],
-          [
-            -54.574345,
-            -25.533036
-          ],
-          [
-            -54.574678,
-            -25.533336
-          ]
-        ]
-      ],
-      "bairro": "MARACANÃ"
-    },
-    {
       "id": "g-medio-avenida-paran",
       "rua": "Avenida Paraná",
       "nivel": "medio",
@@ -522,27 +483,62 @@
       "bairro": "KLP"
     },
     {
-      "id": "g-medio-avenida-m-rio-filho",
-      "rua": "Avenida Mário Filho",
+      "id": "g-medio-avenida-perimetral-leste-foz-do-igua-u",
+      "rua": "Avenida Perimetral Leste Foz do Iguaçu",
       "nivel": "medio",
       "velocidade_kmh": null,
       "atraso_s": null,
-      "comprimento_m": 173,
+      "comprimento_m": 182,
       "linha": [
         [
-          -54.536944,
-          -25.520441
+          -54.546524,
+          -25.566399
         ],
         [
-          -54.53572,
-          -25.521544
+          -54.54528,
+          -25.565199
         ]
       ],
       "centro": [
-        -54.536332,
-        -25.520992
+        -54.545902,
+        -25.565799
       ],
-      "bairro": "MORUMBI"
+      "bairro": "MATA VERDE"
+    },
+    {
+      "id": "g-medio-avenida-costa-e-silva",
+      "rua": "Avenida Costa e Silva",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 152,
+      "linha": [
+        [
+          -54.575015,
+          -25.533725
+        ],
+        [
+          -54.574614,
+          -25.533405
+        ],
+        [
+          -54.574174,
+          -25.533005
+        ],
+        [
+          -54.573936,
+          -25.532788
+        ],
+        [
+          -54.573923,
+          -25.532777
+        ]
+      ],
+      "centro": [
+        -54.574332,
+        -25.53314
+      ],
+      "bairro": "MARACANÃ"
     },
     {
       "id": "g-medio-avenida-general-meira",
@@ -595,7 +591,7 @@
       "bairro": "TRÊS LAGOAS"
     },
     {
-      "id": "g-medio-avenida-m-rio-filho-2",
+      "id": "g-medio-avenida-m-rio-filho",
       "rua": "Avenida Mário Filho",
       "nivel": "medio",
       "velocidade_kmh": null,
@@ -628,29 +624,6 @@
         -25.523732
       ],
       "bairro": "MORUMBI"
-    },
-    {
-      "id": "g-medio-ponte-da-amizade",
-      "rua": "Ponte da Amizade",
-      "nivel": "medio",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 134,
-      "linha": [
-        [
-          -54.598509,
-          -25.509491
-        ],
-        [
-          -54.59984,
-          -25.509481
-        ]
-      ],
-      "centro": [
-        -54.599175,
-        -25.509486
-      ],
-      "bairro": "PORTES"
     },
     {
       "id": "g-medio-rua-mato-grosso",
