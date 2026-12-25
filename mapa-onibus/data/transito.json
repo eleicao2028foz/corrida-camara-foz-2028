@@ -1,9 +1,55 @@
 {
-  "atualizado": "2026-12-25T07:25:06-03:00",
+  "atualizado": "2026-12-25T11:23:05-03:00",
   "fonte": "Google Maps (trânsito)",
   "modo": "navegador-google-maps",
   "obs": "Camada de trânsito do Google Maps lida em navegador headless; amarelo=medio, vermelho/vinho=pesado; sem velocidade (o mapa não exibe km/h).",
   "trechos": [
+    {
+      "id": "g-pesado-avenida-morenitas",
+      "rua": "Avenida Morenitas",
+      "nivel": "pesado",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 99,
+      "linha": [
+        [
+          -54.57791,
+          -25.576948
+        ],
+        [
+          -54.576923,
+          -25.576955
+        ]
+      ],
+      "centro": [
+        -54.577416,
+        -25.576951
+      ],
+      "bairro": "PORTO MEIRA"
+    },
+    {
+      "id": "g-pesado-avenida-morenitas-2",
+      "rua": "Avenida Morenitas",
+      "nivel": "pesado",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 95,
+      "linha": [
+        [
+          -54.576537,
+          -25.576958
+        ],
+        [
+          -54.575593,
+          -25.576964
+        ]
+      ],
+      "centro": [
+        -54.576065,
+        -25.576961
+      ],
+      "bairro": "PORTO MEIRA"
+    },
     {
       "id": "g-pesado-acesso-avenida-paran",
       "rua": "Acesso – Avenida Paraná",
@@ -26,49 +72,6 @@
         -25.533804
       ],
       "bairro": "MONJOLO"
-    },
-    {
-      "id": "g-pesado-acesso-br-277",
-      "rua": "Acesso – BR-277",
-      "nivel": "pesado",
-      "velocidade_kmh": null,
-      "atraso_s": null,
-      "comprimento_m": 82,
-      "linha": [
-        [
-          -54.597953,
-          -25.509616
-        ],
-        [
-          -54.597925,
-          -25.50964
-        ],
-        [
-          -54.597853,
-          -25.509716
-        ],
-        [
-          -54.597678,
-          -25.509949
-        ],
-        [
-          -54.597577,
-          -25.510051
-        ],
-        [
-          -54.597435,
-          -25.510135
-        ],
-        [
-          -54.597402,
-          -25.510145
-        ]
-      ],
-      "centro": [
-        -54.597689,
-        -25.509893
-      ],
-      "bairro": "PORTES"
     },
     {
       "id": "g-pesado-avenida-das-cataratas",
@@ -96,6 +99,372 @@
         -25.553515
       ],
       "bairro": "YOLANDA"
+    },
+    {
+      "id": "g-medio-acesso-avenida-tancredo-neves",
+      "rua": "Acesso – Avenida Tancredo Neves",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 198,
+      "linha": [
+        [
+          -54.583373,
+          -25.496024
+        ],
+        [
+          -54.583331,
+          -25.495649
+        ],
+        [
+          -54.583296,
+          -25.495223
+        ],
+        [
+          -54.583282,
+          -25.495144
+        ],
+        [
+          -54.583254,
+          -25.494784
+        ]
+      ],
+      "centro": [
+        -54.583412,
+        -25.495082
+      ],
+      "partes": [
+        [
+          [
+            -54.583373,
+            -25.496024
+          ],
+          [
+            -54.583331,
+            -25.495649
+          ],
+          [
+            -54.583296,
+            -25.495223
+          ],
+          [
+            -54.583282,
+            -25.495144
+          ],
+          [
+            -54.583254,
+            -25.494784
+          ]
+        ],
+        [
+          [
+            -54.58361,
+            -25.494286
+          ],
+          [
+            -54.583611,
+            -25.494288
+          ],
+          [
+            -54.58367,
+            -25.494679
+          ]
+        ],
+        [
+          [
+            -54.583435,
+            -25.496076
+          ],
+          [
+            -54.58339,
+            -25.496039
+          ]
+        ],
+        [
+          [
+            -54.583267,
+            -25.494772
+          ],
+          [
+            -54.583317,
+            -25.494745
+          ]
+        ],
+        [
+          [
+            -54.583443,
+            -25.494722
+          ],
+          [
+            -54.583486,
+            -25.494724
+          ]
+        ]
+      ],
+      "bairro": "KLP"
+    },
+    {
+      "id": "g-medio-avenida-costa-e-silva",
+      "rua": "Avenida Costa e Silva",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 152,
+      "linha": [
+        [
+          -54.575015,
+          -25.533725
+        ],
+        [
+          -54.574614,
+          -25.533405
+        ],
+        [
+          -54.574174,
+          -25.533005
+        ],
+        [
+          -54.573936,
+          -25.532788
+        ],
+        [
+          -54.573923,
+          -25.532777
+        ]
+      ],
+      "centro": [
+        -54.574332,
+        -25.53314
+      ],
+      "bairro": "MARACANÃ"
+    },
+    {
+      "id": "g-medio-avenida-juscelino-kubitschek",
+      "rua": "Avenida Juscelino Kubitschek",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 147,
+      "linha": [
+        [
+          -54.587419,
+          -25.542034
+        ],
+        [
+          -54.587409,
+          -25.541875
+        ],
+        [
+          -54.587395,
+          -25.541563
+        ],
+        [
+          -54.587372,
+          -25.541084
+        ],
+        [
+          -54.587359,
+          -25.540871
+        ]
+      ],
+      "centro": [
+        -54.587446,
+        -25.541688
+      ],
+      "partes": [
+        [
+          [
+            -54.587419,
+            -25.542034
+          ],
+          [
+            -54.587409,
+            -25.541875
+          ],
+          [
+            -54.587395,
+            -25.541563
+          ],
+          [
+            -54.587372,
+            -25.541084
+          ],
+          [
+            -54.587359,
+            -25.540871
+          ]
+        ],
+        [
+          [
+            -54.587575,
+            -25.542115
+          ],
+          [
+            -54.587591,
+            -25.542276
+          ]
+        ]
+      ],
+      "bairro": "CENTRO"
+    },
+    {
+      "id": "g-medio-rua-mato-grosso",
+      "rua": "Rua Mato Grosso",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 133,
+      "linha": [
+        [
+          -54.573791,
+          -25.533439
+        ],
+        [
+          -54.573807,
+          -25.532787
+        ],
+        [
+          -54.573808,
+          -25.532741
+        ]
+      ],
+      "centro": [
+        -54.573795,
+        -25.533316
+      ],
+      "partes": [
+        [
+          [
+            -54.573791,
+            -25.533439
+          ],
+          [
+            -54.573807,
+            -25.532787
+          ],
+          [
+            -54.573808,
+            -25.532741
+          ]
+        ],
+        [
+          [
+            -54.573788,
+            -25.533555
+          ],
+          [
+            -54.573781,
+            -25.534059
+          ]
+        ]
+      ],
+      "bairro": "MARACANÃ"
+    },
+    {
+      "id": "g-medio-br-277",
+      "rua": "BR-277",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 125,
+      "linha": [
+        [
+          -54.597309,
+          -25.509448
+        ],
+        [
+          -54.597674,
+          -25.509446
+        ],
+        [
+          -54.597802,
+          -25.509462
+        ],
+        [
+          -54.597866,
+          -25.509468
+        ]
+      ],
+      "centro": [
+        -54.597194,
+        -25.509448
+      ],
+      "partes": [
+        [
+          [
+            -54.597309,
+            -25.509448
+          ],
+          [
+            -54.597674,
+            -25.509446
+          ],
+          [
+            -54.597802,
+            -25.509462
+          ],
+          [
+            -54.597866,
+            -25.509468
+          ]
+        ],
+        [
+          [
+            -54.596751,
+            -25.509441
+          ],
+          [
+            -54.596967,
+            -25.509438
+          ],
+          [
+            -54.597065,
+            -25.509443
+          ],
+          [
+            -54.597266,
+            -25.509448
+          ]
+        ],
+        [
+          [
+            -54.596536,
+            -25.509443
+          ],
+          [
+            -54.596708,
+            -25.509441
+          ]
+        ]
+      ],
+      "bairro": "PORTES"
+    },
+    {
+      "id": "g-medio-avenida-rep-blica-argentina",
+      "rua": "Avenida República Argentina",
+      "nivel": "medio",
+      "velocidade_kmh": null,
+      "atraso_s": null,
+      "comprimento_m": 125,
+      "linha": [
+        [
+          -54.587058,
+          -25.533995
+        ],
+        [
+          -54.588259,
+          -25.533934
+        ],
+        [
+          -54.588297,
+          -25.533933
+        ]
+      ],
+      "centro": [
+        -54.587871,
+        -25.533954
+      ],
+      "bairro": "AMÉRICA"
     }
   ],
   "alertas": []
