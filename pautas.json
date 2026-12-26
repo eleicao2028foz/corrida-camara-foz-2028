@@ -1279,8 +1279,8 @@
    "problemas": [
     {
      "titulo": "Processo 0001863-45.2021: ocupação em frente à Unioeste/UNILA",
-     "fato": "Ocupação que começou em área privada e se estendeu para área pública, ainda sem registro oficial; segue em mediação no CEJUSC Fundiário.",
-     "data": "2026-07-08",
+     "fato": "Ocupação que começou em área privada e se estendeu para área pública, ainda sem registro oficial; segue em mediação no CEJUSC Fundiário, com audiência de conciliação realizada em 12/08/2026 e nova conciliação designada em 11/09/2026.",
+     "data": "2026-09-11",
      "fonte": "Justiça (TJPR)",
      "tipo": "processo"
     },
@@ -1591,22 +1591,22 @@
     },
     {
      "titulo": "Processo 0001863-45.2021: ocupação em frente à Unioeste/UNILA",
-     "fato": "Ocupação que começou em área privada e se estendeu para área pública, ainda sem registro oficial; segue em mediação no CEJUSC Fundiário.",
-     "data": "2026-07-08",
+     "fato": "Ocupação que começou em área privada e se estendeu para área pública, ainda sem registro oficial; segue em mediação no CEJUSC Fundiário, com audiência de conciliação realizada em 12/08/2026 e nova conciliação designada em 11/09/2026.",
+     "data": "2026-09-11",
      "fonte": "Justiça (TJPR)",
      "tipo": "processo"
     },
     {
      "titulo": "Processo 0026808-57.2025: ocupação do Jupira",
-     "fato": "Reintegração de posse com conflito coletivo em mediação no CEJUSC Fundiário, com novos desdobramentos a cada mês e sem solução apresentada pela Fozhabita.",
-     "data": "2026-09-22",
+     "fato": "Reintegração de posse com conflito coletivo em mediação no CEJUSC Fundiário, com levantamento da suspensão cumprido em 21/10/2026 e audiência de conciliação redesignada em 28/10/2026; segue sem solução apresentada pela Fozhabita.",
+     "data": "2026-10-28",
      "fonte": "Justiça (TJPR)",
      "tipo": "processo"
     },
     {
      "titulo": "Processo 0022485-09.2025: ocupação Lagoa Azul",
-     "fato": "Reintegração de posse com conflito fundiário coletivo; o TJPR suspendeu a reintegração em 2025, a audiência de conciliação foi cancelada e não há solução habitacional definida.",
-     "data": "2026-09-23",
+     "fato": "Reintegração de posse com conflito fundiário coletivo; o TJPR suspendeu a reintegração em 2025, e o CEJUSC Fundiário designou nova audiência de conciliação em 22/10/2026; segue sem solução habitacional definida.",
+     "data": "2026-10-22",
      "fonte": "Justiça (TJPR)",
      "tipo": "processo"
     },
@@ -2196,25 +2196,25 @@
     "fozhabita",
     "administracao"
    ],
-   "data": "2026-07-08",
+   "data": "2026-09-11",
    "titulo": "Processo 0001863-45.2021: ocupação em frente à Unioeste/UNILA",
-   "fato": "Ocupação que começou em área privada e se estendeu para área pública, ainda sem registro oficial; segue em mediação no CEJUSC Fundiário."
+   "fato": "Ocupação que começou em área privada e se estendeu para área pública, ainda sem registro oficial; segue em mediação no CEJUSC Fundiário, com audiência de conciliação realizada em 12/08/2026 e nova conciliação designada em 11/09/2026."
   },
   {
    "orgaos": [
     "fozhabita"
    ],
-   "data": "2026-09-22",
+   "data": "2026-10-28",
    "titulo": "Processo 0026808-57.2025: ocupação do Jupira",
-   "fato": "Reintegração de posse com conflito coletivo em mediação no CEJUSC Fundiário, com novos desdobramentos a cada mês e sem solução apresentada pela Fozhabita."
+   "fato": "Reintegração de posse com conflito coletivo em mediação no CEJUSC Fundiário, com levantamento da suspensão cumprido em 21/10/2026 e audiência de conciliação redesignada em 28/10/2026; segue sem solução apresentada pela Fozhabita."
   },
   {
    "orgaos": [
     "fozhabita"
    ],
-   "data": "2026-09-23",
+   "data": "2026-10-22",
    "titulo": "Processo 0022485-09.2025: ocupação Lagoa Azul",
-   "fato": "Reintegração de posse com conflito fundiário coletivo; o TJPR suspendeu a reintegração em 2025, a audiência de conciliação foi cancelada e não há solução habitacional definida."
+   "fato": "Reintegração de posse com conflito fundiário coletivo; o TJPR suspendeu a reintegração em 2025, e o CEJUSC Fundiário designou nova audiência de conciliação em 22/10/2026; segue sem solução habitacional definida."
   },
   {
    "orgaos": [
